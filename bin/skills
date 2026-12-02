@@ -1,0 +1,7 @@
+#!/bin/sh
+# The manager of Getty/skills (skills check|list|where|bump|consumers), TypeScript on getty-bun:
+# the starter installs the pinned Bun on first use and runs the bundled entry dist/skills.js.
+# Rebuild the bundle with `bun run build` after changing ts/ (CLAUDE.md).
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+exec sh "$root/bootstrap/getty-bun.sh" run dist/skills.js "$@"

@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "agent-bun-runtime": {
+      "git": "https://github.com/Getty/agent-bun-runtime.git",
+      "ref": "v0.2.1",
+      "path": "skills"
+    }
+  },
+  "install": {
+    "skills": [
+      "getty-bun@agent-bun-runtime",
+      "getty-bun-install@agent-bun-runtime",
+      "getty-bun-integration@agent-bun-runtime"
+    ]
+  },
+  "vars": {
+    "bun_version": "1.4.5"
+  },
+  "targets": [
+    "claude"
+  ],
+  "gitignore": true
+}

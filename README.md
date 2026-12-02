@@ -344,8 +344,13 @@ for the content, `getty-skill-library` for placement, naming, and the way an edi
 reaches its consumers.
 
 A skill has to be listed in four places — its group README, the group table and the
-skill table above, and both plugin manifests. `bin/check-listings` holds them against
-the directories and names what is missing; it exits non-zero, so it fits a hook or CI.
+skill table above, and both plugin manifests. `bin/skills check` holds them against
+the directories and names what is missing, adds frontmatter, hardlink and manifest checks,
+and exits non-zero, so it fits a hook or CI. The same tool lists the skills (`list`,
+`where <skill>`), shows which repos install from here and at which ref (`consumers`) and
+makes the release edit (`bump`, no commit, no tag). It is TypeScript on
+[getty-bun](https://github.com/Getty/agent-bun-runtime): `bin/skills` runs the committed
+bundle `dist/skills.js` through `bootstrap/getty-bun.sh`; CLAUDE.md has the details.
 
 Consumers hold installed copies, not these files. Edit a skill here, and a consuming
 project picks the change up at its next `skilletor sync`; an edit made to the installed
