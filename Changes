@@ -1,6 +1,12 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New bin/skills, the manager of this repository: TypeScript on getty-bun (starter
+    bootstrap/, bundled dist/skills.js, Bun 1.4.5, agent-bun-runtime v0.2.1) with
+    check (the four listings, both plugin manifests, frontmatter, hardlink counter;
+    replaces bin/check-listings, which stays until removed), list, where <skill>,
+    bump (version in .codex-plugin/plugin.json and Changes, no commit, no tag) and
+    consumers (the skilletor.json of the repos under ~/dev).
   - New skill getty-developer-hub in development: Getty's coordination hubs for a
     family of repos — layout, hub versus product repo, dispatch, creating one;
     its register lists agent-bun-runtime in the agent-developer row.

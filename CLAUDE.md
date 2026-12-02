@@ -33,7 +33,9 @@ under "Old pattern".
   layout lists each skill individually, and skilletor finds the skills through that
   array — an unlisted skill cannot be installed. Then `claude plugin validate .` (a
   root-CLAUDE.md warning is expected; don't use `--strict`).
-- `bin/check-listings` verifies all listings at once; run it before committing.
+- `bin/skills check` verifies all listings at once (see "The manager"); run it before
+  committing. The Perl `bin/check-listings` stays until the hub removes it; `check` covers
+  its cases in `ts/test/check.test.ts`, run against it when `perl` is there.
 - The Claude Code plugin takes its version from the commit: `.claude-plugin/plugin.json`
   carries no `version`, so every push to `main` reaches marketplace users with
   auto-update. A release bumps `version` in `.codex-plugin/plugin.json` and stamps the
@@ -50,3 +52,32 @@ under "Old pattern".
   skill content; never commit or push unasked.
 - `.claude/skills/` holds relative symlinks into the groups — the repo dogfoods its own
   skills. Consumers are unaffected: skilletor skips symlinks.
+
+## The manager (`bin/skills`)
+
+TypeScript on getty-bun (agent-bun-runtime, contract `gettyBun.contractVersion: 1`, Bun
+pin 1.4.5 in `package.json`). `bin/skills` calls the starter `bootstrap/getty-bun.sh`,
+which runs the bundled entry `dist/skills.js`; sources are `ts/`, tests `ts/test/`.
+
+```bash
+bin/skills check                         # listings, manifests, frontmatter, hardlinks; exit 1 on a problem
+bin/skills list [--group G] [--json]
+bin/skills where <skill>                 # path, bundles, repos that install it
+bin/skills bump minor|patch|major|X.Y.Z [--dry-run]   # .codex-plugin/plugin.json and Changes only
+bin/skills consumers [--origin]          # skilletor.json of the repos under ~/dev
+```
+
+- `bump` needs entries under `{{$NEXT}}` and a manifest version equal to the newest line
+  of `Changes`; it never commits or tags (release commit and tag: skills `getty-git-usage`
+  and the hub's decision).
+- After a change in `ts/`: `bun run build` and commit `dist/` (`bun run check-dist` compares
+  it with a fresh build), `bun run typecheck`, `bun run test`. `bun` is the pinned one
+  (`~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`), never an installed other version.
+- `bootstrap/getty-bun.{sh,ps1}` are the renders of `getty-bun-install` for Bun 1.4.5 at
+  agent-bun-runtime `v0.2.1` (`.claude/skilletor.json`); after `skilletor trust
+  agent-bun-runtime && skilletor sync --scope project`, `bun run check-starters` compares
+  them with the render. Never edit a pin block by hand.
+- `bin/`, `bootstrap/`, `dist/` and `ts/` sit in the plugin root and ship with it; none is
+  a skill and no manifest lists them.
+- `SessionStart` runs `getty-bun.sh ensure` (`.claude/settings.json`), so the pinned Bun is
+  there before the first `bin/skills`.
