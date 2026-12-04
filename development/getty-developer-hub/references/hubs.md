@@ -8,6 +8,7 @@ hub, is edited here first (`~/dev/skills`), then `skilletor sync` in the hubs.
 | `perl-developer` | the Perl fleet under `~/dev`: `dbio-dev/*`, `p5-*`, `langertha*`, `kubernetes-*`, `rex-*`, `karr` | `bin/fleet` (inventory, dependencies, release order, board status for **all** repos), `bin/fleet-housecheck`, `bin/claude-uptodate`, `bin/smoke` |
 | `sunriser-developer` | `sunriser`, `sunriserx`, `sunriser4`, `sunriser2`, `sunriser-homeassistant`, `sunriser-mobile` | none |
 | `windows-developer` | a campaign, not a family: the plugins of the `getty` marketplace on Windows; findings live there, fixes land in the plugin repos | none |
+| `controlling` | `~/dev/controlling`, a getty-bun consumer: measures the agent flow against the Claude Code history and the machine; evaluates how agents are organized (where to split, where not); reads only, a taken proposal becomes a card on the owning hub | none |
 | `agent-developer` | the agent repos: `agent-irc`, `briefing`, `ruler`, `loadguard`, `skilletor`, `manage-skills`, `marketplace` (the fleet's `marketplace` corner), plus `agent-construction-kit`, `our-codex` and `agent-bun-runtime` (formerly `getty-bun`; the shared Bun runtime getty-bun: bootstrap and the `@getty/agent-bun-runtime` SDK); the move to that runtime | none |
 
 Every hub installs the skill `getty-fleet` from the source `developer-fleet`

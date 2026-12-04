@@ -1,5 +1,5 @@
 // `skills check`: every skill in all the places it must be listed. One line per problem,
-// worded like bin/check-listings, which this replaces; the lines below it are additions.
+// worded like the removed Perl bin/check-listings; the lines below it are additions.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type Manifest, type Repo, slurp, version } from "./model.js";

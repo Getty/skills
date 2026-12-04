@@ -34,8 +34,8 @@ under "Old pattern".
   array — an unlisted skill cannot be installed. Then `claude plugin validate .` (a
   root-CLAUDE.md warning is expected; don't use `--strict`).
 - `bin/skills check` verifies all listings at once (see "The manager"); run it before
-  committing. The Perl `bin/check-listings` stays until the hub removes it; `check` covers
-  its cases in `ts/test/check.test.ts`, run against it when `perl` is there.
+  committing. It replaced the Perl `bin/check-listings`; its cases live in
+  `ts/test/check.test.ts`.
 - The Claude Code plugin takes its version from the commit: `.claude-plugin/plugin.json`
   carries no `version`, so every push to `main` reaches marketplace users with
   auto-update. A release bumps `version` in `.codex-plugin/plugin.json` and stamps the

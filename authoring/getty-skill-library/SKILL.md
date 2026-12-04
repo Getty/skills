@@ -112,10 +112,27 @@ Codex plugin. When skills or groups are added, renamed, or moved:
    use `--strict`).
 3. The marketplace entry lives in `Getty/marketplace`, not here.
 
-`bin/check-listings` in the library repo verifies all of this at once — group
-README entry, group-table count, the skill table, both manifests, and that the
-frontmatter `name` matches the directory. Run it after adding or renaming a
-skill; it exits non-zero with one line per omission.
+`bin/skills check` in the library repo verifies all of this at once — group
+README entry, group-table count, the skill table, both manifests, that the
+frontmatter `name` matches the directory, and the hardlink counter. Run it after
+adding or renaming a skill; it exits non-zero with one line per problem.
+
+## The manager (`bin/skills`)
+
+The library repo carries a getty-bun manager (TypeScript, starter `bootstrap/getty-bun.sh`):
+
+| Command | Does |
+|---|---|
+| `check` | the listings above, both manifests, frontmatter, hardlinks; exit 1 on a problem |
+| `list [--group G] [--json]` | skills by group |
+| `where <skill>` | path, bundles, repos that install it |
+| `bump minor\|patch\|major\|X.Y.Z [--dry-run]` | version in `.codex-plugin/plugin.json` and the `Changes` stamp; no commit, no tag |
+| `consumers [--origin]` | which repos under `~/dev` install from the library, at which ref |
+
+Version rules (hub spec `versionierung.md`, a draft, not yet decided): a consumer pins a
+tag, never `main`, a commit or a tarball; a skills ref and the SDK move together; a skill
+or rule update changes no hook file, and a release that does says so in its `Changes`
+entry. A deviation is a board card, not a state.
 
 ## Related
 

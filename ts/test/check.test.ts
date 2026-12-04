@@ -1,5 +1,4 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
 import { linkSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { check } from "../check.js";
@@ -10,12 +9,7 @@ afterAll(cleanup);
 
 const problems = (root: string) => check(loadRepo(root)).problems;
 
-// The six cases of bin/check-listings, one defect each: the line it prints and the line we print.
-const perl = spawnSync("perl", ["-e", "1"]).status === 0;
-function perlLines(root: string): string[] {
-  const r = spawnSync("perl", [join(import.meta.dir, "../../bin/check-listings")], { cwd: root, encoding: "utf8" });
-  return r.stdout.split("\n").filter((l) => l && !/^\d+ problem|^all listings/.test(l));
-}
+// The cases of the former bin/check-listings, one defect each, and the line we print.
 
 const CASES: [string, (root: string) => void, string][] = [
   ["a skill missing from its group README", (r) => put(r, "alpha/README.md", "# alpha\n\n### [one](one/SKILL.md)\n"), "alpha/README.md: no entry for 'two'"],
@@ -36,7 +30,7 @@ const CASES: [string, (root: string) => void, string][] = [
   ["a SKILL.md without frontmatter", (r) => put(r, "alpha/one/SKILL.md", "# one\n"), "alpha/one/SKILL.md: frontmatter name '(none)' does not match the directory"],
 ];
 
-describe("check: the cases of bin/check-listings", () => {
+describe("check: the listing cases", () => {
   test("a consistent repository is clean", () => {
     expect(problems(fixture())).toEqual([]);
   });
@@ -46,7 +40,6 @@ describe("check: the cases of bin/check-listings", () => {
       const root = fixture();
       damage(root);
       expect(problems(root)).toContain(line);
-      if (perl) for (const l of perlLines(root)) expect(problems(root)).toContain(l);
     });
   }
 
@@ -61,11 +54,10 @@ describe("check: the cases of bin/check-listings", () => {
       ".claude-plugin/plugin.json: does not list 'alpha/new'",
       ".codex-plugin/plugin.json: does not list 'alpha/new'",
     ]) expect(p).toContain(l);
-    if (perl) expect(perlLines(root).sort()).toEqual(p.filter((l) => perlLines(root).includes(l)).sort());
   });
 });
 
-describe("check: what the Perl script did not look at", () => {
+describe("check: what the former Perl script did not look at", () => {
   test("a hardlinked SKILL.md", () => {
     const root = fixture();
     linkSync(join(root, "alpha/one/SKILL.md"), join(root, "elsewhere.md"));
@@ -119,13 +111,7 @@ describe("check: what the Perl script did not look at", () => {
 });
 
 describe("check: the real repository", () => {
-  test("agrees with bin/check-listings", () => {
-    const root = join(import.meta.dir, "../..");
-    const ours = problems(root);
-    if (perl) {
-      const theirs = perlLines(root);
-      for (const l of theirs) expect(ours).toContain(l);
-      if (theirs.length === 0) expect(ours.filter((l) => /listings|README|manifest|plugin\.json: does not/.test(l))).toEqual([]);
-    }
+  test("is clean", () => {
+    expect(problems(join(import.meta.dir, "../.."))).toEqual([]);
   });
 });
