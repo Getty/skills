@@ -274,7 +274,7 @@ its `.claude/skilletor.json`; `ref` is an agent-bun-runtime release tag:
 ```json
 {
   "sources": {
-    "agent-bun-runtime": { "git": "https://github.com/Getty/agent-bun-runtime", "ref": "v0.1.0", "path": "skills" }
+    "agent-bun-runtime": { "git": "https://github.com/Getty/agent-bun-runtime", "ref": "v0.3.0", "path": "skills" }
   },
   "install": { "skills": ["getty-bun-integration@agent-bun-runtime"] }
 }

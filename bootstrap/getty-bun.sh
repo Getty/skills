@@ -407,9 +407,23 @@ need_tools() {
   # macOS has no flock(1); its perl takes the same flock(2) lock (take_lock).
   _lt=flock
   if [ "$platform" = darwin ]; then _lt=perl; fi
-  for _t in "$_lt" unzip mktemp; do
+  for _t in "$_lt" mktemp; do
     command -v "$_t" >/dev/null 2>&1 || fail "$_t not found on PATH; it is needed to install Bun into $slot"
   done
+  # The extractor: Info-ZIP unzip (without an archive, -Z1 prints its usage and exits 0;
+  # BusyBox's unzip has no -Z), else bsdtar, else a python3 that can import the modules
+  # it needs (python3-minimal cannot). BusyBox's unzip is never used: its list drops a
+  # leading ../ or / from names, which check_members must see.
+  if command -v unzip >/dev/null 2>&1 && (no_unzip_options && unzip -Z1 </dev/null >/dev/null 2>&1); then
+    unzipper=unzip
+  elif command -v bsdtar >/dev/null 2>&1; then
+    unzipper=bsdtar
+  elif command -v python3 >/dev/null 2>&1 &&
+    python3 -I -c 'import zipfile,zlib,shutil' </dev/null >/dev/null 2>&1; then
+    unzipper=python3
+  else
+    fail "no Info-ZIP unzip, bsdtar or python3 found on PATH (BusyBox unzip is not used); one is needed to install Bun into $slot"
+  fi
   if command -v sha256sum >/dev/null 2>&1; then
     hasher=sha256sum
   elif command -v shasum >/dev/null 2>&1; then
@@ -425,6 +439,48 @@ need_tools() {
     fail "neither curl nor wget found on PATH; one is needed to install Bun into $slot"
   fi
 }
+
+# python3 as the extractor: "l <zip>" lists the names, one per line, control characters
+# as ^X the way unzip -Z1 shows them, so no name spans two lines; "x <zip> <member>"
+# writes that member to stdout. -I keeps the user's cwd (a zipfile.py there) and PYTHON*
+# variables out.
+py_zip='import sys,zipfile
+z=zipfile.ZipFile(sys.argv[2])
+if sys.argv[1]=="l":
+ e=lambda n:"".join(c if " "<=c!="\x7f" else "^"+chr(ord(c)^64) for c in n)
+ sys.stdout.buffer.write("".join(e(n)+"\n" for n in z.namelist()).encode("utf-8","replace"))
+else:
+ import shutil;shutil.copyfileobj(z.open(sys.argv[3]),sys.stdout.buffer)'
+
+# Options the caller's environment would add to the extractor: Info-ZIP reads UNZIP and
+# UNZIPOPT (unzip), ZIPINFO and ZIPINFOOPT (unzip -Z), bsdtar TAR_READER_OPTIONS and
+# TAR_WRITER_OPTIONS. They could hide an entry, select another member, convert the binary
+# as text or change how names are decoded. Called only in a subshell, so the entry still
+# gets them; python3 runs with -I, which ignores the PYTHON* variables.
+no_unzip_options() {
+  unset UNZIP UNZIPOPT ZIPINFO ZIPINFOOPT TAR_READER_OPTIONS TAR_WRITER_OPTIONS
+}
+
+# The names in $archive_file, one per line; a name's control characters come escaped
+# (unzip -Z1 and python3: ^J, bsdtar: \n).
+list_archive() (
+  no_unzip_options
+  case $unzipper in
+    unzip) unzip -Z1 "$archive_file" ;;
+    bsdtar) bsdtar -tf "$archive_file" ;;
+    *) python3 -I -c "$py_zip" l "$archive_file" ;;
+  esac
+)
+
+# Writes the member $pin_member of $archive_file to stdout.
+extract_member() (
+  no_unzip_options
+  case $unzipper in
+    unzip) unzip -p "$archive_file" "$pin_member" ;;
+    bsdtar) bsdtar -xOf "$archive_file" "$pin_member" ;;
+    *) python3 -I -c "$py_zip" x "$archive_file" "$pin_member" ;;
+  esac
+)
 
 one_line() {
   printf '%s' "$1" | tr '\n\r\t' '   '
@@ -548,12 +604,12 @@ install_locked() {
 
   check_members
   mkdir -p -- "$stage/slot/bin" 2>/dev/null || fail "cannot create $stage/slot/bin"
-  unzip -p "$archive_file" "$pin_member" 2>/dev/null >"$stage/slot/bin/bun" 9>&- ||
-    fail "cannot extract $pin_member from $url"
+  extract_member </dev/null 2>/dev/null >"$stage/slot/bin/bun" 9>&- ||
+    fail "cannot extract $pin_member from $url ($unzipper failed)"
   chmod 755 "$stage/slot/bin/bun" 2>/dev/null || fail "cannot chmod $stage/slot/bin/bun"
 
   # The same isolation as the entry's start below (main unsets BUN_OPTIONS and others).
-  _v=$("$stage/slot/bin/bun" --config=/dev/null --no-env-file --version 2>/dev/null 9>&-) ||
+  _v=$("$stage/slot/bin/bun" --config=/dev/null --no-env-file --version </dev/null 2>/dev/null 9>&-) ||
     fail "the Bun from $url does not run ($stage/slot/bin/bun --version failed); nothing was published"
   [ "$_v" = "$pin_version" ] ||
     fail "version mismatch: the Bun from $url reports '$(one_line "$_v")', pinned $pin_version; nothing was published"
@@ -600,10 +656,15 @@ fetch() {
   wd_pid=
 }
 
-# The archive holds exactly the member plus directory entries of its parents.
+# The archive is a zip (bsdtar would read tar, cpio and more) and holds exactly the member
+# plus directory entries of its parents.
 check_members() {
-  _list=$(unzip -Z1 "$archive_file" 2>/dev/null 9>&-) ||
-    fail "cannot list the entries of the archive from $url (unzip -Z1 failed)"
+  # shellcheck disable=SC2046 # split od's four hex bytes into $1..$4
+  set -- $(od -An -tx1 -N4 "$archive_file" 2>/dev/null)
+  [ "${1-}${2-}${3-}${4-}" = 504b0304 ] ||
+    fail "the archive from $url is no zip archive (it does not begin with PK\\003\\004)"
+  _list=$(list_archive </dev/null 2>/dev/null 9>&-) ||
+    fail "cannot list the entries of the archive from $url ($unzipper failed)"
   _found=0
   _rest=$_list$nl
   while [ -n "$_rest" ]; do
@@ -662,6 +723,25 @@ write_installing() {
 # cache.
 # Done here, before the Git Bash forwarding, so the staging probe, the entry and
 # PowerShell's Bun all start with this environment.
+#
+# The user's values are not lost: before the cleanup, each of these variables (and
+# BUN_RUNTIME_TRANSPILER_CACHE_PATH, which is set below) that is set goes to
+# GETTY_BUN_ORIG_<name>, and GETTY_BUN_ENV_SAVED=1 marks the copy (docs/adr/0014). Bun
+# does not read them, and a target the entry starts later (claude, codex) gets the user's
+# environment back from them (the SDK's restoreUserEnv). Only the outermost starter saves:
+# with the marker already set (a nested starter, the Git Bash forwarding into PowerShell)
+# the variables seen here are the cleaned ones.
+if [ -z "${GETTY_BUN_ENV_SAVED+set}" ]; then
+  for _n in BUN_OPTIONS BUN_INSPECT_PRELOAD BUN_INSPECT BUN_INSPECT_CONNECT_TO NODE_PATH \
+    NODE_COMPILE_CACHE BUN_INTERNAL_WEBVIEW_HOST BUN_RUNTIME_TRANSPILER_CACHE_PATH; do
+    # the names are the literals above, so eval sees no outside text
+    if eval "[ -n \"\${$_n+set}\" ]"; then
+      eval "GETTY_BUN_ORIG_$_n=\$$_n; export GETTY_BUN_ORIG_$_n"
+    fi
+  done
+  GETTY_BUN_ENV_SAVED=1
+  export GETTY_BUN_ENV_SAVED
+fi
 unset BUN_OPTIONS BUN_INSPECT_PRELOAD BUN_INSPECT BUN_INSPECT_CONNECT_TO NODE_PATH \
   NODE_COMPILE_CACHE BUN_INTERNAL_WEBVIEW_HOST
 BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
@@ -800,6 +880,6 @@ fi
 # --config=/dev/null replaces bunfig.toml (preload, [define]) with an empty config; a
 # missing --config file would exit 1 like an entry, and /dev/null exists everywhere,
 # with nothing to create. --no-env-file skips .env, .env.local, .env.<NODE_ENV>.
-# BUN_OPTIONS and the variables beside it are unset in main. Entry arguments follow the
+# BUN_OPTIONS and the variables beside it are unset in main (kept as GETTY_BUN_ORIG_*). Entry arguments follow the
 # entry path untouched.
 exec "$slot/bin/bun" --no-install --config=/dev/null --no-env-file "$root/$entry" "$@"

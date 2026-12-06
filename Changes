@@ -6,7 +6,8 @@ Revision history for skills
     or SSH key; the repository's own .claude/settings.json declares it as a git
     source with that URL instead of the github form.
   - New bin/skills, the manager of this repository: TypeScript on getty-bun (starter
-    bootstrap/, bundled dist/skills.js, Bun 1.4.5, agent-bun-runtime v0.2.1) with
+    bootstrap/, bundled dist/skills.js, Bun 1.4.5, agent-bun-runtime v0.3.0, whose
+    getty-bun.sh installs Bun with Info-ZIP unzip, bsdtar or python3) with
     check (the four listings, both plugin manifests, frontmatter, hardlink counter;
     replaces the removed Perl bin/check-listings), list, where <skill>,
     bump (version in .codex-plugin/plugin.json and Changes, no commit, no tag) and
