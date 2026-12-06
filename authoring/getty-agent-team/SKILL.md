@@ -24,12 +24,13 @@ Missing: ask the user to run these two slash commands (Claude cannot run them),
 then continue in a new session:
 
 ```
-/plugin marketplace add Getty/marketplace
+/plugin marketplace add https://github.com/Getty/marketplace.git
 /plugin install agent-construction-kit@getty
 ```
 
-The install brings skilletor along. The procedure lives in the plugin;
-install it first.
+Give the marketplace as this https URL, never as `Getty/marketplace`: the short form
+probes SSH first, the URL needs no GitHub account or key. The install brings skilletor
+along. The procedure lives in the plugin; install it first.
 
 ## Procedure
 

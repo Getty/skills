@@ -1,6 +1,10 @@
 Revision history for skills
 
 {{$NEXT}}
+  - getty-agent-team adds the getty marketplace by its https URL
+    (https://github.com/Getty/marketplace.git), which needs no GitHub account
+    or SSH key; the repository's own .claude/settings.json declares it as a git
+    source with that URL instead of the github form.
   - New bin/skills, the manager of this repository: TypeScript on getty-bun (starter
     bootstrap/, bundled dist/skills.js, Bun 1.4.5, agent-bun-runtime v0.2.1) with
     check (the four listings, both plugin manifests, frontmatter, hardlink counter;

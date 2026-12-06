@@ -19,8 +19,8 @@
   "extraKnownMarketplaces": {
     "getty": {
       "source": {
-        "source": "github",
-        "repo": "Getty/marketplace"
+        "source": "git",
+        "url": "https://github.com/Getty/marketplace.git"
       }
     }
   }
