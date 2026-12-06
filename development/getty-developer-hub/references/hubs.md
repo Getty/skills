@@ -1,15 +1,17 @@
 # Hub register
 
 Which hub coordinates which repos. Hand-maintained: a new hub, or a repo that changes
-hub, is edited here first (`~/dev/skills`), then `skilletor sync` in the hubs.
+hub, is edited here first (`~/dev/skills`), committed and pushed, then `skilletor sync`
+in the hubs. A hub with
+an `AREAS` file keeps its repo list there: its row here then names the hub, points to
+`AREAS` and keeps only its tools.
 
 | Hub | Coordinates | Hub-only tools |
 |---|---|---|
 | `perl-developer` | the Perl fleet under `~/dev`: `dbio-dev/*`, `p5-*`, `langertha*`, `kubernetes-*`, `rex-*`, `karr` | `bin/fleet` (inventory, dependencies, release order, board status for **all** repos), `bin/fleet-housecheck`, `bin/claude-uptodate`, `bin/smoke` |
 | `sunriser-developer` | `sunriser`, `sunriserx`, `sunriser4`, `sunriser2`, `sunriser-homeassistant`, `sunriser-mobile` | none |
 | `windows-developer` | a campaign, not a family: the plugins of the `getty` marketplace on Windows; findings live there, fixes land in the plugin repos | none |
-| `controlling` | `~/dev/controlling`, a getty-bun consumer: measures the agent flow against the Claude Code history and the machine; evaluates how agents are organized (where to split, where not); reads only, a taken proposal becomes a card on the owning hub | none |
-| `agent-developer` | the agent repos: `agent-irc`, `briefing`, `ruler`, `loadguard`, `skilletor`, `manage-skills`, `marketplace` (the fleet's `marketplace` corner), plus `agent-construction-kit`, `our-codex` and `agent-bun-runtime` (formerly `getty-bun`; the shared Bun runtime getty-bun: bootstrap and the `@getty/agent-bun-runtime` SDK); the move to that runtime | none |
+| `agent-developer` | the agent repos: `agent-bun-runtime` (the shared Bun runtime getty-bun: starters, installer, the `@getty/agent-bun-runtime` SDK), `agent-construction-kit`, `skilletor`, `agent-irc`, `ruler`, `loadguard`, `thinktwice`, `briefing` (the Claude Code side superseded, the Codex side still to be ported), `our-codex`, `marketplace` (the fleet's `marketplace` corner), and `controlling`, a product repo with its own team that measures the agent flow against the Claude Code history; the move to getty-bun. Retired, no work: `manage-skills` | none |
 
 Every hub installs the skill `getty-fleet` from the source `developer-fleet`
 (`ssh://git@src.ci/getty/developer-fleet.git`); the `fleet` tool it describes is

@@ -54,11 +54,12 @@ all stop and ask rather than inventing something.
 Getty's `<domain>-developer` hubs: a repo that coordinates a family of repos and holds
 no product code — specs, briefs, findings, cross-repo tools and the karr board of
 campaigns that belong to no single repo. Fixes the layout (`CLAUDE.md` sections,
-`docs/specs`, `docs/briefs`, `bin/`, `.claude/`), what belongs in the hub and what in
-a product repo, how a task is dispatched to a hub agent (repo, role, brief file,
-report file; the hub keeps commits, pushes and the board), the rules every hub shares
-(measure before claiming, decisions stay with Getty, no push or release of a product
-repo unasked) and the steps to create one, including the private src.ci remote.
+`AREAS`, `docs/specs`, `docs/briefs`, `bin/`, `.claude/`), how a hub relates to the
+admin of agent-construction-kit (peers, no admin on top), what belongs in the hub and
+what in a product repo, the three ways of delegation (a headless run in the repo, a hub
+agent on a finished brief, a bulk job over many repos with one approval in scope), the
+rules every hub shares and what Getty adds when `/agent-setup` creates one (src.ci
+remote, `developer-fleet`, the register of all hubs).
 
 **Load when** setting up or working in a `*-developer` hub, or when work across several
 repos needs one place for specs, briefs and findings.

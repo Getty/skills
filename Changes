@@ -1,6 +1,36 @@
 Revision history for skills
 
 {{$NEXT}}
+  - getty-agent-team is cut back to what is Getty's own, against agent-construction-kit
+    0.11: the answer sheet, the CPAN specifics with the release audit and "pins ahead
+    of CPAN", the fable lane and the old Getty names to replace in a drifted setup.
+    references/karr.md is gone (karr-foundation-cli, kanban-issues-karr-coordination,
+    the kit's team-board.md and team-family.md and the rule publish-gate carry it), and
+    so is references/owner-notes.md with the general parts of the skill (agent
+    frontmatter skills, the general drift list), which the kit takes over. The answer
+    sheet names Getty's hubs by folder instead of the kit's `hub` condition (an area
+    under an admin), gives them committer main and headless on, drops `headless: off`
+    and says why it repeats the kit's defaults and tests "dist.ini exists" rather than
+    the signal perl. The coordinator row is gone: the coordinator stays read-only with
+    kanban-issues-karr-coordination alone. A setup that lacks the house bundle publishes
+    nothing until its rules load.
+  - getty-developer-hub: delegation in three ways (a headless run in the repo, clearly
+    preferred for single-repo work, with a standing yes where the hub's CLAUDE.md
+    grants one; a hub agent only on a finished brief; the bulk job over many repos as
+    agent-construction-kit lays it down after 0.11.0, the family repos as its areas);
+    how a hub relates to the kit's admin and AREAS (peers, none on top; /agent-setup
+    builds an admin only in hub mode, how a hub becomes one is open until the pilot);
+    "Creating a hub" points to /agent-setup and keeps only the src.ci remote, German and
+    developer-fleet.
+    The register drops manage-skills (retired) and the controlling hub row (a product
+    repo of agent-developer now) and adds thinktwice.
+  - skilletor sources are git URLs, never a local directory, on Getty's machines too
+    (getty-skill-library, README.md, CLAUDE.md, getty-developer-hub): a change arrives
+    after commit and push; an unpushed change is tried in one repo through a `local`
+    entry in its .claude/skilletor.local.json, temporary and never committed.
+  - claude-headless and claude-cross-session state the skill preloading themselves
+    (top-level `skills:`, full text at subagent start, with the Claude Code docs as
+    source) and point to agent-construction-kit instead of getty-agent-team.
   - getty-agent-team adds the getty marketplace by its https URL
     (https://github.com/Getty/marketplace.git), which needs no GitHub account
     or SSH key; the repository's own .claude/settings.json declares it as a git

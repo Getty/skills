@@ -58,15 +58,22 @@ the consumer:**
 
 ```bash
 $EDITOR ~/dev/skills/<group>/<skill>/SKILL.md   # the source: plain file, any tool
+git -C ~/dev/skills commit …                     # a change travels by git:
+git -C ~/dev/skills push                         #   commit, then push
 skilletor sync                                   # in a consuming repo
 skilletor sync --scope user                      # for ~/.claude/skills
 ```
 
-On Getty's machines `~/.claude/skilletor.json` maps each source name to its
-checkout (`"getty": { "local": "~/dev/skills" }`), which overrides the
-same-named `git` source in a project's committed config. While the checkout
-exists every sync reads it directly — a local change needs no push to arrive.
-Everyone else gets it once it is pushed.
+Every source is a git URL, on Getty's machines too: GitHub over https with a `ref`
+(`"getty": { "git": "https://github.com/Getty/skills.git", "ref": "main" }`), a repo
+without GitHub at its real remote (`ssh://git@src.ci/…`). Never a `local` directory as
+a standing source: the next sync would install whatever uncommitted tree lies there. A
+change arrives after commit and push, at the consumer's next sync.
+
+To try an unpushed change in one repo first, point the source at the checkout in that
+repo's `.claude/skilletor.local.json` (`{ "sources": { "getty": { "local":
+"~/dev/skills" } } }`, never committed), sync, check, then delete the entry and sync
+again.
 
 A skill directory without skilletor's `.gitignore` is the repo's own: tracked,
 edited in place. `skilletor status` lists what is managed.

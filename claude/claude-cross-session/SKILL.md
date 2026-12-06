@@ -143,5 +143,7 @@ decision. Route blocked work back to your user instead.
 - `claude-headless` — driving Claude as a subprocess and waiting for a result.
   A `claude -p` child is also a peer: it shows up in `claude agents` (as
   `kind: interactive`) and can use `ListAgents` and `SendMessage` itself.
-- `getty-agent-team` — subagents *inside* one session, which share its
-  permissions and context and are addressed by role, not by name.
+- Subagents *inside* one session share its permissions and context and are addressed
+  by role, not by name; their top-level `skills:` list loads each skill's full text
+  when they start (documented, code.claude.com/docs/en/sub-agents; team setup: plugin
+  `agent-construction-kit`, `/agent-setup`).

@@ -1,14 +1,16 @@
 # CLAUDE.md
 
 This repo is the **source of truth** for Getty's shared skills. Consuming projects
-install copies with skilletor; on this machine the checkout is their `local` source,
-read directly on every `skilletor sync`.
+install copies with skilletor from the git URL (`https://github.com/Getty/skills.git`),
+on this machine too: never as a `local` source.
 
 ## Editing skill files
 
 Files here are plain files — `Edit` and `Write` are fine. A change reaches a consumer
-at its next `skilletor sync` (one runs at session start); other machines see it after a
-push. Edit here, never the installed copy in a consuming repo: sync overwrites it.
+after commit and push, at its next `skilletor sync` (one runs at session start). To try
+it in one repo before that: a `local` entry in that repo's `.claude/skilletor.local.json`,
+temporary and never committed (skill `getty-skill-library`). Edit here, never the
+installed copy in a consuming repo: sync overwrites it.
 
 ```bash
 stat -c '%h' <group>/<skill>/SKILL.md   # 1 = plain file

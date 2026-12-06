@@ -17,21 +17,39 @@ product repos, nothing else does. Take the structure from the nearest sibling:
 tools only it has. A task goes to the hub that lists the repo; another hub's request
 is a card on that hub's board. Read it before dispatching across families.
 
+## Hubs and the kit's admin
+
+`agent-construction-kit` (the kit, `/agent-setup`) calls a folder that steers others an
+**admin**: rules header `shape=hub`, a table `AREAS` with one row per steered repo, and a
+project skill `<prefix>-hub` in place of `<prefix>-core`. `/agent-setup` builds an admin
+only in hub mode, and only when its plan names one; typed in a hub's own folder it builds a
+project team (`shape=project`, no `AREAS`). How a Getty hub becomes such an admin is open
+until the pilot (hub card `agent-developer k21`). Where Getty's hubs differ from the kit's
+admin:
+
+- **Peers side by side.** Each hub steers its own family; no admin or `~/assistant` sits
+  on top of them. When `/agent-setup` offers one over the hubs, answer no.
+- **The family:** a hub with an `AREAS` file keeps its family there, and `CLAUDE.md` and
+  the register point to it; a hub without one keeps the family table in `CLAUDE.md`.
+- **Delegation** has one way the kit's admin lacks: a hub agent working in a family repo
+  on a finished brief (way 2 below).
+
 ## Layout
 
 ```
-CLAUDE.md          purpose, the family table, what goes where, delegation, karr
+CLAUDE.md          purpose, the family, what goes where, delegation, karr
+AREAS              the family, one row per repo (the kit's format), once the hub is an admin
 docs/specs/        specs and plans
 docs/briefs/       one brief (and its report) per dispatched task
 docs/*.md          findings: the command, its output, the conclusion
 bin/               tools that span several repos
-.claude/           agents/, settings.json, skilletor.json
+.claude/           agents/, rules/, skills/<prefix>-hub, settings.json, skilletor.json
 ```
 
-`CLAUDE.md` carries these sections, in this order: purpose; the family (a table:
-repo, what, language, branch, roles in its `.claude/agents/`); what belongs where;
-delegation; karr. Hub text is German; a product repo's README, CHANGELOG and comments
-follow that repo's own language.
+`CLAUDE.md` carries these sections, in this order: purpose; the family (a table: repo,
+what, language, branch, roles in its `.claude/agents/`; with `AREAS` only what the table
+adds to it); what belongs where; delegation; karr. Hub text is German; a product repo's
+README, CHANGELOG and comments follow that repo's own language.
 
 ## What goes where
 
@@ -44,11 +62,29 @@ follow that repo's own language.
 
 ## Delegation
 
-A task in a family repo goes from the hub to a hub agent, not to `general-purpose`.
-The dispatch names the **repo, a role from that repo's `.claude/agents/`, a brief file
-and a report file**. The implementer leaves a commit-ready tree; the reviewer changes
-nothing. Commits, pushes, probe runs and karr moves stay with the hub session. Longer
-work in one repo runs as a session of its own there (skill `claude-cross-session`).
+Work in a family repo goes from the hub to that repo's team or to a hub agent, never to
+`general-purpose`. Pick the way by the work:
+
+1. **Work that concerns one repo** (a project or a library): a headless run in that repo
+   is clearly preferred: it works with the repo's own team, rules and skills (skill
+   `claude-headless`; longer work as a background session there, skill
+   `claude-cross-session`). It gets a card on the repo's board or a brief file, and
+   Getty's yes for the run (repo, permission mode, that it costs), unless the hub's
+   `CLAUDE.md` grants a standing yes (agent-developer's does, section "Delegation"). The
+   repo's team commits locally by its rules; the hub reads the result from that board,
+   commit and report.
+2. **A hub agent** (`fleet-worker`, the hub's reviewer) only with a finished brief: what
+   to do is settled. The dispatch names the repo, a role from that repo's
+   `.claude/agents/`, a brief file and a report file. The implementer leaves a
+   commit-ready tree; the reviewer changes nothing. Commits, pushes, probe runs and karr
+   moves stay with the hub session.
+3. **The same change in many repos** (the teams onto a new kit version, a retired plugin
+   out, a shared skill renamed): the hub's **bulk job**, in one go, not each repo's team
+   for itself. It runs as the kit lays it down (skill `agent-setup`,
+   `references/more/admin-bulk-job.md`, from the kit's first release after 0.11.0): the
+   message before it, Getty's one yes for its scope, the checks per repo, who commits.
+   Getty's own: its areas are the family repos, the rows of `AREAS` or, while the hub has
+   none, of the family table in `CLAUDE.md`; the job's card is on the hub's board.
 
 ## Rules that hold in every hub
 
@@ -63,14 +99,16 @@ work in one repo runs as a session of its own there (skill `claude-cross-session
 
 ## Creating a hub
 
-1. `mkdir ~/dev/<domain>-developer && git init -b main`, then the layout above.
-2. `.claude/skilletor.json` with sources `getty` and `karr`, `"targets": ["claude"]`,
-   `"gitignore": true`; install `kanban-issues-karr-coordination@karr`,
-   `kanban-issues-karr-ticket@karr` and the family's skills. `.claude/settings.json`
-   enables `skilletor@getty` and declares the `getty` marketplace (copy a sibling's).
-3. `skilletor sync`, then commit `.claude/.gitignore` and `.worktreeinclude`.
-4. Remote on src.ci: `fj --host src.ci repo create -P -d "<text>" <name>` (the name
+The team, rules, board, skilletor config and settings come from `/agent-setup` (the user
+types it) with the preset `getty-agent-team`; `AREAS` only where it builds the hub as an
+admin, open until the pilot ("Hubs and the kit's admin"). What Getty adds:
+
+1. The folder is `~/dev/<domain>-developer`; the layout above, `CLAUDE.md` in German.
+2. The source `developer-fleet` and its skill `getty-fleet`, as
+   [references/hubs.md](references/hubs.md) says.
+3. Remote on src.ci: `fj --host src.ci repo create -P -d "<text>" <name>` (the name
    without owner, private), then
    `git remote add origin ssh://git@src.ci/getty/<name>.git`. `fj ... -r origin`
    fails on a repo with no commit yet.
-5. List the family in `CLAUDE.md`; each repo's language and branch come from the repo.
+4. A row in [references/hubs.md](references/hubs.md) (in `~/dev/skills`), committed and
+   pushed, then `skilletor sync` in the hubs.

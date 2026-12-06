@@ -52,7 +52,7 @@ Each group README describes every skill in it: what it covers, and when to load 
 
 | Skill | What it is |
 |---|---|
-| [getty-agent-team](authoring/getty-agent-team/SKILL.md) | Getty's preset for the plugin agent-construction-kit: his answers, role skills and karr habits for a repo's agent team |
+| [getty-agent-team](authoring/getty-agent-team/SKILL.md) | Getty's preset for the plugin agent-construction-kit: his answers, role skills, CPAN specifics and old names for a repo's agent team |
 | [getty-skill-library](authoring/getty-skill-library/SKILL.md) | Where a skill lives, what it is named, and how an edit reaches its consumers |
 | [skill-authoring](authoring/skill-authoring/SKILL.md) | Writing a SKILL.md that fires from its description and then gets followed |
 | [skill-compressor](authoring/skill-compressor/SKILL.md) | Shrinking or merging skills without losing the rules that drive behaviour |
@@ -119,7 +119,7 @@ Each group README describes every skill in it: what it covers, and when to load 
 |---|---|
 | [feedback-loop-debugging](development/feedback-loop-debugging/SKILL.md) | A six-phase discipline for hard bugs, built on a fast pass/fail signal |
 | [getty-create-software](development/getty-create-software/SKILL.md) | Scaffolding a new project from the signals that reveal its type |
-| [getty-developer-hub](development/getty-developer-hub/SKILL.md) | Coordination hubs for a family of repos: layout, hub vs. product repo, dispatch to hub agents, creating one |
+| [getty-developer-hub](development/getty-developer-hub/SKILL.md) | Coordination hubs for a family of repos: layout, hub vs. product repo, delegation (headless run, hub agent, bulk job), the register |
 | [lua-engineering](development/lua-engineering/SKILL.md) | Lua 5.1–5.5, LuaJIT and Luau: semantics, embedding and the C API, modules and reload, sandboxing, performance, tooling |
 
 ### [game-development](game-development/README.md)
@@ -293,9 +293,11 @@ skilletor available getty           # see what's on offer
 skilletor install getty-perl-moo@getty getty-git-usage@getty --project
 ```
 
-With a local checkout, point the same source name at it in your user config
-(`~/.claude/skilletor.json`); it then overrides the git source and is read
-directly on every sync:
+Keep the source a git URL, also with a checkout of this repo on the machine: a change
+arrives after it is pushed. To try an unpushed change in one project, point the source
+at the checkout in that project's `.claude/skilletor.local.json` (never committed),
+sync, and remove the entry when done; it overrides the git source and installs the
+checkout as it is, uncommitted files included:
 
 ```json
 { "sources": { "getty": { "local": "<checkout>" } } }

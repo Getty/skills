@@ -80,10 +80,10 @@ with skilletor, or before editing an installed SKILL.md.
 Getty's preset on top of the public plugin `agent-construction-kit`
 (`agent-construction-kit@getty`): the skill names the plugin as prerequisite, sends the
 session into the kit's procedure and hands it Getty's answer sheet: karr board,
-release-manager as the only committer, publish gate, sources, house bundles, provider
-list and the role-to-skills table. What stays in the skill itself: the CPAN specifics,
-Getty's karr habits (`.karr`, `karr-foundation`) and the list for bringing an old,
-drifted setup in line.
+release-manager as the only committer (the hub session in a `*-developer` hub), publish
+gate, sources, house bundles, provider list and the role-to-skills table. What stays in
+the skill itself is only what is Getty's own: the CPAN specifics with the release audit,
+the `fable` lane and the old Getty names to replace in a drifted setup.
 
 **Load when** one of Getty's repos needs an agent team, or when `.claude/agents` is
 missing or has drifted. Runs user-level only; never install this one into a project.
