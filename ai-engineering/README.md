@@ -31,6 +31,26 @@ validator and evaluator with synthetic fixtures; no network or model calls.
 **Load when** scraping, crawling or extracting from websites — especially with an LLM
 in the loop — or when a scraper returns empty, partial, duplicated or invented records.
 
+## [browser-machine](browser-machine/SKILL.md)
+
+A real browser with its own profile per platform, on a machine apart from the human's
+everyday browser (a VM, a separate OS user or a container), which the human logs into and
+an agent attaches to over the DevTools protocol: Chrome DevTools MCP `--browser-url`,
+Playwright MCP `--cdp-endpoint` or `connectOverCDP`. Before any setup it puts the
+platform's terms in front of the human: LinkedIn, Meta, TikTok and YouTube forbid
+automated access even with the user's own login, so the official way (API, export) comes
+first and the human decides. Fixed rules: an own `--user-data-dir` (Chrome 136 ignores the
+debug port on the default profile), the port on loopback only and an SSH tunnel for any
+remote agent, login and 2FA by the human, no credentials with the agent, profiles never in
+a project, publishing by the human. Default and alternative per OS in
+`references/windows.md`, `macos.md` and `linux.md`, with check commands; Claude in Chrome,
+Computer Use and the desktop app's built-in browser with their limits. Unattended use and
+bot detection are marked unverified.
+
+**Load when** an agent needs a logged-in session on a site without a usable API, when
+setting up or checking such a browser machine, or when a debug port is ignored,
+unreachable or open to the network.
+
 ## [rocm-engineering](rocm-engineering/SKILL.md)
 
 AMD GPU workloads on ROCm, from the support question to a measured result — Instinct,

@@ -8,6 +8,7 @@ covers, and when to load it.
 | Skill | What it is |
 |---|---|
 | [ai-web-scraping](../ai-engineering/ai-web-scraping/SKILL.md) | Websites into datasets or RAG corpora: acquisition and extraction chosen apart, field states, evidence spans, crawl policy |
+| [browser-machine](../ai-engineering/browser-machine/SKILL.md) | A logged-in browser with its own profile on a VM, separate user or container, attached over a loopback DevTools port; the platform's terms first |
 | [rocm-engineering](../ai-engineering/rocm-engineering/SKILL.md) | AMD GPU workloads on ROCm: support boundaries, install, HIP and CUDA porting, AI frameworks, multi-GPU, profiling |
 | [vllm-operator](../ai-engineering/vllm-operator/SKILL.md) | Running vLLM on small GPU hardware: capacity, caching, benchmarking, tuning |
 

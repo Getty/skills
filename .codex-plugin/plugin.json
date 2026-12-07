@@ -11,6 +11,7 @@
   "repository": "https://github.com/Getty/skills",
   "skills": [
     "./ai-engineering/ai-web-scraping",
+    "./ai-engineering/browser-machine",
     "./ai-engineering/rocm-engineering",
     "./ai-engineering/vllm-operator",
     "./authoring/getty-agent-team",

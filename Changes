@@ -1,6 +1,21 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New skill browser-machine in ai-engineering: a real browser with its own
+    profile per platform on a VM, a separate OS user or a container, which the
+    human logs into and an agent attaches to over a loopback DevTools port
+    (Chrome DevTools MCP --browser-url, Playwright MCP --cdp-endpoint,
+    connectOverCDP). Step 0 puts the platform's terms in front of the human
+    before any setup (LinkedIn, Meta, TikTok and YouTube as read 2026-12-07),
+    official way first, the human decides. Fixed rules: own --user-data-dir
+    (Chrome 136), loopback only, SSH tunnel for a remote agent, login and 2FA by
+    the human, no credentials with the agent, profiles outside every project,
+    publishing by the human, no stealth tools. references/windows.md, macos.md
+    and linux.md hold default and alternative per OS with check commands; only
+    the Linux checks are probed, containers stay unverified, and every setup
+    ends with a CDP request over the agent's own path. Claude in Chrome, Computer Use and the built-in
+    browser are named with their limits; unattended use and bot detection are
+    marked unverified.
   - README.md cut to the first screen: what it is and for whom, Install, First run,
     More, the group table and the licence. The source is added by its https URL
     (`skilletor add getty https://github.com/Getty/skills.git --project`), the plugin
