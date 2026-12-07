@@ -186,6 +186,7 @@ ${line}` + after;
 // ts/check.ts
 import { existsSync as existsSync2 } from "fs";
 import { join as join3 } from "path";
+var SKILLS_DOC = "docs/skills.md";
 var esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function checkManifest(repo, m, out) {
   if (m.error) {
@@ -206,6 +207,8 @@ function checkManifest(repo, m, out) {
 function check(repo) {
   const out = [];
   const root = slurp(join3(repo.root, "README.md"));
+  const everyFile = join3(repo.root, SKILLS_DOC);
+  const every = existsSync2(everyFile) ? slurp(everyFile) : "";
   const listed = {
     claude: new Set(repo.claude.skills),
     codex: new Set(repo.codex.skills)
@@ -224,8 +227,8 @@ function check(repo) {
       if (!new RegExp(`^#{2,3}\\s+\\[${esc(name)}\\]\\(${esc(name)}/SKILL\\.md\\)`, "m").test(groupReadme)) {
         out.push(`${group}/README.md: no entry for '${name}'`);
       }
-      if (!new RegExp(`\\[${esc(name)}\\]\\(${esc(group)}/${esc(name)}/SKILL\\.md\\)`).test(root)) {
-        out.push(`README.md: '${name}' missing from the Every-skill table`);
+      if (!new RegExp(`\\[${esc(name)}\\]\\(\\.\\./${esc(group)}/${esc(name)}/SKILL\\.md\\)`).test(every)) {
+        out.push(`${SKILLS_DOC}: '${name}' missing from the Every-skill table`);
       }
       if (!listed.claude.has(`./${group}/${name}`))
         out.push(`${repo.claude.file}: does not list '${group}/${name}'`);

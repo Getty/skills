@@ -29,7 +29,8 @@ under "Old pattern".
 
 ## When skills change
 
-- Update the group `README.md` and the root `README.md` lists — hand-maintained.
+- Update the group `README.md`, the group table in the root `README.md` and the skill
+  table in `docs/skills.md` — hand-maintained.
 - Any skill added, renamed or moved → add or fix its path in the `skills` array of
   `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` by hand. The grouped
   layout lists each skill individually, and skilletor finds the skills through that
@@ -79,7 +80,8 @@ bin/skills consumers [--origin]          # skilletor.json of the repos under ~/d
   agent-bun-runtime `v0.3.0` (`.claude/skilletor.json`); after `skilletor trust
   agent-bun-runtime && skilletor sync --scope project`, `bun run check-starters` compares
   them with the render. Never edit a pin block by hand.
-- `bin/`, `bootstrap/`, `dist/` and `ts/` sit in the plugin root and ship with it; none is
-  a skill and no manifest lists them.
+- `bin/`, `bootstrap/`, `dist/`, `docs/` and `ts/` sit in the plugin root and ship with it;
+  none is a skill and no manifest lists them. Never put a `README.md` into `docs/`: the
+  manager counts every top-level directory with one as a skill group.
 - `SessionStart` runs `getty-bun.sh ensure` (`.claude/settings.json`), so the pinned Bun is
   there before the first `bin/skills`.

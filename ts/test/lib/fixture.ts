@@ -32,16 +32,17 @@ export function fixture(): string {
   const every: string[] = [];
   for (const [group, names] of Object.entries(LAYOUT)) {
     table.push(`| [${group}](${group}/README.md) | ${names.length} | The ${group} group |`);
-    every.push(`### [${group}](${group}/README.md)`, "", "| Skill | What it is |", "|---|---|");
+    every.push(`## [${group}](../${group}/README.md)`, "", "| Skill | What it is |", "|---|---|");
     put(root, `${group}/README.md`, `# ${group}\n\n${names.map((n) => `### [${n}](${n}/SKILL.md)\n\nAbout ${n}.\n`).join("\n")}`);
     for (const n of names) {
       put(root, `${group}/${n}/SKILL.md`, skillText(n));
       all.push(`./${group}/${n}`);
-      every.push(`| [${n}](${group}/${n}/SKILL.md) | About ${n} |`);
+      every.push(`| [${n}](../${group}/${n}/SKILL.md) | About ${n} |`);
     }
     every.push("");
   }
-  put(root, "README.md", `# skills\n\n| Group | Skills | What |\n|---|---|---|\n${table.join("\n")}\n\n## Every skill\n\n${every.join("\n")}\n`);
+  put(root, "README.md", `# skills\n\n| Group | Skills | What |\n|---|---|---|\n${table.join("\n")}\n`);
+  put(root, "docs/skills.md", `# Every skill\n\n${every.join("\n")}\n`);
   put(root, ".claude-plugin/plugin.json", JSON.stringify({ name: "skills", skills: all }, null, 2) + "\n");
   put(root, ".codex-plugin/plugin.json", JSON.stringify({ name: "skills", version: "1.2.3", skills: all }, null, 2) + "\n");
   put(root, "Changes", "Revision history for skills\n\n{{$NEXT}}\n  - New skill three in beta.\n\n1.2.3    2026-01-01 00:00:00Z\n  - First.\n");

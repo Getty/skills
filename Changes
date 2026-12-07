@@ -1,6 +1,15 @@
 Revision history for skills
 
 {{$NEXT}}
+  - README.md cut to the first screen: what it is and for whom, Install, First run,
+    More, the group table and the licence. The source is added by its https URL
+    (`skilletor add getty https://github.com/Getty/skills.git --project`), the plugin
+    route through Getty/marketplace sits next to it. The rest moved under docs/: every
+    skill to docs/skills.md, the owner-name short form, the unpushed-change override,
+    the three routes and the getty-bun skills to docs/installing.md, the house rules and
+    bundles to docs/house-rules.md, naming, adding a skill and the manager to
+    docs/contributing.md. `bin/skills check` reads the Every-skill table from
+    docs/skills.md now (CLAUDE.md and getty-skill-library say so).
   - getty-agent-team is cut back to what is Getty's own, against agent-construction-kit
     0.11: the answer sheet, the CPAN specifics with the release audit and "pins ahead
     of CPAN", the fable lane and the old Getty names to replace in a drifted setup.

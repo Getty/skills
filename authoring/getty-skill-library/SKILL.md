@@ -109,8 +109,9 @@ every repo still linked.
 Three routes ship the same files: skilletor source, Claude Code plugin,
 Codex plugin. When skills or groups are added, renamed, or moved:
 
-1. Update the group `README.md` and the root `README.md` skill lists — they
-   are hand-maintained and drift silently.
+1. Update the group `README.md`, the group table in the root `README.md` and
+   the skill table in `docs/skills.md` — they are hand-maintained and drift
+   silently.
 2. Add the skill to the `skills` array in `.claude-plugin/plugin.json` **and**
    `.codex-plugin/plugin.json`, by hand. A grouped layout lists every skill
    path individually, and skilletor finds the library's skills through that
@@ -120,9 +121,10 @@ Codex plugin. When skills or groups are added, renamed, or moved:
 3. The marketplace entry lives in `Getty/marketplace`, not here.
 
 `bin/skills check` in the library repo verifies all of this at once — group
-README entry, group-table count, the skill table, both manifests, that the
-frontmatter `name` matches the directory, and the hardlink counter. Run it after
-adding or renaming a skill; it exits non-zero with one line per problem.
+README entry, group-table count, the skill table in `docs/skills.md`, both
+manifests, that the frontmatter `name` matches the directory, and the hardlink
+counter. Run it after adding or renaming a skill; it exits non-zero with one
+line per problem.
 
 ## The manager (`bin/skills`)
 

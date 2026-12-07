@@ -4,6 +4,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type Manifest, type Repo, slurp, version } from "./model.js";
 
+/** The file with the "Every skill" tables; the group table stays in README.md. */
+export const SKILLS_DOC = "docs/skills.md";
+
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export interface Checked {
@@ -29,6 +32,9 @@ function checkManifest(repo: Repo, m: Manifest, out: string[]): void {
 export function check(repo: Repo): Checked {
   const out: string[] = [];
   const root = slurp(join(repo.root, "README.md"));
+  // the "Every skill" tables live in docs/skills.md; a missing file reports every skill
+  const everyFile = join(repo.root, SKILLS_DOC);
+  const every = existsSync(everyFile) ? slurp(everyFile) : "";
   const listed = {
     claude: new Set(repo.claude.skills),
     codex: new Set(repo.codex.skills),
@@ -51,9 +57,9 @@ export function check(repo: Repo): Checked {
       if (!new RegExp(`^#{2,3}\\s+\\[${esc(name)}\\]\\(${esc(name)}/SKILL\\.md\\)`, "m").test(groupReadme)) {
         out.push(`${group}/README.md: no entry for '${name}'`);
       }
-      // 3. a row in the "Every skill" table
-      if (!new RegExp(`\\[${esc(name)}\\]\\(${esc(group)}/${esc(name)}/SKILL\\.md\\)`).test(root)) {
-        out.push(`README.md: '${name}' missing from the Every-skill table`);
+      // 3. a row in the "Every skill" table of docs/skills.md, linked relative to docs/
+      if (!new RegExp(`\\[${esc(name)}\\]\\(\\.\\./${esc(group)}/${esc(name)}/SKILL\\.md\\)`).test(every)) {
+        out.push(`${SKILLS_DOC}: '${name}' missing from the Every-skill table`);
       }
       // 4. both manifests
       if (!listed.claude.has(`./${group}/${name}`)) out.push(`${repo.claude.file}: does not list '${group}/${name}'`);

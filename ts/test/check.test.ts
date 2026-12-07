@@ -15,7 +15,8 @@ const CASES: [string, (root: string) => void, string][] = [
   ["a skill missing from its group README", (r) => put(r, "alpha/README.md", "# alpha\n\n### [one](one/SKILL.md)\n"), "alpha/README.md: no entry for 'two'"],
   ["a group table row with the wrong count", (r) => put(r, "README.md", read(r, "README.md").replace("| 2 |", "| 5 |")), "README.md: group table says 5 for 'alpha', found 2"],
   ["a group without a table row", (r) => put(r, "README.md", read(r, "README.md").replace(/^\| \[beta\].*\n/m, "")), "README.md: no group table row for 'beta'"],
-  ["a skill missing from the Every-skill table", (r) => put(r, "README.md", read(r, "README.md").replace(/^\| \[two\].*\n/m, "")), "README.md: 'two' missing from the Every-skill table"],
+  ["a skill missing from the Every-skill table", (r) => put(r, "docs/skills.md", read(r, "docs/skills.md").replace(/^\| \[two\].*\n/m, "")), "docs/skills.md: 'two' missing from the Every-skill table"],
+  ["an Every-skill link still relative to the repo root", (r) => put(r, "docs/skills.md", read(r, "docs/skills.md").replace("(../alpha/one/", "(alpha/one/")), "docs/skills.md: 'one' missing from the Every-skill table"],
   [
     "a skill missing from the claude manifest",
     (r) => put(r, ".claude-plugin/plugin.json", read(r, ".claude-plugin/plugin.json").replace('    "./alpha/two",\n', "").replace(/,\n\s*"\.\/alpha\/two"/, "")),
@@ -43,6 +44,13 @@ describe("check: the listing cases", () => {
     });
   }
 
+  test("a missing docs/skills.md reports every skill, without a crash", () => {
+    const root = fixture();
+    rmSync(join(root, "docs/skills.md"));
+    const p = problems(root);
+    for (const n of ["one", "two", "three"]) expect(p).toContain(`docs/skills.md: '${n}' missing from the Every-skill table`);
+  });
+
   test("a new skill unlisted anywhere is reported in all five places", () => {
     const root = fixture();
     put(root, "alpha/new/SKILL.md", skillText("new"));
@@ -50,7 +58,7 @@ describe("check: the listing cases", () => {
     for (const l of [
       "README.md: group table says 2 for 'alpha', found 3",
       "alpha/README.md: no entry for 'new'",
-      "README.md: 'new' missing from the Every-skill table",
+      "docs/skills.md: 'new' missing from the Every-skill table",
       ".claude-plugin/plugin.json: does not list 'alpha/new'",
       ".codex-plugin/plugin.json: does not list 'alpha/new'",
     ]) expect(p).toContain(l);
