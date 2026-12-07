@@ -81,7 +81,7 @@ a footnote:
 
    | OS | Default | Alternative | Details |
    |---|---|---|---|
-   | Windows | Hyper-V VM (Pro or Enterprise, not Home) | separate Windows user | [references/windows.md](references/windows.md) |
+   | Windows | VM: Hyper-V (Pro or Enterprise, not Home) or a hypervisor in the network | separate Windows user | [references/windows.md](references/windows.md) |
    | macOS | separate macOS user | Linux container with Apple `container` (Apple silicon, macOS 26+) | [references/macos.md](references/macos.md) |
    | Linux | separate user with an Xvfb or Wayland session | container with browser and noVNC (unverified) | [references/linux.md](references/linux.md) |
 
@@ -91,7 +91,12 @@ a footnote:
 2. **Browser and profile.** Chrome for Testing (Google's recommendation for automation) or
    Google Chrome; Chrome DevTools MCP supports those two officially, other Chromium browsers
    "may work". One profile directory per platform, outside every project, e.g.
-   `~/browser-machine/profiles/<platform>`.
+   `~/browser-machine/profiles/<platform>`. Simplest own profile when the agent runs on the
+   browser machine: Chrome DevTools MCP without `--browser-url` launches its own Chrome in a
+   window, profile in `<home>/.cache/chrome-devtools-mcp/chrome-profile` (*source*, its
+   configuration docs; *probe* on Windows), `--user-data-dir` for one per platform. It
+   talks over a pipe, so there is no port to bind, check or tunnel (*source*, its launch
+   code); steps 3, 4 and 6 drop out. A remote agent needs the port route below.
 3. **Start with a window**, so the human can log in (start line per OS in the reference):
 
    ```sh
@@ -112,7 +117,7 @@ a footnote:
    | attachment | from where the agent runs, over its path (tunnel, publication): `curl -s http://127.0.0.1:9222/json/version` | same browser version as above |
 
    Probed on Linux with Chrome for Testing 153, headless (it bound to `127.0.0.1` even
-   without the address flag). macOS and Windows commands are in their references, not yet probed.
+   without the address flag), and on Windows with Chrome 157; macOS commands not yet probed.
 5. **Human logs in** in the window (or over VNC / remote desktop). The agent waits.
 6. **Attach the agent** to `http://127.0.0.1:9222`:
    - Chrome DevTools MCP: `--browser-url=http://127.0.0.1:9222`; add
@@ -155,8 +160,7 @@ Computer Use.
 - Whether a platform detects a CDP-driven session: not measured, no vendor documentation
   found. Never promise a session stays undetected.
 - How often a platform forces a new login or 2FA: expected, not documented.
-- The macOS and Windows check commands and every line marked "not checked" in the
-  references.
+- The macOS check commands and every line marked "not checked" in the references.
 
 ## Related
 

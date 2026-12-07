@@ -1,6 +1,16 @@
 Revision history for skills
 
 {{$NEXT}}
+  - browser-machine, from the first Windows probe (Windows 11, Chrome 157): the five
+    check rows in references/windows.md are probed and hold; Invoke-WebRequest gets
+    -UseBasicParsing for Windows PowerShell 5.1; the Host header takes only 127.0.0.1
+    or localhost (the machine's own name gives 500, through the tunnel too), and the
+    port does not answer from outside, so a host reaches a VM's browser only through
+    the SSH tunnel (OpenSSH Server in the guest). A Windows VM on a hypervisor in the
+    network stands next to Hyper-V on the workstation; steering the VM through its
+    screen is named as a way without a DevTools port. SKILL.md step 2 names Chrome
+    DevTools MCP's own launch as the simplest own profile: its default profile under
+    <home>/.cache/chrome-devtools-mcp/, over a pipe, no port.
   - New skill browser-machine in ai-engineering: a real browser with its own
     profile per platform on a VM, a separate OS user or a container, which the
     human logs into and an agent attaches to over a loopback DevTools port
