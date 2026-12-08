@@ -73,7 +73,8 @@ Work in a family repo goes from the hub to that repo's team or to a hub agent, n
    `CLAUDE.md` grants a standing yes (agent-developer's does, section "Delegation"). The
    repo's team commits locally by its rules; the hub reads the result from that board,
    commit and report.
-2. **A hub agent** (`fleet-worker`, the hub's reviewer) only with a finished brief: what
+2. **A hub agent** (the hub's worker or reviewer; agent-developer has one worker per host,
+   `claude-code-worker` and `hermes-worker`) only with a finished brief: what
    to do is settled. The dispatch names the repo, a role from that repo's
    `.claude/agents/`, a brief file and a report file. The implementer leaves a
    commit-ready tree; the reviewer changes nothing. Commits, pushes, probe runs and karr
