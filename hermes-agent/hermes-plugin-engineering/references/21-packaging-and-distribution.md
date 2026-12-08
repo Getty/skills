@@ -1,6 +1,6 @@
 # Packaging, distribution, and updates
 
-Ship a standalone plugin repository for third-party integrations. Prefer documented hooks, providers, middleware, and SDK contributions; avoid replacing Hermes core functions or private tables at runtime. The [native compatibility policy](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins) treats those patches as unsupported.
+Ship a standalone plugin repository for third-party integrations. Prefer documented hooks, providers, middleware, and SDK contributions; avoid replacing Hermes core functions or private tables at runtime. The plugin guide's compatibility policy treats those patches as unsupported.
 
 ## Package inventory
 
@@ -10,17 +10,20 @@ Keep the package tree immutable at runtime. Use profile-scoped plugin data for s
 
 ## Development checks
 
-Run the target version's validator and Plugin Doctor using its documented syntax. Current Doctor accepts:
+Run the target version's validator and Plugin Doctor using its documented syntax. At v0.23.6 (`hermes_cli/subcommands/plugins.py:58-65`, :178-185):
 
 ```bash
 hermes plugins doctor /absolute/path/to/plugin --ci
+hermes plugins validate /absolute/path/to/plugin --install-deps
 ```
+
+`validate --install-deps` is the catalog CI gate: manifest and `requires_hermes`, load, declared `capabilities` against what the plugin registers, `config_schema`, `requires_env`, dependencies against Hermes's core constraints, the install security scan (`website/docs/developer-guide/plugins/catalog-submission.md:34-46`). It installs into the running venv, so run it in a throwaway one.
 
 Doctor executes the real discovery/import/registration path with a temporary Hermes home. It is not a sandbox for untrusted code; subprocesses and in-process privileges still matter. A passed Doctor establishes registration behavior, not the semantics of external business actions.
 
 ## Reproducible installation
 
-The [plugin installation reference](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins) supports immutable full commit pins:
+The plugin installation reference (`website/docs/user-guide/features/plugins.md`) supports immutable full commit pins (`--ref COMMIT_SHA`, `hermes_cli/subcommands/plugins.py:28`):
 
 ```bash
 hermes plugins install owner/repository --ref FULL_40_CHARACTER_COMMIT_SHA --no-enable
@@ -38,7 +41,7 @@ Bound requirements to compatible versions and test the oldest supported API. Kee
 
 ## Catalog
 
-Read the current [catalog submission policy](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission). Catalog entries require an exact reviewed source pin, truthful metadata, supported SDK/core extension behavior, and admission checks. The catalog's compatibility floor uses Hermes SemVer, not the date-style release tag.
+Read the catalog submission policy (`website/docs/developer-guide/plugins/catalog-submission.md`). Catalog entries require an exact reviewed source pin, truthful metadata, supported SDK/core extension behavior, and admission checks. `requires_hermes` is a SemVer floor (`">=0.21.5"`), never a CalVer date and never newer than the current release; declare it in `plugin.yaml` too, because older Hermes enforce only that one. A portable `plugin.json` has no such field, so the catalog entry is its only floor (`catalog-submission.md:181-195`).
 
 Do not add self-updating code or remote JS loaders that move execution beyond the reviewed package. Review new grants and dependency changes when updating the pin.
 

@@ -6,9 +6,11 @@ The official [skill authoring guide](https://hermes-agent.nousresearch.com/docs/
 
 ## Native bundled skills
 
-Use the native `ctx.register_skill(name, path)` contract after verifying the target signature. Keep paths relative to `__file__`, not the process working directory. Native plugin skills are qualified by their owning plugin and read through the host's skill facilities. Treat installed bundle files as immutable; store editable results elsewhere.
+A native plugin's `skills/` directory is **not** discovered: Hermes reads no skills from a native package unless `register(ctx)` calls `ctx.register_skill(name, path, description="", frontmatter=None)` for each one (`hermes_cli/plugins_content.py:32-67`). Only portable packages get their `skills/*/SKILL.md` registered automatically (`hermes_cli/plugins_loader.py:786-801`). `register_skill` does not read the file: pass the description and the parsed frontmatter yourself, or the skill is offered without a description and without its platform/tool conditions. Build the path from `__file__`, not the process working directory.
 
-Do not rely on a guessed sanitized namespace. List skills from the running host and invoke the returned qualified name. Account for a disabled plugin or inactive provider removing its skills from discovery.
+The skill is qualified as `<plugin name>:<name>` and read through `skill_view`. While the plugin is enabled it is listed by `skills_list` and offered in the system prompt's `<available_skills>` (`agent/prompt_builder.py:1198-1225`); the plugin guide at the same tag still says it is not (`developer-guide/plugins/index.md:1451`). Plugin skills are read-only and never copied into the profile's `skills/`. Treat installed bundle files as immutable; store editable results elsewhere.
+
+Do not rely on a guessed namespace (a portable package's is a slug of its name). List skills from the running host and invoke the returned qualified name. Account for a disabled plugin or inactive provider removing its skills from discovery.
 
 For shared repositories or organization catalogs, use the existing skills/tap facilities. Packaging instructions as a Python plugin solely to copy files adds unnecessary installation behavior.
 

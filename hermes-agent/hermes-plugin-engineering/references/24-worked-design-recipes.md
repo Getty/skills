@@ -41,7 +41,7 @@ Acceptance: a denied sender cannot trigger inference-heavy side work or the exte
 
 Persist job status in a service or profile-scoped datastore. Serve reads through an enabled backend plugin API. Register a local Desktop pane and scope each read/result to its source connection/profile.
 
-Use supported events only for processes that can reach the frontend. Retain polling. A gateway/cron call to `broadcast_plugin_event` alone cannot notify Desktop.
+Use supported events only for processes that can reach the frontend. Retain polling. A call to `broadcast_plugin_event` from a process no Desktop is attached to (cron, a messaging-only gateway) reaches nobody; for a session the Desktop views, `ctx.emit_to_session` on the session-owning gateway is the targeted path ([19](19-desktop-backend-and-events.md)).
 
 Acceptance: an event-free completion appears on the next read, switching backends never presents stale data as current, and disabling the pane releases subscriptions/timers.
 

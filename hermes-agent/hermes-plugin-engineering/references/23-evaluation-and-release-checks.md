@@ -40,7 +40,7 @@ Assess whether the result chooses the correct extension surface, finds the curre
 
 Use those labels in release notes and support matrices. A fake PluginContext is useful for deterministic code checks but cannot prove Hermes dispatch semantics. A screenshot cannot prove backend authorization.
 
-The official [plugin guide](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins) describes behavior-oriented plugin fixtures, and the [catalog policy](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission) adds admission requirements. Treat these as host checks, not a replacement for the feature's own tests.
+The plugin guide of the target build describes Hermes's own frozen external-plugin fixtures, loaded through `PluginManager` from an isolated `HERMES_HOME` (`website/docs/developer-guide/plugins/index.md:298-301`), and the catalog policy (`catalog-submission.md`) adds admission requirements. Treat these as host checks, not a replacement for the feature's own tests.
 
 ## Stop criteria
 

@@ -1,17 +1,13 @@
 # Other messaging platforms
 
-Use the official [messaging index](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/) to identify currently supported adapters. Choose the specific channel guide rather than transferring Telegram settings to another platform.
+Each channel has its own guide under `website/docs/user-guide/messaging/` (find it with skill `hermes-agent-docs`) and its adapter under `plugins/platforms/<name>/`. Read both for the target build rather than transferring Telegram settings to another platform. The differences that change an extension's design:
 
-| Platform | Verified integration shape | Extension design implication |
-| --- | --- | --- |
-| [Discord](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord) | Bot, gateway connection, DMs/channels/threads, attachments and voice paths | Check intents, role/user/channel permissions, thread identity, and bot-loop behavior |
-| [Slack](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack) | Bolt Socket Mode with bot and app-level tokens | Preserve team/workspace identity; distinguish slash commands and Block Kit callbacks |
-| [WhatsApp bridge](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp) | Baileys-based linked-device Node bridge | Own pairing/session persistence and bridge lifecycle; this is not the Business Cloud API |
-| [WhatsApp Business](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp-cloud) | Meta Cloud API and webhook integration | Verify webhook authentication, account registration, message-window/template rules, and current API version |
-| [Signal](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/signal) | External signal-cli HTTP daemon, inbound SSE and JSON-RPC send | Own daemon availability and account/session storage separately from Python |
-| Other adapters in the index | Teams, email, SMS, Matrix and additional regional services use their own contracts | Verify supported current plugin, delivery mode, service scopes, SDK, and setup instructions individually |
+- **Slack** identity includes the team/workspace ID; slash commands and Block Kit callbacks are different entry points.
+- **WhatsApp** has two unrelated adapters: a linked-device Node bridge (`whatsapp`, Hermes owns pairing and bridge lifecycle) and the Meta Cloud API (`whatsapp_cloud`, webhook authentication, message-window and template rules).
+- **Signal** runs through an external signal-cli daemon whose availability and account storage Hermes does not own.
+- **Discord** needs intents, role/channel permissions and thread identity checked per guild.
 
-The rows identify architectural differences, not exhaustive feature parity. Live calls and file sending can require permissions beyond basic text.
+Live calls and file sending can require permissions beyond basic text.
 
 ## Choose the lowest necessary layer
 

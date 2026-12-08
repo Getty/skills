@@ -9,9 +9,11 @@ description: "Use when extending NousResearch Hermes Agent — a plugin, tool, h
 
 Treat this as an engineering map. Load only the references needed for the current integration. Keep the implementation generic: derive profiles, paths, credentials, hosts, and channel identifiers from the target deployment.
 
+For a general question about Hermes (a config key, a CLI command, where a feature lives, what the shipped docs say), use the skill `hermes-agent-docs`: it finds the build and its `website/docs`. This skill adds what the docs leave out, checked against the source.
+
 1. Identify the product and build: NousResearch **Hermes Agent**, official Desktop if applicable, backend revision, frontend build, Python/dependency manager, OS, active profile, and local versus remote connection. Start with [identity and surfaces](references/01-identity-and-surfaces.md).
 2. State the intended behavior and where it must execute. Select an extension point before designing a package: agent tool, command, observer, middleware, provider, messaging adapter, native channel handler, Desktop contribution, dashboard contribution, or external MCP server.
-3. Check the relevant primary source and the target build. The dated snapshot in [sources and compatibility](references/25-sources-and-compatibility.md) is an orientation baseline, not a claim about every installed release.
+3. Check the relevant primary source and the target build. The references are checked against Hermes Agent v0.23.6 ([sources and compatibility](references/25-sources-and-compatibility.md)), an orientation baseline, not a claim about every installed release. The online docs follow `main`; read the target build's `website/docs` (`hermes-agent-docs`).
 4. Write an extension contract: inputs, return shape, process, lifecycle, profile/session identity, permission checks, persistent state, dependencies, failure behavior, and testable acceptance criteria.
 5. Implement the smallest end-to-end slice. Keep import/registration fast; validate untrusted inputs; use public host facades instead of private agent references.
 6. Test in an isolated profile/home with deliberate negative cases. Verify the actual requested surfaces, restart/reconnect, missing capabilities, and concurrent sessions. See [evaluation](references/23-evaluation-and-release-checks.md).
@@ -70,13 +72,13 @@ Every reference is directly reachable here.
 | [16 Native channel handlers](references/16-native-channel-handlers.md) | Telegram SDK handlers, Slack actions, platform events, and reactions |
 | [17 Other messaging platforms](references/17-other-messaging-platforms.md) | Channel-specific capabilities and external service requirements |
 | [18 Desktop SDK](references/18-desktop-sdk.md) | Official native Desktop contributions and trust/enablement |
-| [19 Desktop backend and events](references/19-desktop-backend-and-events.md) | Remote connections, plugin APIs, sockets, polling, and local UI installation |
+| [19 Desktop backend and events](references/19-desktop-backend-and-events.md) | Remote connections, plugin APIs, event delivery, plugin RPC and session events, sockets, polling, and local UI installation |
 | [20 Dashboard SDK](references/20-dashboard-sdk.md) | Browser administration extensions and shared Python backends |
 | [21 Packaging and distribution](references/21-packaging-and-distribution.md) | Installation, dependency admission, catalog submission, upgrades, and rollback |
 | [22 Troubleshooting](references/22-observability-and-troubleshooting.md) | Diagnosing discovery, dispatch, leaks, missing UI, and cross-profile faults |
 | [23 Evaluation and release checks](references/23-evaluation-and-release-checks.md) | Acceptance tests and evidence needed for support claims |
 | [24 Worked design recipes](references/24-worked-design-recipes.md) | Selecting and composing extension surfaces for a concrete feature |
-| [25 Sources and compatibility](references/25-sources-and-compatibility.md) | Primary URLs, pinned code, known documentation differences, and refresh workflow |
+| [25 Sources and compatibility](references/25-sources-and-compatibility.md) | Pinned code at the baseline, docs-versus-code differences, moving boundaries, and refresh workflow |
 
 ## Deliver the result
 

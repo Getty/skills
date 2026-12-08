@@ -21,7 +21,7 @@ Keep the manifest `kind: platform`. Keep heavy SDK imports lazy. A platform plug
 7. Add shutdown/reconnect, cancellation, attachment, rate-limit, and duplicate-update handling.
 8. Add configuration/status/setup integration through registrar callbacks.
 
-The [base adapter source](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/gateway/platforms/base.py) is the baseline for optional hooks and lifecycle. Do not fabricate SDK objects in normalized observer payloads.
+The [base adapter source](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/gateway/platforms/base.py) is the baseline for optional hooks and lifecycle. Do not fabricate SDK objects in normalized observer payloads.
 
 ## Authentication and profile isolation
 

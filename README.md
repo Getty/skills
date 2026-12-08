@@ -59,7 +59,7 @@ skilletor install getty-perl-moo@getty getty-git-usage@getty --project
 | [development](development/README.md) | 4 | Engineering practice independent of language — debugging discipline, project scaffolding, coordination hubs, Lua engineering |
 | [game-development](game-development/README.md) | 6 | Games that bots and LLM agents can play, balanced by simulation — seat interface, policy leagues and ablation, economy flows, cost curves, payoff matrices, pathfinding and navigation, editable terrain, Unreal Engine Lua integration |
 | [git](git/README.md) | 2 | How repositories are used, and how commit messages are written |
-| [hermes-agent](hermes-agent/README.md) | 1 | NousResearch Hermes Agent — extending the agent, its messaging gateway, and the Desktop and Dashboard surfaces |
+| [hermes-agent](hermes-agent/README.md) | 2 | NousResearch Hermes Agent — finding its docs and source for the running build, and extending the agent, its messaging gateway, and the Desktop and Dashboard surfaces |
 | [javascript](javascript/README.md) | 2 | React and Electron — renderer, library choice and React Flow; main/preload boundary, security, packaging and updates |
 | [perl](perl/README.md) | 15 | House style, object systems including Mojo::Base, typing, DSL sugar, async, MCP, XS and Alien, release tooling, standalone PAR binaries |
 | [rules-and-reasoning](rules-and-reasoning/README.md) | 9 | Logic an engine evaluates, one language per skill — DMN, FEEL and RUML decision models, Cedar, OPA/Rego and XACML authorization policies, CEL and JSON Logic expressions, PDDL planning |

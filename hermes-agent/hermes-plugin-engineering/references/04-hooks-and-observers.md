@@ -16,7 +16,7 @@ The [observer contract](https://hermes-agent.nousresearch.com/docs/developer-gui
 | Run completion | `on_session_end` | Do not assume the conversation identity was destroyed |
 | Stream | `on_stream_start`, `on_stream_delta`, `on_stream_end` | Observe; do not reinterpret as a transform API |
 
-Some older hooks accept control returns: pre-tool block/modify/approval escalation, pre-LLM context, and final-result transforms. Read the exact event contract before returning directives. `pre_command` is an observer at this snapshot; returning a block-shaped dictionary does not make it an authorization hook. The [pinned accepted events](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/plugins.py) are more reliable than a numeric hook count in an overview.
+Some older hooks accept control returns: pre-tool block/modify/approval escalation, pre-LLM context, and final-result transforms. Read the exact event contract before returning directives. `pre_command` is an observer at this snapshot; returning a block-shaped dictionary does not make it an authorization hook (`hermes_cli/plugins.py:208-214`). `post_compaction` carries `session_id` and `old_session_id` (`agent/compaction_events.py:249`): compaction can give the agent a new session id, so state keyed on that id must follow the rotation. The [pinned accepted events](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/plugins.py) are more reliable than a numeric hook count in an overview.
 
 ## Timing and failure policy
 

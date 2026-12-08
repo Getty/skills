@@ -10,7 +10,7 @@ Use normalized host events whenever they meet the requirement. Use native SDK ha
 | `ctx.platform_actions` | Narrow reactions/thread-title operations | Explicit capability, active profile, connected supported adapter |
 | `register_platform_handler` / convenience registrars | Native SDK application/client at connection time | Trusted native integration; author must preserve auth/routing |
 
-The [native plugin source](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/plugins.py) registers handlers, while the [base adapter](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/gateway/platforms/base.py) wires factories into the live client.
+The [native plugin source](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/plugins_context.py) registers handlers, while the [base adapter](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/gateway/platforms/base.py) wires factories into the live client.
 
 `register_platform_handler(platform, factory)` calls `factory(native, adapter)`. Import optional SDKs inside the factory. Treat the adapter as host-owned; do not replace core methods or directly mutate global session state.
 
@@ -38,7 +38,7 @@ The generic native factory currently receives different types for Telegram, Disc
 
 ## Narrow platform actions
 
-The [platform-action implementation](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/platform_actions.py) exposes async `add_reaction` and `set_thread_title` for supported Telegram/Discord paths. The gate is `gateway.platform_actions`; calls return structured success/error and resolve the active profile's adapter.
+The [platform-action implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/platform_actions.py) exposes async `add_reaction` and `set_thread_title` for supported Telegram/Discord paths. The gate is `gateway.platform_actions`; calls return structured success/error and resolve the active profile's adapter.
 
 Do not generalize these verbs to sending arbitrary messages, deleting content, banning users, or every platform. Handle `gateway_unavailable`, missing/disconnected adapter, denied capability, unsupported action, and service failure explicitly. A standalone CLI process normally has no live gateway adapter to act through.
 

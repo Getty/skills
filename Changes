@@ -1,6 +1,23 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New skill hermes-agent-docs in hermes-agent: name the Hermes build first
+    (hermes --version, git describe), find its checkout and website/docs on
+    Linux, macOS and Windows (install.sh, install.ps1, HERMES_INSTALL_DIR,
+    -InstallDir), take a sparse clone at the tag when there is none (a Desktop
+    bundle ships no docs and no .git), search with rg, open the source anchors
+    for the contract, and check docs against code at file:line. The online docs
+    follow main.
+  - hermes-plugin-engineering checked against Hermes Agent v0.23.6 (a6d60eda,
+    2026-12-01): every pinned link moves to that commit, PluginContext links go
+    to plugins_context.py, injection and send to their new modules. New: tool
+    handler kwargs, the 420 s tool deadline and interrupt, call_mcp's envelope,
+    register_skill's signature and that native skills/ is not discovered, the
+    full capability list, plugin RPC and session events (register_rpc,
+    emit_to_session, plugin-rpc-v1), Desktop event delivery by attached client,
+    plugins validate as the catalog gate, the requires_hermes skip. Retellings
+    of the shipped docs (the URL table, the channel table) give way to
+    hermes-agent-docs. SKILL.md sends general questions there.
   - browser-machine, from the first Windows probe (Windows 11, Chrome 157): the five
     check rows in references/windows.md are probed and hold; Invoke-WebRequest gets
     -UseBasicParsing for Windows PowerShell 5.1; the Host header takes only 127.0.0.1

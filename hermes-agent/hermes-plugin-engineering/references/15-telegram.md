@@ -2,7 +2,7 @@
 
 Use the existing Telegram adapter for ordinary bot conversations, commands, attachments, and topics. Add a native plugin only for behavior that configuration or a skill cannot express.
 
-Read the current [Telegram guide](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram), then inspect the target build's [adapter](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/plugins/platforms/telegram/adapter.py). At this pin Telegram lives under `plugins/platforms/telegram/`, not the older `gateway/platforms/telegram.py` path.
+Read the current [Telegram guide](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram), then inspect the target build's [adapter](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/plugins/platforms/telegram/adapter.py). At this pin Telegram lives under `plugins/platforms/telegram/`, not the older `gateway/platforms/telegram.py` path.
 
 ## Admission and identity
 

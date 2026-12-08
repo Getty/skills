@@ -108,6 +108,7 @@ covers, and when to load it.
 
 | Skill | What it is |
 |---|---|
+| [hermes-agent-docs](../hermes-agent/hermes-agent-docs/SKILL.md) | Finding the shipped Hermes docs and source for the running build: version, checkout, sparse clone, search, anchors |
 | [hermes-plugin-engineering](../hermes-agent/hermes-plugin-engineering/SKILL.md) | Extending Hermes Agent: tools, hooks, middleware, providers, gateway adapters, Desktop |
 
 ## [javascript](../javascript/README.md)

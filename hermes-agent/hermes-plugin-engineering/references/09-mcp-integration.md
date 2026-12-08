@@ -31,7 +31,7 @@ For many servers, consider lazy discovery from a valid schema cache and bounded 
 
 ## Calling MCP from a plugin
 
-The [native `ctx.call_mcp` implementation](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/plugins.py) reuses Hermes' MCP connection machinery. Its per-plugin `mcp_allowlist` is default-deny.
+The [native `ctx.call_mcp` implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/plugins_context.py) reuses Hermes' MCP connection machinery. Its per-plugin `mcp_allowlist` is default-deny.
 
 ```yaml
 plugins:
@@ -40,7 +40,7 @@ plugins:
       mcp_allowlist: ["catalog"]
 ```
 
-Then a plugin operation can call `ctx.call_mcp("catalog", "lookup_item", {"id": item_id})`. Check the returned `ok`, `result`, `error`, and possible truncation marker. The call is synchronous; do not block an event loop with a slow server. The grant is server-level, not proof of per-tool or read/write scope.
+Then a plugin operation can call `ctx.call_mcp("catalog", "lookup_item", {"id": item_id}, timeout=30)`. A server outside the allowlist raises `PermissionError`; it does not return an error envelope. Otherwise check the returned `ok`, `result` or `error`, optional `structuredContent`, and `truncated` (results over 64 KiB are cut). `timeout` is clamped to 1–600 s (`hermes_cli/plugins_context.py:327-381`). The call is synchronous; do not block an event loop with a slow server. The grant is server-level, not proof of per-tool or read/write scope.
 
 A plugin allowed to call one server should not open an independent connection to bypass the host policy, timeout, or account routing.
 

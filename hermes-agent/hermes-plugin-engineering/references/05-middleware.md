@@ -36,7 +36,7 @@ This is a middleware fragment to combine with a real plugin registration; it doe
 
 ## Execution semantics
 
-The [implementation](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/middleware.py) tracks single-use downstream execution. Call `next_call(args)` for tools or `next_call(request)` for provider calls once, or deliberately return a valid short-circuit result. Do not call it repeatedly for retries or split one tool call into several hidden side effects.
+The [implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/middleware.py) tracks single-use downstream execution. Call `next_call(args)` for tools or `next_call(request)` for provider calls once, or deliberately return a valid short-circuit result. Do not call it repeatedly for retries or split one tool call into several hidden side effects.
 
 Middleware errors are not a dependable enforcement boundary: the host can continue the base chain. Once a downstream result exists, a wrapper's later exception must not cause re-execution. Preserve downstream exceptions as failures instead of converting them to a successful empty result.
 

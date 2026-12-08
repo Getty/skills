@@ -60,6 +60,7 @@
     "./game-development/unreal-lua-engineering",
     "./git/getty-git-commit-style",
     "./git/getty-git-usage",
+    "./hermes-agent/hermes-agent-docs",
     "./hermes-agent/hermes-plugin-engineering",
     "./javascript/electron-desktop-engineering",
     "./javascript/react-ecosystem-engineering",

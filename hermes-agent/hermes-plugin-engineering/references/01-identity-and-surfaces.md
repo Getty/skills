@@ -1,6 +1,6 @@
 # Identity and surfaces
 
-Evidence baseline: 2026-10-04 Europe/Berlin. The official project is [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). “Hermes” can also mean Nous model families or unrelated software; identify the repository before using this skill.
+Evidence baseline: Hermes Agent v0.23.6 ([sources](25-sources-and-compatibility.md)). The official project is [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). “Hermes” can also mean Nous model families or unrelated software; identify the repository before using this skill.
 
 The official [Hermes Desktop](https://hermes-agent.nousresearch.com/docs/user-guide/desktop) shares the agent core and settings with CLI/gateway, while providing its own native interface. The [Desktop SDK](https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk) and dashboard extension interface are separate.
 
@@ -19,9 +19,14 @@ The official [Hermes Desktop](https://hermes-agent.nousresearch.com/docs/user-gu
 
 The distinctions above combine the primary interfaces with process-level engineering reasoning. Treat them as a design checklist, then verify the running architecture.
 
+Two source facts change the process picture (`hermes_cli/plugins.py:910-925`, `hermes_cli/plugin_isolation.py:1-7`):
+
+- There is one plugin manager per resolved Hermes home. A gateway serving several profiles imports a plugin and calls its `register(ctx)` once per profile, not once per process.
+- `plugins.isolation: host` (default `in_process`) moves third-party general plugins into one plugin-host process per profile that reaches Hermes only through `ctx`; a user-supplied category provider, model-provider profile or dashboard plugin API then refuses to load. Bundled plugins stay in-process.
+
 ## Establish a support claim
 
-Record four versions independently: Hermes backend revision, Desktop build when present, external channel SDK/API, and plugin version. Record OS and install mode too. A current `main` source contract is not proof that a deployed older binary implements it.
+Record four versions independently: Hermes backend revision (skill `hermes-agent-docs` shows how to read it), Desktop build when present, external channel SDK/API, and plugin version. Record OS and install mode too. A current `main` source contract is not proof that a deployed older binary implements it.
 
 Use a matrix such as:
 

@@ -4,7 +4,7 @@ Enabled Python plugins execute in the agent process. Host capability gates prote
 
 ## Independent gates
 
-The [capability registry](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/plugin_capabilities.py) defines actual grant IDs. At this snapshot these include built-in tool override, host-owned LLM provider/model/agent/profile/task overrides, and `gateway.platform_actions`.
+The [capability registry](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/plugin_capabilities.py) defines actual grant IDs. At this snapshot they are `tools.override`; the host-owned LLM grants `llm.provider_override`, `llm.model_override`, `llm.agent_id_override`, `llm.profile_override`, `llm.task_override`, `llm.side_question` and `llm.session_fork`; `conversation.cards`; and `gateway.platform_actions` (`hermes_cli/plugin_capabilities.py:30-57`). The older ones still map to a deprecated boolean under `plugins.entries.<id>` (`allow_tool_override`, `llm.allow_model_override`, `allow_platform_actions`, …); the newer three have only declare-and-consent.
 
 Declare only required capabilities. Probe `ctx.has_capability(id)` and degrade explicitly when absent. Unknown capability strings are not a way to acquire future powers.
 
@@ -21,7 +21,7 @@ Keep these separate:
 | External OAuth/service scopes | Authorize the underlying service operation |
 | Desktop enable preference | Register local UI contributions |
 
-The last two plugin-specific grants above remain separate from the declared-capability registry at this snapshot. Consult the [native implementation](https://github.com/NousResearch/hermes-agent/blob/158fd638da1629c8e62caf9ade1515d162def8ab/hermes_cli/plugins.py).
+The last two plugin-specific grants above remain separate from the declared-capability registry at this snapshot. Consult the [native implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/hermes_cli/plugins_context.py).
 
 ## Human approval transport
 
