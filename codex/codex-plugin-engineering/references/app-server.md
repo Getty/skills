@@ -45,4 +45,4 @@ If remote access is required, choose authenticated secure transport and a deploy
 
 A plugin contributes packaged capabilities to a supported host. App-server lets an external program interact with Codex. An application can use both, but installing a plugin does not grant arbitrary app-server control.
 
-The current documentation removes `codex mcp-server` and the standalone server binary; use app-server for integrations that previously depended on them. [SDK migration notice](https://learn.chatgpt.com/docs/codex-sdk)
+The SDK documentation says `codex mcp-server` and the standalone `codex-mcp-server` binary have been removed, yet codex-cli 0.153.4 still lists `codex mcp-server` (executed `codex --help`). Build new integrations on app-server and treat `mcp-server` as legacy that a later build may drop. [SDK migration notice](https://learn.chatgpt.com/docs/codex-sdk)

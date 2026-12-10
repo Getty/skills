@@ -8,7 +8,9 @@ different concerns kept as two skills so either can be loaded without the other.
 ## [getty-git-usage](getty-git-usage/SKILL.md)
 
 Short version: **keep the history linear.** A branch lands rebased, not merged, and
-a force-push after a rebase is always `--force-with-lease`.
+a force-push after a rebase is always `--force-with-lease`. Landing — rebase, pull,
+merge, cherry-pick, amend — is the committing role's procedure; in a working tree other
+agents share it runs only after every other writer has stopped (rule `git-shared-tree`).
 
 Covers why a pull request lands with `--rebase` rather than squashed (squashing folds
 the small commits into one and takes `git bisect`, a one-commit revert and
@@ -19,7 +21,9 @@ forbidden, just not the default.
 It also states the cadence: **commit early and commit often**, one finished piece of
 work per commit down to a typo fix. Who commits follows the house rule
 `agent-delegation`; a local commit of finished work needs no separate go-ahead —
-pushing is the decision that waits. Shared skills under `.claude/skills/` are
+pushing is the decision that waits. A commit stages its files by name, never
+`git add -A`, `.`, `-u` or `commit -a`, and reads the whole staged diff first. Shared
+skills under `.claude/skills/` are
 installed by skilletor and stay out of git: a repo commits its `skilletor.json` and
 the skills it owns, and a shared skill git still tracks gets untracked, not committed.
 Before a push the repo's own checks run, and history already on `main` is never

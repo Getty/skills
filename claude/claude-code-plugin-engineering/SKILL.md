@@ -7,7 +7,7 @@ description: "Use when building or debugging a Claude Code plugin — plugin.jso
 
 Use this as a decision guide and selectively loaded engineering reference. Keep the implementation independent of a particular person's machine, repository, provider, and installed plugins.
 
-**Knowledge checkpoint: 2026-10-04, Europe/Berlin.** Recheck changing contracts against the target installation and official documentation. Do not treat this checkpoint as a claim that every feature exists on every older build.
+**Knowledge checkpoint: 2026-10-04, Europe/Berlin; hooks and workspace trust re-checked 2026-12-10 (2.1.341).** Recheck changing contracts against the target installation and official documentation. Do not treat this checkpoint as a claim that every feature exists on every older build.
 
 ## Establish the target
 
@@ -65,7 +65,7 @@ Load only the files needed for the current decision; all references are directly
 | [Skills and commands](references/skills-commands.md) | Design triggers, invocation, arguments, references, forked tasks, and migration |
 | [Subagents](references/subagents.md) | Scope context, tools, delegation, background work, memory, and isolation |
 | [Hook lifecycle](references/hooks-lifecycle.md) | Pick an event, match correctly, and understand decision effects |
-| [Command hook contracts](references/hooks-command-contracts.md) | Implement stdin/stdout, exits, argv, structured decisions, and fixture checks |
+| [Command hook contracts](references/hooks-command-contracts.md) | Implement stdin/stdout, exits, `onFailure`, Windows shells, structured decisions, and fixture checks |
 | [Advanced hooks](references/hooks-advanced.md) | Choose HTTP, MCP, prompt, agent, async, and lifecycle behavior |
 | [MCP servers](references/mcp-servers.md) | Package servers, authenticate, verify scoped tools, and reconnect |
 | [LSP and code intelligence](references/lsp-code-intelligence.md) | Configure language servers and diagnose protocol or extension conflicts |
@@ -78,7 +78,7 @@ Load only the files needed for the current decision; all references are directly
 | [Marketplaces and dependencies](references/marketplace-distribution.md) | Publish catalogs, choose sources, constrain dependencies, and release |
 | [Loading, versions, development](references/loading-versioning-development.md) | Distinguish declaration/cache/runtime, local overrides, reloads, and updates |
 | [Testing and evals](references/testing-evals.md) | Validate packages, fixture-test contracts, test mods, and measure behavioral value |
-| [Permissions and trust](references/permissions-trust.md) | Review executable authority and organization policy without inventing a sandbox |
+| [Permissions and trust](references/permissions-trust.md) | Review executable authority, workspace trust, project MCP approval, and organization policy without inventing a sandbox |
 | [Portability and SDK hosts](references/portability-sdk-hosts.md) | Plan CLI, Desktop Code, IDE, cloud, headless, SDK, and other-host support |
 | [Troubleshooting and maintenance](references/troubleshooting-maintenance.md) | Locate the first failing layer and maintain a compatibility record |
 | [Primary source registry](references/sources.md) | Refresh official contracts, feature gates, and current examples |

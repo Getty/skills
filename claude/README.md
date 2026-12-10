@@ -20,7 +20,8 @@ Covers pinning the model by exact ID and verifying it from `modelUsage`, the JSO
 output fields worth reading, the three ways to decide permissions before launch,
 what the child inherits and how `cd` is the main lever on that, plus guard rails —
 `--max-turns`, `--max-budget-usd`, resuming by `session_id`, and the fact that
-background commands a child starts get killed seconds after its final result.
+background subagents a child starts are stopped ten minutes after its final result
+unless `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` lifts the ceiling.
 
 The single turn is a choice, not a limit: `--input-format stream-json` keeps stdin
 open for a real multi-turn conversation, and `--permission-prompt-tool` is the one
@@ -46,13 +47,15 @@ and the provider wrappers work), the trap that the id managing a session is not 
 name addressing it — `claude agents --json` gives one, `ListAgents` the other —
 `SendMessage` and the reply that arrives on its own, `notify_when_idle` instead of
 polling, the `attach`/`logs`/`stop`/`rm`/`respawn` life cycle, and the two ways a
-background session goes quiet: an untrusted directory stopping on the MCP prompt,
-and `state: blocked` waiting for a permission decision nobody gives.
+background session goes quiet or never starts: an untrusted directory failing at
+launch with `Workspace not trusted`, and `state: blocked` waiting for a permission
+decision nobody gives.
 
 Across machines it also draws the line that surprises people: reach is keyed to the
 Claude account through Remote Control, never to network reachability. A host you can
 ssh into shows you nothing by itself, and starting an agent over there is plain ssh
-plus the `--bg` session registering itself.
+plus a `--bg` session that connects to Remote Control only when asked or with
+auto-connect on.
 
 **Load when** starting an agent in another directory or on another host, messaging
 another session, or when a background session sits there doing nothing.

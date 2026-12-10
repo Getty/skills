@@ -10,9 +10,9 @@ Uses `[@Author::GETTY]` Dist::Zilla plugin bundle.
 
 ```bash
 dzil test           # Build and test
-prove -l t/         # Run tests directly
+prove -lr t/        # Run tests directly
 dzil build          # Build distribution
-dzil release        # Release to CPAN
+dzil release        # Release to CPAN — only on the maintainer's word
 ```
 
 ## License File
@@ -44,7 +44,7 @@ LICENSE                      # dzil genlicense, committed
 ## Testing
 
 - Tests in `t/` directory using Test::More
-- Run `prove -l t/` for quick testing
+- Run `prove -lr t/` for quick testing (`-r` reaches tests in subdirectories)
 - Run `dzil test` for full Dist::Zilla test
 
 ## POD Documentation
@@ -55,10 +55,11 @@ Inline `=attr`, `=method`, `=seealso` directives.
 ## Development Workflow
 
 1. Make changes in `lib/` or `t/`
-2. Run `prove -l t/`
+2. Run `prove -lr t/`
 3. Commit changes
 4. Update `Changes` file with entries under `{{$NEXT}}`
-5. Run `dzil release` when ready
+5. `dzil release` uploads to CPAN, tags and pushes: it runs only on the maintainer's
+   explicit word, never on the agent's own initiative
 
 ---
 

@@ -173,8 +173,11 @@ compares it with `perl -Ilib`, and `check-binary-libs.sh` runs `ldd` over every 
 `.so` against a documented list. Tag values reach shell only through `env`. Two
 references hold the workflow YAML and the script skeletons.
 
-**Load when** a Perl dist should ship a standalone binary, or its `release-binaries`
-workflow or `pp` scripts need work.
+Under `[@Author::GETTY]` the bundle's `binary` keys and its shared `dzil-binary.yml`
+workflow replace all of this; the hand-built pipeline is the fallback.
+
+**Load when** a Perl dist should ship a standalone binary, or its `binary` keys,
+`release-binaries` workflow or `pp` scripts need work.
 
 ## XS and C libraries
 

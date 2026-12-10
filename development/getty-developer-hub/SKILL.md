@@ -68,11 +68,12 @@ Work in a family repo goes from the hub to that repo's team or to a hub agent, n
 1. **Work that concerns one repo** (a project or a library): a headless run in that repo
    is clearly preferred: it works with the repo's own team, rules and skills (skill
    `claude-headless`; longer work as a background session there, skill
-   `claude-cross-session`). It gets a card on the repo's board or a brief file, and
-   Getty's yes for the run (repo, permission mode, that it costs), unless the hub's
-   `CLAUDE.md` grants a standing yes (agent-developer's does, section "Delegation"). The
-   repo's team commits locally by its rules; the hub reads the result from that board,
-   commit and report.
+   `claude-cross-session`). Start it with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`:
+   otherwise a print run stops its background agents ten minutes after its last turn. It
+   gets a card on the repo's board or a brief file, and Getty's yes for the run (repo,
+   permission mode, that it costs), unless the hub's `CLAUDE.md` grants a standing yes
+   (agent-developer's does, section "Delegation"). The repo's team commits locally by its
+   rules; the hub reads the result from that board, commit and report.
 2. **A hub agent** (the hub's worker or reviewer; agent-developer has one worker per host,
    `claude-code-worker` and `hermes-worker`) only with a finished brief: what
    to do is settled. The dispatch names the repo, a role from that repo's
@@ -82,9 +83,8 @@ Work in a family repo goes from the hub to that repo's team or to a hub agent, n
 3. **The same change in many repos** (the teams onto a new kit version, a retired plugin
    out, a shared skill renamed): the hub's **bulk job**, in one go, not each repo's team
    for itself. It runs as the kit lays it down (skill `agent-setup`,
-   `references/more/admin-bulk-job.md`, from the kit's first release after 0.11.0): the
-   message before it, Getty's one yes for its scope, the checks per repo, who commits.
-   Getty's own: its areas are the family repos, the rows of `AREAS` or, while the hub has
+   `references/more/admin-bulk-job.md`): the message before it, Getty's one yes for its
+   scope, the checks per repo, who commits. Getty's own: its areas are the family repos, the rows of `AREAS` or, while the hub has
    none, of the family table in `CLAUDE.md`; the job's card is on the hub's board.
 
 ## Rules that hold in every hub
@@ -93,9 +93,10 @@ Work in a family repo goes from the hub to that repo's team or to a hub agent, n
   `docs/`. A finding derived from code only says so.
 - **Decisions belong to Getty.** Where two ways are open, deliver the finding and a
   recommendation, then ask.
-- **No push, tag or release of a product repo** without Getty's word; hub commits are
-  free. A change in a product repo is committed locally, on a branch if the campaign
-  says so.
+- **No push, tag or release of a product repo** without Getty's word (rule
+  `publish-gate`). Hub commits are free; the hub's own push needs a standing yes that its
+  `CLAUDE.md` or memory records, its board sync never waits (rule `board-karr`). A change
+  in a product repo is committed locally, on a branch if the campaign says so.
 - Board cards are named `k12`.
 
 ## Creating a hub
@@ -107,9 +108,10 @@ admin, open until the pilot ("Hubs and the kit's admin"). What Getty adds:
 1. The folder is `~/dev/<domain>-developer`; the layout above, `CLAUDE.md` in German.
 2. The source `developer-fleet` and its skill `getty-fleet`, as
    [references/hubs.md](references/hubs.md) says.
-3. Remote on src.ci: `fj --host src.ci repo create -P -d "<text>" <name>` (the name
-   without owner, private), then
-   `git remote add origin ssh://git@src.ci/getty/<name>.git`. `fj ... -r origin`
-   fails on a repo with no commit yet.
+3. Remote on the private forge the sibling hubs use (`git -C ~/dev/perl-developer remote
+   get-url origin` shows host and owner): `fj --host <forge> repo create -P -d "<text>"
+   <name>` (the name without owner, private), then `git remote add origin` with the
+   sibling's URL, its repo name replaced. `fj ... -r origin` fails on a repo with no
+   commit yet.
 4. A row in [references/hubs.md](references/hubs.md) (in `~/dev/skills`), committed and
    pushed, then `skilletor sync` in the hubs.

@@ -18,7 +18,9 @@ everything else, `agent_message` for the answer, `turn.completed` for the usage)
 the sandbox dial `read-only`/`workspace-write`/`danger-full-access`, the fact that
 Codex expects a git repository, models being gated by the account — asking for
 `gpt-5.1-codex` on a ChatGPT login fails the turn — and `exec resume`, which keeps
-the thread's memory but accepts neither `--sandbox` nor `--cd`.
+the thread's memory but accepts neither `--sandbox` nor `--cd` — and runs under the
+config's `sandbox_mode`, not the thread's, so a read-only thread can write on resume
+unless `-c sandbox_mode='"read-only"'` pins it again.
 
 **Load when** running Codex non-interactively, resuming a thread, or when an exec
 run hangs, refuses a model, or complains about a git repository.

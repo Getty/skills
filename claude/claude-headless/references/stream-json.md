@@ -6,10 +6,14 @@ output, or holding several turns with one `claude -p` process.
 ## JSON output
 
 `--output-format json` (requires `-p`) returns one object; the fields that matter:
-`result` (the final text), `is_error`, `session_id` (feed to `--resume`),
+`result` (the final text), `subtype`, `is_error`, `session_id` (feed to `--resume`),
 `total_cost_usd`, `num_turns`, `stop_reason`, `modelUsage`, `usage` (token detail),
-`permission_denials`. `--output-format stream-json` emits events as they happen and
-additionally requires `--verbose`; `--json-schema <schema>` forces structured output.
+`permission_denials`. `--json-schema <schema>` puts the structured answer in
+`structured_output` — absent when the run ended without one, so check before use.
+`--output-format stream-json` emits events as they happen and additionally requires
+`--verbose`; find each `result` event by its `type` field (a run can emit several, see
+[guard-rails.md](guard-rails.md#reading-the-result-from-a-log)). `system/init` lists the
+model, tools, MCP servers and `plugin_errors` / `mcp_server_errors`.
 
 ## Staying in the conversation
 
@@ -29,14 +33,18 @@ def say(text):                       # one message in
 ```
 
 `--replay-user-messages` echoes each message back so the driver knows it landed;
-closing stdin ends the run. `--include-partial-messages` streams chunks as they arrive,
-`--forward-subagent-text` surfaces what its subagents say. Both need
+closing stdin ends the run — keep reading stdout until the process exits.
+`--include-partial-messages` streams chunks as they arrive, `--forward-subagent-text`
+surfaces what its subagents say (`parent_tool_use_id` names the Agent call),
+`--include-hook-events` adds hook lifecycle events. All need
 `--output-format stream-json`.
 
 ## Letting a print run ask
 
 This channel is also the one way a print run can *ask*: point `--permission-prompt-tool`
 at an MCP tool of your own and every tool decision comes to the driver as a question
-instead of being silently denied.
+instead of being silently denied. When nobody will answer, `--permission-prompts none`
+denies instead of waiting on that host; denials then arrive as `permission_denied`
+system events.
 
 Because the channel is a pipe, it survives ssh: [ssh-hosts.md](ssh-hosts.md).

@@ -16,7 +16,7 @@ Build the smallest supported extension that completes the requested workflow. Ke
 5. Choose the mechanism using the routing table. Explain a material limitation before implementing a workaround.
 6. Deliver the implementation, validation evidence, supported environments, necessary setup, and remaining limits. Never present schema validation as a successful end-to-end runtime test.
 
-Snapshot: **2026-10-04, Europe/Berlin**. Refresh version-sensitive facts when acting, especially host availability, hook contracts, manifest formats, command names, submission limits, and experimental protocols.
+Snapshot: **2026-10-04, Europe/Berlin**; hooks, trust and the CLI re-checked against codex-cli 0.153.4 on 2026-12-10. Refresh version-sensitive facts when acting, especially host availability, hook contracts, manifest formats, command names, submission limits, and experimental protocols.
 
 ## Route by mechanism
 
@@ -58,7 +58,7 @@ Use [development workflow](references/development-workflow.md), [testing and eva
 - Treat plugin source, marketplace entry, installed copy, enabled state, service connection, and hook trust as distinct states during diagnosis.
 - Distinguish public directory submission requirements from private/local plugin capabilities.
 - Do not silently install dependencies, publish packages, connect accounts, or send external messages beyond the user's authorization.
-- Use the current SDK migration guidance for old `codex mcp-server` integrations; that command is removed in the documented baseline.
+- Build new external control on app-server or the SDK. The SDK docs call `codex mcp-server` removed, yet codex-cli 0.153.4 still ships it ("Start Codex as an MCP server (stdio)", executed `codex --help`); keep existing users working and plan their migration.
 
 ## Minimum delivery
 

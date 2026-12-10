@@ -1,6 +1,6 @@
 # Primary source registry
 
-Verification snapshot: **2026-10-04, Europe/Berlin**. These are current official documentation pages opened during authoring, not frozen specifications. Refresh relevant pages and the target installation before implementing. The references in this skill provide original workflow guidance and short summaries, not copied documentation.
+Verification snapshot: **2026-10-04, Europe/Berlin**. Revisited 2026-12-10 against codex-cli 0.153.4 and its source at openai/codex `3d2ee51` (`rust-v0.153.4`, paths under `codex-rs/`): hooks, hook trust and `codex mcp-server`. Where docs and that build differ, the references say which one they follow. These are current official documentation pages opened during authoring, not frozen specifications. Refresh relevant pages and the target installation before implementing. The references in this skill provide original workflow guidance and short summaries, not copied documentation.
 
 ## Product, packaging, and distribution
 

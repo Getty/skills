@@ -61,7 +61,7 @@ Every reference is directly reachable here.
 | [05 Middleware](references/05-middleware.md) | Rewriting requests and wrapping tool/provider execution |
 | [06 State and lifecycle](references/06-state-and-lifecycle.md) | Async tasks, cleanup, profiles, state, or supervised child agents |
 | [07 Permissions and secrets](references/07-permissions-and-secrets.md) | Capabilities, approval routing, credential scopes, or secret providers |
-| [08 Skills and portable packages](references/08-skills-and-portable-packages.md) | Bundling knowledge, using taps, or sharing portable components |
+| [08 Skills and portable packages](references/08-skills-and-portable-packages.md) | Bundling knowledge, the 60-character skill index row, using taps, or sharing portable components |
 | [09 MCP integration](references/09-mcp-integration.md) | Connecting servers, controlling exposure, or calling MCP from a plugin |
 | [10 Model and LLM providers](references/10-model-and-llm-providers.md) | Host-owned auxiliary calls versus registering inference providers |
 | [11 Memory and context providers](references/11-memory-and-context-providers.md) | Replacing memory/compression or preserving session evidence |
@@ -74,9 +74,9 @@ Every reference is directly reachable here.
 | [18 Desktop SDK](references/18-desktop-sdk.md) | Official native Desktop contributions and trust/enablement |
 | [19 Desktop backend and events](references/19-desktop-backend-and-events.md) | Remote connections, plugin APIs, event delivery, plugin RPC and session events, sockets, polling, and local UI installation |
 | [20 Dashboard SDK](references/20-dashboard-sdk.md) | Browser administration extensions and shared Python backends |
-| [21 Packaging and distribution](references/21-packaging-and-distribution.md) | Installation, dependency admission, catalog submission, upgrades, and rollback |
+| [21 Packaging and distribution](references/21-packaging-and-distribution.md) | Installation, pins, the install scan and `--force`, the Desktop install dialog, dependency admission, catalog submission, upgrades, and rollback |
 | [22 Troubleshooting](references/22-observability-and-troubleshooting.md) | Diagnosing discovery, dispatch, leaks, missing UI, and cross-profile faults |
-| [23 Evaluation and release checks](references/23-evaluation-and-release-checks.md) | Acceptance tests and evidence needed for support claims |
+| [23 Evaluation and release checks](references/23-evaluation-and-release-checks.md) | Acceptance tests, the model-free tool contract test, and evidence needed for support claims |
 | [24 Worked design recipes](references/24-worked-design-recipes.md) | Selecting and composing extension surfaces for a concrete feature |
 | [25 Sources and compatibility](references/25-sources-and-compatibility.md) | Pinned code at the baseline, docs-versus-code differences, moving boundaries, and refresh workflow |
 

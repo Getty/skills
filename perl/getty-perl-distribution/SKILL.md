@@ -71,14 +71,18 @@ Open every `dist.ini` with the metadata block, aligned on `=`:
 name    = WWW-Foo
 author  = Torsten Raudssus <getty@cpan.org>
 license = Perl_5
-copyright_holder = Torsten Raudssus <torsten@raudssus.de> L<https://raudssus.de/>
+copyright_holder = Torsten Raudssus <torsten@raudssus.de>
 copyright_year   = 2026
 ```
 
 - `author` carries the **cpan.org** address — that is what links the release to
   the PAUSE account across the CPAN subsystems. `copyright_holder` carries the
-  everyday address plus the homepage link. Never swap the two, never fabricate
-  either — older dists show other forms; new ones use exactly these lines.
+  everyday address as plain text: the bundle's POD adds the homepage link below the
+  copyright notice, and markup in the holder would print literally in `LICENSE` and
+  `README`. Never swap the two, never fabricate either — older dists show other forms
+  (most still carry ` L<https://raudssus.de/>` in the holder); new ones use exactly
+  these lines. Changing the holder of an existing dist means `dzil genlicense` and
+  committing the new `LICENSE`.
 - Copyright year in `dist.ini` and `Changes` must match.
 - Every module under `lib/` and executable under `bin/` carries its own
   `our $VERSION`; a new dist starts at `'0.001'` (rules: `getty-perl-core`).
@@ -96,8 +100,11 @@ ONCE in a shared composite action in the bundle repo; the per-dist workflow
 carries only its matrix and any system-library install:
 
 ```yaml
-- uses: Getty/p5-dist-zilla-pluginbundle-author-getty/.github/actions/dzil-test@main
+- uses: Getty/p5-dist-zilla-pluginbundle-author-getty/.github/actions/dzil-test@v1
 ```
+
+Pin `@v1`, never `@main`: the maintainer moves the `v1` tag when the action changes,
+while `@main` hands every change to all consuming CI runs at once.
 
 The action runs `dzil authordeps` + `dzil listdeps --author` + `dzil test`. The
 `--author` flag installs develop-phase author-test deps (e.g. `Test::Pod`, which

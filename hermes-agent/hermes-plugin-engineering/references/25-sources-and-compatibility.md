@@ -6,7 +6,7 @@ Reviewed: **2026-12-08, Europe/Berlin**, against the source of Hermes Agent **v0
 
 Pinned Hermes source: tag `v0.23.6` = [a6d60eda2aa6d0bf59189a79647ca8e35600a141](https://github.com/NousResearch/hermes-agent/commit/a6d60eda2aa6d0bf59189a79647ca8e35600a141), commit dated 2026-12-01, release published 2026-12-02. The previous baseline was `158fd638da1629c8e62caf9ade1515d162def8ab` (a `main` commit of 2026-10-03), 31 790 commits earlier. This pin is a reference baseline, not a required user version.
 
-Claims were read in source at the pin and in the `website/docs/` of the same tag. No live Hermes agent, production gateway, Telegram bot or Desktop binary was operated for this review, and nothing ran on Windows. Code examples are original, narrowly scoped illustrations of the contracts read. Check every host or API claim on the user's target build.
+Claims were read in source at the pin and in the `website/docs/` of the same tag. No live Hermes agent, production gateway, Telegram bot or Desktop binary was operated for this review, and nothing ran on Windows. Code examples are original, narrowly scoped illustrations of the contracts read. Check every host or API claim on the user's target build. Later additions that were run on a real v0.23.6, on Linux and Windows 11, say "executed" and name the run (hccs, the `hermes-claude-code-sessions` plugin, 2026-12-08: install scan, skill index clip, tool contract test).
 
 ## Documentation
 

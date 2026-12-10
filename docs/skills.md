@@ -102,7 +102,7 @@ covers, and when to load it.
 | Skill | What it is |
 |---|---|
 | [getty-git-commit-style](../git/getty-git-commit-style/SKILL.md) | The norm for every commit: summary imperative or `<component>: <what>`, never a type prefix, one body line per change, no signoff, and the `Changes` file every repo keeps: format, entries, version line |
-| [getty-git-usage](../git/getty-git-usage/SKILL.md) | Linear history: rebase over merge, `--force-with-lease` after it, stacked branches, commit early and often |
+| [getty-git-usage](../git/getty-git-usage/SKILL.md) | Linear history, landed by the committing role only: rebase over merge, `pull --ff-only`, `--force-with-lease` after a rebase, stacked branches, commit early and often, stage by name |
 
 ## [hermes-agent](../hermes-agent/README.md)
 

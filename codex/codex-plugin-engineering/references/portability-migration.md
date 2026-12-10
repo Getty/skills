@@ -23,7 +23,7 @@ When adopting a portable manifest, move only the fields belonging to that format
 
 Do not carry a deprecated field just because parsing succeeds. Compatibility acceptance, implemented behavior, and public submission support are different claims.
 
-For older external-control integrations, the removed `codex mcp-server` route requires an app-server migration. [SDK](https://learn.chatgpt.com/docs/codex-sdk) Rework message lifecycle and approval handling; do not wrap old method names around a new transport and assume equivalence.
+Older external-control integrations on `codex mcp-server` need an app-server migration: the docs call that route removed, although codex-cli 0.153.4 still ships it. [SDK](https://learn.chatgpt.com/docs/codex-sdk) Rework message lifecycle and approval handling; do not wrap old method names around a new transport and assume equivalence.
 
 ## Migration plan
 

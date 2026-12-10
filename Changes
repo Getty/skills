@@ -121,6 +121,81 @@ Revision history for skills
     or, in a hub, as a family commit. getty-git-usage holds only the git
     methods; getty-house installs both, the release-manager preloads the
     commit style and the agent-delegation rule points every committer at it.
+  - getty-git-usage and getty-git-commit-style follow git-shared-tree:
+    landing (rebase, pull --ff-only, merge, cherry-pick, amend) is the
+    committing role's, after every other writer stopped; a commit stages by
+    name and reads the whole staged diff.
+  - board-karr: a claimed card takes move, edit and handoff only from its
+    claimer (KARR_CLAIM or --claim); edit -t -a appends a timestamped note,
+    --body replaces the body.
+  - publish-gate: a standing go-ahead covers only its named scope; an
+    approved release is pushed straight to main with its tag; a catalog
+    entry pinned to a tag moves only with its ref, one without ships every
+    push to main.
+  - getty-developer-hub: headless runs start with
+    CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0; a hub pushes itself only on a
+    standing yes; the forge host gives way to a lookup in a sibling hub.
+  - getty-perl-release-author-getty checked against the bundle at 0.331-dev:
+    dzil release in order (TestRelease with ChangesHasContent, the cpanm
+    InstallCheck before the upload, branch check, commits, tag, push, draft
+    GitHub release); nothing checks a dirty tree. copyright_year keeps the
+    LICENSE check from failing on 1 January. New in the options: no_license,
+    the no_cpan effects (FakeRelease, no Authority, .karr, author guard), the
+    gather_* keys, the run_if_/run_no_ forms and %s placeholders,
+    DZIL_DOCKER_API_SKIP. Fixed: version_finder defaults to :InstallModules
+    :PerlExecFiles, manual_version is a flag (version = in dist.ini), task's
+    major is unused, alien_build keeps MakeMaker, script/ works with
+    [ExecDir], run hooks go in as bundle keys.
+  - getty-perl-pod: =resource and =event work; =synopsis, =description and
+    =seealso take no argument; SUPPORT is left out without tracker or IRC;
+    the section is COPYRIGHT AND LICENSE; head2 entries without a head1
+    before them land under VERSION.
+  - getty-perl-distribution: copyright_holder is plain text (the POD adds
+    the link), CI pins dzil-test@v1; its CLAUDE.md template runs prove -lr
+    and leaves dzil release to the maintainer's word. perl-release-dist-ini:
+    plugins run by phase, the expanded list is in META.json x_Dist_Zilla.
+  - perl-par-binary-release: under [@Author::GETTY] the binary keys and the
+    shared dzil-binary.yml@binary-v1 are the path; the hand-built
+    release-binaries pipeline is the fallback.
+  - claude-headless checked against claude 2.1.341: a print run stops its
+    background subagents 10 minutes after its last turn unless
+    CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0, recovery by --resume with the
+    instructions in the prompt (a resumed conversation keeps its recorded
+    system prompt); -p starts in Manual mode, --permission-prompts none;
+    --bare needs an API key and binds no peer inbox; -p skips the trust
+    dialog. guard-rails: waiting on a detached run (pgrep anchored on the
+    claude program, not its wrapper shell), taking the last result event
+    by its type instead of the last log line; the old "background commands
+    are killed after 5 s" is gone.
+  - claude-cross-session checked against claude 2.1.341: --name sets the
+    address, --bg sessions edit in their own worktree, peer messages are
+    framed as not the user's and held by a bypassPermissions receiver
+    (crossSessionInbound accept for unattended -p workers), a user's
+    delegation to a relay goes into --append-system-prompt at launch;
+    agents --json states and waitingFor; an untrusted directory fails with
+    "Workspace not trusted"; --bare is no fix (no inbox). Remote Control
+    moves to references/remote-control.md: a session connects only when
+    asked or with auto-connect, offline peers deliver on reconnect.
+  - codex-headless checked against codex-cli 0.153.4: a resume runs under
+    the config's sandbox_mode, not the thread's (pin it with -c); plugin
+    hooks need trust in exec (bypass flag, or app-server hooks/list plus
+    config/batchWrite); codex debug models lists the account's catalog;
+    read-only review runs; -p is --profile.
+  - codex-cross-session: a queued message lands as a plain user message,
+    and the local queue needs no daemon (codex-cli 0.153.4).
+  - claude-code-plugin-engineering covers hook onFailure (a policy hook
+    needs "block"), the 10,000-character output cap, PreToolUse context
+    next to the tool result, AskUserQuestion/ExitPlanMode needing
+    updatedInput, Windows shells and Git Bash, workspace trust and project
+    MCP approval, and plugin details/configure.
+  - codex-plugin-engineering covers hook trust (the hash covers the
+    definition, not its scripts; granting it through app-server), where
+    PreToolUse additionalContext lands, which PreToolUse outputs are
+    valid, and commandWindows. codex mcp-server is legacy, not removed:
+    0.153.4 still ships it.
+  - hermes-plugin-engineering covers the install scan verdicts and
+    --force, re-pinning a --ref install, the Desktop install dialog, the
+    60-character skill index row, and a tool contract test without a model.
 
 0.11.0    2026-11-25 02:32:08Z
   - New group agent-plugins with getty-bun-integration: integrating Getty's shared

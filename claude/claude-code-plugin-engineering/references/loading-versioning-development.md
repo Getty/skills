@@ -8,7 +8,7 @@
 | Fetched/cached | A version exists on disk | Its components loaded into this session |
 | Active | The session reports the component | The external server or behavior works |
 
-Capture the plugin's qualified identity, source, version, effective scope, resolved root, and load errors. Do not edit install registries or cache metadata to manufacture a success state. They are useful diagnostic records; use supported commands for changes. [Loading reference](https://code.claude.com/docs/en/plugins/loading).
+Capture the plugin's qualified identity, source, version, effective scope, resolved root, and load errors. `claude plugin details <name>` lists the components the host found and their projected token cost; `claude plugin configure <plugin>` shows which `userConfig` options are unset (`--json`; `--values-stdin` saves values) (executed `--help`, 2.1.341). Do not edit install registries or cache metadata to manufacture a success state. They are useful diagnostic records; use supported commands for changes. [Loading reference](https://code.claude.com/docs/en/plugins/loading).
 
 ## Start with an in-place development copy
 

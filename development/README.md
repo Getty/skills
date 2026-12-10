@@ -58,7 +58,7 @@ campaigns that belong to no single repo. Fixes the layout (`CLAUDE.md` sections,
 admin of agent-construction-kit (peers, no admin on top), what belongs in the hub and
 what in a product repo, the three ways of delegation (a headless run in the repo, a hub
 agent on a finished brief, a bulk job over many repos with one approval in scope), the
-rules every hub shares and what Getty adds when `/agent-setup` creates one (src.ci
+rules every hub shares and what Getty adds when `/agent-setup` creates one (the private-forge
 remote, `developer-fleet`, the register of all hubs).
 
 **Load when** setting up or working in a `*-developer` hub, or when work across several

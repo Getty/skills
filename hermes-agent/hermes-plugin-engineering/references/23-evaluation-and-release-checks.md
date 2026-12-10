@@ -42,6 +42,8 @@ Use those labels in release notes and support matrices. A fake PluginContext is 
 
 The plugin guide of the target build describes Hermes's own frozen external-plugin fixtures, loaded through `PluginManager` from an isolated `HERMES_HOME` (`website/docs/developer-guide/plugins/index.md:298-301`), and the catalog policy (`catalog-submission.md`) adds admission requirements. Treat these as host checks, not a replacement for the feature's own tests.
 
+A **contract** test for tools needs no model. In the target Hermes's own venv, with a throwaway `HERMES_HOME` in which the plugin is installed and enabled: `get_plugin_manager().discover_and_load()` (`hermes_cli/plugins.py:469`, `:910`); `tools.registry.registry.get_entry(name, scope=manager.scope_key)` for toolset, schema and async flag (`tools/registry.py:600`); `tools.schemas.get_tool_definitions(...)` for what the model is offered (`tools/schemas.py:102`); `tools.calls.handle_function_call(name, args, task_id=..., session_id=...)`, the agent loop's own entry (`tools/calls.py:295`). Executed on Linux and Windows by hccs at v0.23.6. It proves registration and handler behavior, not that a model picks the tool, nor `ctx.llm` or gateway injection; those stay at integration level.
+
 ## Stop criteria
 
 Finish once all required user behaviors pass, critical negative cases are covered, and remaining limitations are explicit. Do not broaden testing indefinitely after the requested support claim is established.

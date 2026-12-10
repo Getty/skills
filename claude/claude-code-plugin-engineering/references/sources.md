@@ -2,7 +2,7 @@
 
 ## Checkpoint and precedence
 
-Reviewed on **2026-10-04, Europe/Berlin**. This skill synthesizes current official Claude Code documentation and selected official repositories. It is a navigation and engineering guide, not a frozen copy of those sources. Examples labeled original were composed for this skill.
+Reviewed on **2026-10-04, Europe/Berlin**. Hooks, workspace trust and project MCP approvals re-checked on 2026-12-10 against the hooks, MCP and setup pages with Claude Code 2.1.341 installed. This skill synthesizes current official Claude Code documentation and selected official repositories. It is a navigation and engineering guide, not a frozen copy of those sources. Examples labeled original were composed for this skill.
 
 For an implementation, reconcile the target's `claude --version`, command help, validation output, and generated mod types with current documentation. Do not assume a current feature exists on an older installation. Where a guide and a detailed event schema differ, inspect the specific schema and a controlled runtime observation; report remaining uncertainty. Source links below were opened during authoring, either directly or through their indexed canonical/redirected page.
 
@@ -79,6 +79,8 @@ For an implementation, reconcile the target's `claude --version`, command help, 
 | Bundled workflow-authoring skill | v2.1.248+ |
 | Mods enabled by default | v2.1.287+; managed controls still apply |
 | LSP `requestTimeout` setting | v2.1.288+ |
+| Hook `onFailure` | v2.1.295+; on `mcp_tool` hooks v2.1.328+ |
+| Untracked `settings.local.json` MCP approvals only in a trusted folder | v2.1.207+ |
 | Channels | Research preview with provider, organization and activation constraints |
 | Monitors and themes | Experimental component surfaces |
 

@@ -13,8 +13,9 @@ an `AREAS` file keeps its repo list there: its row here then names the hub, poin
 | `windows-developer` | a campaign, not a family: the plugins of the `getty` marketplace on Windows; findings live there, fixes land in the plugin repos | none |
 | `agent-developer` | the agent repos: `agent-bun-runtime` (the shared Bun runtime getty-bun: starters, installer, the `@getty/agent-bun-runtime` SDK), `agent-construction-kit`, `skilletor`, `agent-irc`, `ruler`, `loadguard`, `thinktwice`, `briefing` (the Claude Code side superseded, the Codex side still to be ported), `our-codex`, `marketplace` (the fleet's `marketplace` corner), the Hermes plugins `hermes-claude-code-sessions` (Claude Code cross-session work inside Hermes, Python) and `hermes-verksted` (a folder as a persistent Hermes workspace, Python), and `controlling`, a product repo with its own team that measures the agent flow against the Claude Code history; the move to getty-bun. Retired, no work: `manage-skills` | none |
 
-Every hub installs the skill `getty-fleet` from the source `developer-fleet`
-(`ssh://git@src.ci/getty/developer-fleet.git`); the `fleet` tool it describes is
+Every hub installs the skill `getty-fleet` from the source `developer-fleet`, a private
+repo on the forge the hubs live on (copy the source entry from a sibling hub's
+`.claude/skilletor.json`); the `fleet` tool it describes is
 `~/dev/perl-developer/bin/fleet`. A skill shared by all hubs lives in that repo, never in
 one hub.
 

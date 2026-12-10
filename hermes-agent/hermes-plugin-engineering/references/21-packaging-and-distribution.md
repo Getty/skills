@@ -33,6 +33,14 @@ hermes plugins enable EFFECTIVE_PLUGIN_KEY
 
 These are command templates: replace the source, full SHA, and discovered key. Do not run the placeholders. Keep enablement and dependency/capability consent explicit. A pinned install should not silently follow a moving branch; adopt a new reviewed SHA deliberately.
 
+`--ref` takes only a full 40-character SHA; tags, branches and short SHAs are refused. `hermes plugins update` refuses to move a pinned plugin: re-pin with `hermes plugins install SOURCE --force --ref NEW_SHA`, which keeps untracked files (`plugins.md:224-240`). `--yes-deps` answers the dependency question for non-interactive installs (CI, SSH); `--no-deps` downloads without that consent, leaves the plugin disabled and cannot replace an active one (`hermes_cli/subcommands/plugins.py:24-46`).
+
+## Install scan
+
+Install and update run the Plugin Guard scan (`hermes_cli/plugins_install_scan.py:1-8`, `:479-491`; docs `plugins.md:832-858`): **safe** installs; **caution** asks `Install anyway? [y/N]` or needs `--force`; **dangerous** is blocked and `--force` does not override it. A dangerous verdict on update disables the plugin. Code that reads an environment variable other than its own declared keys can be enough for caution: a plugin running `printenv HOME` got caution and installed only with `--force`, whose console output then omitted the verdict (it was in `agent.log`); without that line the same plugin scanned safe (executed, hccs, v0.23.6, 2026-12-08). Run the scan in CI through `validate --install-deps` and keep the verdict at safe.
+
+Hermes Desktop's install dialog turns the plugin on as soon as it is installed (RPC `plugins.install` defaults `enable` to true, `tui_gateway/methods_tools.py:1793`; only a deep link's `enable=0` keeps it off, `apps/desktop/src/app/settings/plugin-install-modal.tsx:153-158`). Its **Force reinstall** switch sits under Advanced, which is open for a git URL, closed for a catalog pick, and opened by the dialog when a failure can be forced (`:536-551`). Document both for users who install through Desktop.
+
 ## Dependency ownership
 
 On a PM-managed Hermes installation, declare Python dependencies and let the host's dependency admission prepare a compatible environment. Do not mutate the selected environment with ad-hoc pip installation during discovery or import. Account for Hermes' own pins and the union of enabled plugins.

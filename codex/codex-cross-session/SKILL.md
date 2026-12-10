@@ -1,6 +1,6 @@
 ---
 name: codex-cross-session
-description: "Use when reaching an existing Codex session — codex queue, codex agents, remote-control start/pair, --remote, or a queued message that never arrives."
+description: "Use when reaching an existing Codex session — codex queue, codex agents, remote-control start/pair, --remote, app-server daemon, or a queued message that never arrives."
 ---
 
 # Reaching Other Codex Sessions
@@ -10,8 +10,9 @@ app-server that owns the running threads — and a **queue** that holds messages
 until a thread picks them up. Anything you send is a letter, never a
 conversation: there is no reply channel back to the sender.
 
-Facts below verified against codex-cli 0.153.0 driving a 0.148.0 on a second
-host; the versions do not have to match.
+Facts below verified against codex-cli 0.153.4 (queue, resume, help texts) and,
+across hosts, 0.153.0 driving a 0.148.0 on a second host; the versions do not have
+to match.
 
 ## The queue is a letterbox
 
@@ -20,18 +21,24 @@ codex queue --thread <uuid|thread-name> --message "Mach erst die Tests grün"
 # Queued message 01a06fe5-…-53c3bfdd324d for thread 01a06fe4-…-7423bb04ccc0.
 ```
 
-The thread does **not** have to be running. A message for a finished thread is
-accepted and parked in `~/.codex/queue_1.sqlite` (table `queued_items`), and the
-next time that thread is picked up the message is played in **before** whatever
-prompt you pass then. Measured: queue "merke dir 99" onto a stopped thread, then
-`codex exec resume <id> "nenne alle Zahlen"` — the run answers the queued
-message first, then the new prompt with both numbers, and the queue is empty
-after.
+The thread does **not** have to be running, and locally no daemon is needed. A
+message for a finished thread is accepted and parked in `~/.codex/queue_1.sqlite`
+(table `queued_items`), and the next time that thread is picked up the message is
+played in as its own turn **before** whatever prompt you pass then. Measured: queue
+"remember 99" onto a stopped thread, then `codex exec resume <id> "remember 7, list
+the numbers"` — the run answers the queued message first, then the new prompt with
+"99, 7", and the queue is empty after.
 
 That ordering is the whole design. Use the queue for an instruction that must
 land before the next turn, never for a question you want answered now — nothing
 comes back to you, and nothing tells you it was read except the emptied queue
 and the thread's own transcript.
+
+**A queued message speaks as the user.** It lands in the thread as a plain
+`role: user` message (measured in the rollout file), with no sender and no
+framing — unlike Claude Code, which marks a peer message as not the user's.
+Whoever can reach the queue writes in the user's voice: queue only what the user
+asked to have said, and name the sender in the text when it is an agent.
 
 The thread id comes from `thread.started` in `codex exec --json`
 (see `codex-headless`); a thread name works in its place.
@@ -47,7 +54,7 @@ the run that created it.
 
 ```bash
 codex remote-control start --json
-# {"mode":"daemon","status":"connected","serverName":"reuben",
+# {"mode":"daemon","status":"connected","serverName":"<host>",
 #  "environmentId":"env_e_…","daemon":{"remoteControlEnabled":true,
 #  "socketPath":"~/.codex/app-server-control/app-server-control.sock",…}}
 codex remote-control pair --json     # {"pairingCode":"…","expiresAt":1788584345}
@@ -89,7 +96,10 @@ Measured end to end: a thread created on the second host under a different
 account, a message queued into it from the first host through the tunnel, and a
 `codex exec resume` over there answering with both numbers — the queued one and
 the local one. Remember to stop the daemon (`codex app-server daemon stop`) and
-drop the tunnel afterwards.
+drop the tunnel afterwards. For a host driven over ssh for good,
+`codex app-server daemon bootstrap` installs a managed daemon (help text only, not
+tried); `codex app-server daemon version` prints the running daemon's version, or
+`failed to connect to …/app-server-control.sock` when none runs.
 
 ## Codex as a tool for another agent
 
