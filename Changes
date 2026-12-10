@@ -1,6 +1,19 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New house rule git-shared-tree, in the house bundle: agents share one
+    working tree, so in no role git stash, any git reset, checkout or restore
+    of paths, clean, a branch switch or other HEAD move, or deleting files
+    outside the task; read-only commands stay fine. The committing role
+    commits and lands work per getty-git-usage once the main agent has
+    stopped every other writer. Stage by name and read the whole staged
+    diff; undo only your own edits; foreign changes are reported, never
+    reverted; isolation in a separate worktree, removing only your own.
+  - agent-delegation: implementers run the targeted tests for the behaviour
+    they changed; the reviewer runs the full suite and the project's checks
+    on the exact candidate, and a change after the review needs a new one.
+  - engineering-discipline: a backup in a shared working tree is never a
+    stash or branch switch.
   - New skill hermes-agent-docs in hermes-agent: name the Hermes build first
     (hermes --version, git describe), find its checkout and website/docs on
     Linux, macOS and Windows (install.sh, install.ps1, HERMES_INSTALL_DIR,

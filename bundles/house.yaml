@@ -1,5 +1,6 @@
-description: House rules for a repo with an agent team — engineering discipline, delegation lock, publish gate
+description: House rules for a repo with an agent team — engineering discipline, delegation lock, publish gate, git in a shared working tree
 rules:
   - engineering-discipline
   - agent-delegation
   - publish-gate
+  - git-shared-tree
