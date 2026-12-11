@@ -1,0 +1,52 @@
+# Write ownership for Getty/skills: <path><TAB><owner>; the exact path wins, else the longest directory prefix.
+# Owners: main (the session you talk to) or an agent in .claude/agents/.
+
+# The team itself
+.claude/	main
+CLAUDE.md	main
+OWNERS	main
+.ack.md	main
+LICENSE	main
+
+# History and release notes
+Changes	skills-release-manager
+
+# Skill groups, the manager, listings and manifests
+ai-engineering/	skills-worker
+assets/	skills-worker
+authoring/	skills-worker
+claude/	skills-worker
+codex/	skills-worker
+compliance-and-governance/	skills-worker
+data-sources-and-standards/	skills-worker
+databases/	skills-worker
+development/	skills-worker
+game-development/	skills-worker
+git/	skills-worker
+hermes-agent/	skills-worker
+javascript/	skills-worker
+perl/	skills-worker
+rules/	skills-worker
+rules-and-reasoning/	skills-worker
+semantic-web/	skills-worker
+smart-home/	skills-worker
+social-media/	skills-worker
+storytold-craft/	skills-worker
+system-and-network-administration/	skills-worker
+script-src/	skills-worker
+bin/	skills-worker
+bootstrap/	skills-worker
+bundles/	skills-worker
+dist/	skills-worker
+docs/	skills-worker
+ts/	skills-worker
+.claude-plugin/	skills-worker
+.codex-plugin/	skills-worker
+README.md	skills-worker
+package.json	skills-worker
+bun.lock	skills-worker
+bunfig.toml	skills-worker
+tsconfig.json	skills-worker
+.gitattributes	skills-worker
+.gitignore	skills-worker
+.worktreeinclude	skills-worker

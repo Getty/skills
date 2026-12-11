@@ -9,3 +9,7 @@ __pycache__/
 
 # Dependencies of the manager build (bun install)
 node_modules/
+
+# karr materialized task view -- never commit
+/tasks/
+/config.yml

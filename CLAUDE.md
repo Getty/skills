@@ -85,3 +85,18 @@ bin/skills consumers [--origin]          # skilletor.json of the repos under ~/d
   manager counts every top-level directory with one as a skill group.
 - `SessionStart` runs `getty-bun.sh ensure` (`.claude/settings.json`), so the pinned Bun is
   there before the first `bin/skills`.
+
+## The agent team
+
+Start Claude in this folder. The session you talk to hands the work to the right agent.
+
+- `skills-worker`: ports skill scripts to TypeScript on getty-bun and edits skills, their
+  references, the manager, listings and manifests.
+- `skills-reviewer`: checks each finished card independently, a port against its Python
+  original, and runs the checks itself.
+- `skills-release-manager`: commits reviewed work, writes its `Changes` entry and checks a
+  release on request.
+
+`OWNERS` is the authoritative write-path map. Work is tracked with karr (`karr board`); rules in
+`.claude/rules/skills-rules.md`. Nothing is pushed, released or posted without your word,
+unless the project rules allow it: the karr board, which goes to `origin` with every change.

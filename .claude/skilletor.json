@@ -4,13 +4,28 @@
       "git": "https://github.com/Getty/agent-bun-runtime.git",
       "ref": "v0.3.0",
       "path": "skills"
+    },
+    "getty": {
+      "git": "https://github.com/Getty/skills"
+    },
+    "karr": {
+      "git": "https://github.com/Getty/karr"
     }
   },
   "install": {
     "skills": [
       "getty-bun@agent-bun-runtime",
       "getty-bun-install@agent-bun-runtime",
-      "getty-bun-integration@agent-bun-runtime"
+      "getty-bun-integration@agent-bun-runtime",
+      "kanban-issues-karr-ticket@karr",
+      "kanban-issues-karr-coordination@karr"
+    ],
+    "rules": [
+      "engineering-discipline@getty",
+      "agent-delegation@getty",
+      "publish-gate@getty",
+      "git-shared-tree@getty",
+      "board-karr@getty"
     ]
   },
   "vars": {

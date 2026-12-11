@@ -1,0 +1,65 @@
+---
+name: skills-core
+description: Use when working in Getty/skills (the shared skill library) — editing a skill or its scripts, the manager bin/skills, the plugin manifests, Changes, or porting a skill script to TypeScript on getty-bun.
+---
+
+# skills-core
+
+Facts an agent cannot read off the code. Each line names its source.
+
+## Checks
+
+- `bin/skills check` verifies listings, manifests, frontmatter and hardlinks; exit 1 on a
+  problem. Run it before every commit (`CLAUDE.md`).
+- `bun run typecheck`, `bun run test` (`bun test ./ts/test/`), `bun run check-dist` after any
+  change in `ts/` (`CLAUDE.md`, `package.json`). `bun` means the pinned 1.4.5 under
+  `~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`, never another installed Bun (`CLAUDE.md`).
+- `ts/test/check.test.ts` "the real repository is clean" runs `bin/skills check` on the working
+  tree: an untracked skill folder that is not yet listed fails both (observed 2026-12-12).
+- There is no CI: nothing runs the tests unless an agent does (`.github/workflows` absent).
+
+## Layout and listings
+
+- A skill is `<group>/<skill>/SKILL.md`; every top-level directory with a `README.md` counts as
+  a group, so never put a `README.md` into `docs/`, `ts/`, `dist/` or a new source folder
+  (`CLAUDE.md`).
+- A skill added, renamed or moved: its path in the `skills` array of both
+  `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, the group `README.md`, the group
+  table in the root `README.md` and `docs/skills.md` — all by hand (`CLAUDE.md`). Then
+  `claude plugin validate .` (a root-CLAUDE.md warning is expected; no `--strict`).
+- A rename ripples into consumers (`install.skills` in their `skilletor.json`, agents'
+  `skills:`, their `CLAUDE.md`): flag every rename in the report (`CLAUDE.md`).
+- `.claude/skills/` holds committed relative symlinks into the groups (the repo uses its own
+  skills); skilletor-installed skills sit beside them, ignored by git. Never replace a symlink
+  with a copy. `stat -c '%h' <group>/<skill>/SKILL.md` above 1 means a stale hardlink
+  (`CLAUDE.md`).
+
+## The manager and getty-bun
+
+- `bin/skills` runs `dist/skills.js` through `bootstrap/getty-bun.sh`; sources in `ts/`. After a
+  change in `ts/`: `bun run build` and commit `dist/` with it (`CLAUDE.md`).
+- `bootstrap/getty-bun.{sh,ps1}` are renders of `getty-bun-install` (agent-bun-runtime `v0.3.0`,
+  `.claude/skilletor.json`); never edit a pin block by hand; `bun run check-starters` compares
+  them, after `skilletor trust agent-bun-runtime` (`CLAUDE.md`).
+
+## The script port (Python → TypeScript on getty-bun)
+
+- Getty decided 2026-12-12: every tool script in a skill moves to getty-bun, not only Python;
+  example code in a language the skill teaches stays. Sources go to `script-src/`; each skill
+  gets a generated `references/scripts.md`; self-checks of skill packages (`validate_*`,
+  `verify.py`) become checks in `bin/skills check`; pure JS packages may be bundled.
+  SKILL.md lines `python3 scripts/<x>.py` become `getty-bun scripts/<x>.js`.
+- storytold: the helper lives only in the core skill `storytold-craft/storytold-craft` as `.js`;
+  the craft skills require that core skill beside them and say so in SKILL.md.
+- A port keeps the original's behaviour and output format byte for byte where callers parse it
+  (JSON keys, float formatting, exit codes); the reviewer compares against the Python original.
+- Child processes on Windows: start every console program with `windowsHide: true`.
+
+## Commits and Changes
+
+- Commit messages and `Changes` entries follow `getty-git-commit-style`; entries go under
+  `{{$NEXT}}` until a release (`CLAUDE.md`).
+- `.claude-plugin/plugin.json` has no `version`: every push to `main` reaches marketplace users.
+  A release bumps `.codex-plugin/plugin.json` and stamps `Changes` in one commit
+  (`bin/skills bump`); it never commits or tags (`CLAUDE.md`).
+- English only in every committed file: the repository is public.

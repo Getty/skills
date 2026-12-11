@@ -14,7 +14,8 @@
     ]
   },
   "enabledPlugins": {
-    "skilletor@getty": true
+    "skilletor@getty": true,
+    "superpowers@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "getty": {
@@ -22,6 +23,41 @@
         "source": "git",
         "url": "https://github.com/Getty/marketplace.git"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)"
+    ],
+    "ask": [
+      "Bash(rm -*)",
+      "Bash(/bin/rm *)",
+      "Bash(bash -c *)",
+      "Bash(sh -c *)",
+      "Bash(find * -delete*)",
+      "Bash(git push *)",
+      "Bash(git * push *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(sudo *)",
+      "Bash(npm publish*)",
+      "Bash(sh)",
+      "Bash(bash)",
+      "Bash(gh release *)"
+    ]
   }
 }
