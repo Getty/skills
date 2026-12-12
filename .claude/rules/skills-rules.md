@@ -57,9 +57,6 @@ there; none is wired to the AI, the user brings single entries in as cards (`pub
 
 ## Hazards
 
-- `game-development/spine-engineering/` is uncommitted work of someone else: never stage, edit or
-  delete it. While it is untracked, `bin/skills check` reports its five missing listings and
-  `bun run test` fails "the real repository is clean": judge a run by the problems beyond those.
 - `.claude/skills/` mixes committed symlinks into the groups with skilletor-installed copies:
   never replace a symlink with a copy, and never edit an installed copy (sync overwrites it).
 - Every push to `main` ships to marketplace users at once (the Claude plugin takes its version
