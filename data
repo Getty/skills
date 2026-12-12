@@ -1,0 +1,28 @@
+---
+class: standard
+completed: 2026-12-12T00:59:22Z
+created: 2026-12-12T00:16:33Z
+id: 6
+priority: high
+started: 2026-12-12T00:41:54Z
+status: done
+tags:
+- skills
+- manager
+title: Generic skill-package check in bin/skills check
+updated: 2026-12-12T00:59:27Z
+---
+
+One check in bin/skills check that replaces the seven self-checks shipped inside skill packages (validate_skill.py, validate_package.py x3, validate_bundle.py x2, verify.py, validate_collection.py): structure, relative links, MANIFEST.json / SHA256SUMS hashes. The scripts themselves are removed later by the port of their group. Check: bin/skills check, bun run typecheck, bun run test, bun run build, bun run check-dist.
+
+2026-12-12 00:34 Also covers: hashes of non-generated files (SKILL.md etc.) in MANIFEST.json are verified by nothing today; adding compatibility to a skill (needed for generated scripts) makes its SKILL.md hash stale. Found in the k1 step 2 review.
+
+2026-12-12 00:46 Implemented ts/packages.ts (checkPackages, rehash), wired into check and 'bin/skills rehash <group>/<skill>... | --all [--dry-run]'; 25 new tests, red first. Real repo is red with 4 findings, left for the main agent: postgres-vector-graph MANIFEST.json SKILL.md hash+bytes stale (description rewrite 9167275), ssl-tls-pki SHA256SUMS SKILL.md hash stale (2d6b649), linkedin templates/index-row.md placeholder link 2026/2026-08-20_slug/post.md. Nothing rehashed. Card stays in-progress until the answer.
+
+Done: ts/packages.ts (package hash/coverage check, relative links except under templates/, symlinks), 'bin/skills rehash'; postgres-vector-graph MANIFEST.json and ssl-tls-pki SHA256SUMS rehashed (only SKILL.md lines changed). check clean, typecheck, 100 tests, build, check-dist pass.
+
+Review return 1 done: tests for generated copies (check and rehash) red under mutation, link syntax tests, JSON parse and private-key checks (0 hits in repo), rehash unknown name with --all errors, check flags upper-case hashes, setSums keeps the * marker, readBytes dropped, linkTargets unexported. check clean, 112 tests, build, check-dist pass.
+
+2026-12-12 00:59 review passed twice (second on the exact tree): 112 tests, 15 mutations caught, check/rehash/build-scripts dry-runs clean
+
+2026-12-12 00:59 Committed as 9785192 (local, not pushed)
