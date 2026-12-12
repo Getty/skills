@@ -1,0 +1,19 @@
+---
+class: standard
+completed: 2026-12-12T00:25:04Z
+created: 2026-12-11T23:40:58Z
+id: 3
+priority: low
+started: 2026-12-12T00:25:04Z
+status: done
+title: bin/skills where crashes for a skill no repo installs
+updated: 2026-12-12T00:25:09Z
+---
+
+bin/skills where <skill> prints 'installed by: no repo' and then fails with "undefined is not an object (evaluating 'rows[0].map')", e.g. for lua-engineering. Check: a failing test in ts/test/ first, then bun run test, bun run typecheck, bun run build, bun run check-dist.
+
+where: pad() returns [] for no rows; regression test ts/test/where.test.ts; test, typecheck, build, check-dist, check green
+
+2026-12-12 00:23 review passed (skills-reviewer): pad() returns [] for no rows; where.test.ts red without the fix, green with it; test 38/0, typecheck, check-dist, bin/skills check green
+
+2026-12-12 00:25 Committed as 02e38d8
