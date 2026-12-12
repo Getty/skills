@@ -1,0 +1,24 @@
+---
+class: standard
+completed: 2026-12-12T01:30:04Z
+created: 2026-12-12T00:16:28Z
+id: 5
+priority: high
+started: 2026-12-12T01:02:54Z
+status: done
+tags:
+- skills
+- manager
+title: Generated references/scripts.md per skill with scripts
+updated: 2026-12-12T01:30:09Z
+---
+
+From one template, bin/skills build-scripts writes references/scripts.md into each skill that has scripts: how to install getty-bun once (one-liner with a placeholder URL until the launcher is released), how to start a script, the list of that skill's scripts, and for scripts that stay Python or Perl what must be installed. SKILL.md names only the command at the call site and points to the page. bin/skills check verifies the page is current. Depends on k1. Check: bin/skills check, bun run typecheck, bun run test, bun run build, bun run check-dist.
+
+Done: build-scripts writes references/scripts.md from script-src/scripts.md.tmpl; check verifies page, orphan, hand-written file in the way, SKILL.md link; mapping gets summary/usedBy/external. 140 tests, typecheck, build, check-dist, bin/skills check green; real mapping unchanged.
+
+Review fixes done: sections only where they apply, placeholder statement, usedBy same group + compatibility, real Markdown link check, template-structure brace scan, empty scripts/ and references/ removed. 154 tests, typecheck, build, check-dist, check green.
+
+Round 2: interim bun route with the pin from package.json rendered into the page (no dead-end pointer), wording fix, code spans/fences ignored in the link check, own compatibility message for usedBy callers. 158 tests green, check/build/check-dist clean.
+
+2026-12-12 01:30 committed as fded2d1
