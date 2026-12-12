@@ -1,0 +1,27 @@
+---
+claimed_at: 2026-12-12T05:24:59Z
+claimed_by: skills-reviewer
+class: standard
+completed: 2026-12-12T05:24:59Z
+created: 2026-12-12T01:29:45Z
+id: 10
+priority: low
+started: 2026-12-12T05:19:49Z
+status: done
+tags:
+- skills
+- manager
+title: 'scripts.md template: placeholder note before the follow-up steps; test for
+  ~~~ fences in the link check'
+updated: 2026-12-12T05:24:59Z
+---
+
+Nits from the k5 review: in script-src/scripts.md.tmpl the note that <launcher-url> is a placeholder comes after "Then open a new terminal..."; move it directly under the two install lines. In ts/scripts.ts withoutCode, the fenced-block stripping has no test (a ~~~ fence case). Check: bun run test, bin/skills check, bun run check-dist.
+
+2026-12-12 05:19 Step 1 (skills-worker): template on the released launcher 0.3.5: real install one-liners (releases/latest/download), interim bun route and placeholder note removed; plus the ~~~ fence test. Check: bun run test, bun run typecheck, bun run build + check-dist, bin/skills check.
+
+Template on launcher 0.3.5: real install one-liners, placeholder and interim bun route removed, 'Built for Bun {{bun}}'; page tests updated; ~~~ fence test added (fails with ~~~ stripping removed, verified in a scratch copy). typecheck, test (158 pass), build, check-dist, bin/skills check green. dist unchanged (ts/scripts.ts untouched).
+
+2026-12-12 05:23 Review (skills-reviewer): PASS for script-src/scripts.md.tmpl, ts/test/scripts-page.test.ts, CLAUDE.md, .claude/skills/skills-core/SKILL.md. Ran on the uncommitted tree with Bun 1.4.5: bin/skills check (132 skills, 19 groups, exit 0); bun run typecheck (exit 0); bun run test (158 pass, 0 fail); bun run build + check-dist (dist/ matches a fresh build; git status dist/ empty). Both releases/latest/download/install.sh and install.ps1 URLs resolve (HTTP 200). Template claims match getty-bun SKILL.md 'Launcher' at agent-bun-runtime v0.3.5. Red check: in a scratch worktree, withoutCode with only backtick fences fails the new ~~~ case at scripts-page.test.ts:341 (45 pass, 1 fail); it is the only case that exercises block-fence stripping, since the triple-backtick case is also removed by the inline-code regex. For the release-manager: Changes lines 20-22 under {{$NEXT}} still describe 'the interim bun scripts/<name>.js route'; the card's grep finds it, and the k10 commit must fix it. Nits, not blocking: the template says status shows ready right after the first-run sentence, but it is 'missing' until a first run or ensure; it also never says to add the printed PATH line. Not checked: a real install.sh/install.ps1 run, and Windows.
+
+2026-12-12 05:24 Committed as 6db810a (release-manager); not pushed.
