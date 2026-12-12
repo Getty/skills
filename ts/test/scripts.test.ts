@@ -5,7 +5,7 @@ import { check } from "../check.js";
 import { loadRepo } from "../model.js";
 import { removeManifestEntry, removeSums, setManifestHash, setSums } from "../scripts.js";
 import { run } from "../skills.js";
-import { cleanup, fixture, put, read } from "./lib/fixture.js";
+import { cleanup, fixture, put, read, skillText } from "./lib/fixture.js";
 
 afterAll(cleanup);
 
@@ -21,7 +21,7 @@ function scriptFixture(): string {
   put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["alpha/one", "beta/three"] } } }));
   put(root, "alpha/one/SKILL.md", withCompat("one"));
   put(root, "beta/three/SKILL.md", withCompat("three"));
-  put(root, "alpha/one/MANIFEST.json", JSON.stringify({ schema: "x/1", hash: "SHA-256", files: [{ path: "SKILL.md", sha256: sha(withCompat("one")), bytes: 1 }] }, null, 2) + "\n");
+  put(root, "alpha/one/MANIFEST.json", JSON.stringify({ schema: "x/1", hash: "SHA-256", files: [{ path: "SKILL.md", sha256: sha(withCompat("one")), bytes: Buffer.byteLength(withCompat("one")) }] }, null, 2) + "\n");
   put(root, "beta/three/SHA256SUMS", `${sha(withCompat("three"))}  SKILL.md\n`);
   return root;
 }
@@ -246,11 +246,13 @@ describe("build-scripts: all or nothing", () => {
 });
 
 describe("build-scripts: orphans", () => {
+  // the package's own files, listed right: only the orphan's line is made up
+  const MINE = `${sha("// @bun\nconsole.log(1);\n")}  scripts/mine.js\n${sha(skillText("two"))}  SKILL.md\n`;
   function withOrphan() {
     const root = built();
     put(root, "alpha/two/scripts/old.js", ORPHAN);
     put(root, "alpha/two/scripts/mine.js", "// @bun\nconsole.log(1);\n");
-    put(root, "alpha/two/SHA256SUMS", `${sha("m")}  scripts/mine.js\n${sha("o")}  scripts/old.js\n`);
+    put(root, "alpha/two/SHA256SUMS", `${MINE}${sha("o")}  scripts/old.js\n`);
     return root;
   }
 
@@ -261,7 +263,7 @@ describe("build-scripts: orphans", () => {
     expect(r.lines).toContain("remove alpha/two/scripts/old.js");
     expect(r.lines).toContain("update alpha/two/SHA256SUMS");
     expect(existsSync(`${root}/alpha/two/scripts/old.js`)).toBe(false);
-    expect(read(root, "alpha/two/SHA256SUMS")).toBe(`${sha("m")}  scripts/mine.js\n`);
+    expect(read(root, "alpha/two/SHA256SUMS")).toBe(MINE);
     expect(existsSync(`${root}/alpha/two/scripts/mine.js`)).toBe(true);
     expect(problems(root)).toEqual([]);
   });

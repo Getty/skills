@@ -1,6 +1,13 @@
 Revision history for skills
 
 {{$NEXT}}
+  - bin/skills check verifies skill packages: MANIFEST.json and SHA256SUMS
+    hashes, bytes and coverage, relative Markdown links (they resolve and stay
+    inside the skill, except under templates/), that every *.json parses, and
+    no symlinks or private keys. It replaces the packages' own self-checks.
+    New bin/skills rehash <group>/<skill>... | --all [--dry-run] refreshes a
+    package's hashes after an intended edit. The stale SKILL.md hashes of
+    postgres-vector-graph and ssl-tls-pki are refreshed.
   - New command bin/skills build-scripts [--dry-run]: bundles each
     script-src/<name>.ts with the pinned Bun into <group>/<skill>/scripts/
     <name>.js as script-src/scripts.json maps it, sets the hashes in that

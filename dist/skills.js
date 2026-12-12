@@ -1,7 +1,7 @@
 // @bun
 // ts/skills.ts
 import { homedir } from "os";
-import { join as join6, resolve } from "path";
+import { join as join7, resolve as resolve2 } from "path";
 
 // ts/bump.ts
 import { join as join2 } from "path";
@@ -184,8 +184,12 @@ ${line}` + after;
 }
 
 // ts/check.ts
-import { existsSync as existsSync3 } from "fs";
-import { join as join4 } from "path";
+import { existsSync as existsSync4 } from "fs";
+import { join as join5 } from "path";
+
+// ts/packages.ts
+import { existsSync as existsSync3, lstatSync, readdirSync as readdirSync3, readFileSync as readFileSync2, writeFileSync as writeFileSync3 } from "fs";
+import { dirname, join as join4, posix, resolve, sep } from "path";
 
 // ts/scripts.ts
 import { spawnSync } from "child_process";
@@ -333,14 +337,14 @@ function setSums(text, rel, hash) {
   if (lines[lines.length - 1] === "")
     lines.pop();
   const pathOf = (l) => /^[0-9a-fA-F]+[ \t]+\*?(.*)$/.exec(l)?.[1] ?? "";
-  const line = `${hash}  ${rel}`;
   const at = lines.findIndex((l) => pathOf(l) === rel);
   if (at >= 0) {
+    const line = `${hash}${/^[0-9a-fA-F]+([ \t]+\*?)/.exec(lines[at])?.[1] ?? "  "}${rel}`;
     if (lines[at] === line)
       return;
     lines[at] = line;
   } else
-    lines.splice(slot(lines.map(pathOf), rel), 0, line);
+    lines.splice(slot(lines.map(pathOf), rel), 0, `${hash}  ${rel}`);
   return lines.join(`
 `) + `
 `;
@@ -420,6 +424,10 @@ function orphans(repo, targets) {
     }
   }
   return out;
+}
+function generatedFiles(repo) {
+  const { targets } = plan(repo);
+  return new Set([...targets.map((t) => t.file), ...orphans(repo, targets).map((o) => o.file)]);
 }
 function buildScripts(repo, dryRun) {
   const { targets, problems } = plan(repo);
@@ -530,6 +538,265 @@ function checkScripts(repo) {
   return out;
 }
 
+// ts/packages.ts
+var MANIFEST = "MANIFEST.json";
+var SUMS = "SHA256SUMS";
+var SKIPPED_DIRS = new Set(["__pycache__", ".git", ".pytest_cache", "node_modules"]);
+function str(v) {
+  return typeof v === "string" ? v : undefined;
+}
+function parseManifest(text) {
+  const data = JSON.parse(text);
+  const files = data?.files;
+  const out = { file: MANIFEST, entries: new Map, excluded: new Set, faults: [] };
+  if (files === null || files === undefined || typeof files !== "object") {
+    out.faults.push('no "files" list or map');
+    return out;
+  }
+  if (Array.isArray(data?.excluded)) {
+    for (const x of data.excluded)
+      if (typeof x === "string")
+        out.excluded.add(x);
+  }
+  const add = (path, sha, bytes) => {
+    if (out.entries.has(path))
+      out.faults.push(`lists '${path}' twice`);
+    out.entries.set(path, { sha256: sha, bytes: typeof bytes === "number" ? bytes : undefined });
+  };
+  if (Array.isArray(files)) {
+    for (const e of files) {
+      const path = str(e?.path);
+      if (path === undefined)
+        out.faults.push("an entry has no path");
+      else
+        add(path, str(e.sha256), e.bytes);
+    }
+  } else {
+    for (const [path, v] of Object.entries(files)) {
+      if (typeof v === "string")
+        add(path, v, undefined);
+      else
+        add(path, str(v?.sha256), v?.bytes);
+    }
+  }
+  return out;
+}
+function parseSums(text) {
+  const out = { file: SUMS, entries: new Map, excluded: new Set, faults: [] };
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim())
+      return;
+    const m = /^([0-9a-fA-F]{64})[ \t]+\*?(.+)$/.exec(line);
+    if (!m)
+      out.faults.push(`line ${i + 1} is not '<sha256>  <path>'`);
+    else {
+      const path = m[2];
+      if (out.entries.has(path))
+        out.faults.push(`lists '${path}' twice`);
+      out.entries.set(path, { sha256: m[1], bytes: undefined });
+    }
+  });
+  return out;
+}
+function inventory(dir) {
+  const files = [];
+  const symlinks = [];
+  const walk = (rel) => {
+    for (const e of readdirSync3(join4(dir, rel), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
+      const path = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isSymbolicLink())
+        symlinks.push(path);
+      else if (e.isDirectory()) {
+        if (!SKIPPED_DIRS.has(e.name))
+          walk(path);
+      } else if (e.isFile() && !e.name.endsWith(".pyc"))
+        files.push(path);
+    }
+  };
+  walk("");
+  return { files, symlinks };
+}
+function manifestFiles(dir) {
+  return [MANIFEST, SUMS].filter((f) => existsSync3(join4(dir, f)));
+}
+function readListing(dir, file) {
+  const text = slurp(join4(dir, file));
+  return file === MANIFEST ? parseManifest(text) : parseSums(text);
+}
+function safe(path) {
+  const p = posix.normalize(path);
+  return !!path && !path.includes("\\") && !posix.isAbsolute(path) && p === path && p !== "." && p !== ".." && !p.startsWith("../");
+}
+var NOT_COVERED = new Set([MANIFEST, SUMS]);
+function verify(dir, listing, files, owned) {
+  const out = [...listing.faults];
+  for (const [path, want] of listing.entries) {
+    if (!safe(path)) {
+      out.push(`'${path}' is outside the skill or not a plain relative path`);
+      continue;
+    }
+    if (owned(path))
+      continue;
+    const full = join4(dir, path);
+    if (!existsSync3(full) || !lstatSync(full).isFile()) {
+      out.push(`${path}: listed but does not exist`);
+      continue;
+    }
+    const text = readFileSync2(full);
+    if (want.sha256 === undefined)
+      out.push(`${path}: the entry has no sha256`);
+    else if (want.sha256 !== sha256(text))
+      out.push(`${path}: hash is ${want.sha256} in ${listing.file}, ${sha256(text)} in the file`);
+    if (want.bytes !== undefined && want.bytes !== text.length)
+      out.push(`${path}: bytes are ${want.bytes} in ${listing.file}, ${text.length} in the file`);
+  }
+  for (const path of files) {
+    if (NOT_COVERED.has(path) || listing.excluded.has(path) || listing.entries.has(path) || owned(path))
+      continue;
+    out.push(`${path}: file is in the skill but not listed in ${listing.file}`);
+  }
+  return out;
+}
+var SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+function linkTargets(text) {
+  const plain = text.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, "").replace(/`[^`\n]*`/g, "");
+  const out = [];
+  for (const m of plain.matchAll(/\[[^\]]*\]\(\s*(?:<([^>\n]+)>|((?:[^()\s]|\([^()\s]*\))+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g)) {
+    const raw = m[1] ?? m[2];
+    if (SCHEME.test(raw) || raw.startsWith("#") || raw.startsWith("//"))
+      continue;
+    const path = raw.split(/[#?]/)[0];
+    if (!path)
+      continue;
+    try {
+      out.push(decodeURIComponent(path));
+    } catch {
+      out.push(path);
+    }
+  }
+  return out;
+}
+var PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/;
+function checkContent(dir, skill, files, out) {
+  for (const file of files) {
+    const bytes = readFileSync2(join4(dir, file));
+    if (file.endsWith(".json")) {
+      try {
+        JSON.parse(bytes.toString("utf8"));
+      } catch (e) {
+        out.push(`${skill}/${file}: not valid JSON (${e.message})`);
+      }
+    }
+    if (PRIVATE_KEY.test(bytes.toString("latin1")))
+      out.push(`${skill}/${file}: contains a private key (-----BEGIN ... PRIVATE KEY-----)`);
+  }
+}
+function checkLinks(dir, skill, files, out) {
+  const root = resolve(dir);
+  for (const file of files.filter((f) => f.endsWith(".md") && !f.startsWith("templates/"))) {
+    for (const target of linkTargets(slurp(join4(dir, file)))) {
+      const to = resolve(root, dirname(file), target);
+      if (to !== root && !to.startsWith(root + sep)) {
+        if (existsSync3(to))
+          out.push(`${skill}/${file}: relative link '${target}' leaves the skill; an installed copy does not have it`);
+        else
+          out.push(`${skill}/${file}: broken relative link '${target}'`);
+      } else if (!existsSync3(to))
+        out.push(`${skill}/${file}: broken relative link '${target}'`);
+    }
+  }
+}
+function checkPackages(repo) {
+  const out = [];
+  const generated = generatedFiles(repo);
+  for (const s of repo.skills) {
+    const dir = join4(repo.root, s.path);
+    const { files, symlinks } = inventory(dir);
+    for (const l of symlinks)
+      out.push(`${s.path}/${l}: is a symlink; skilletor installs no symlinks`);
+    const owned = (rel) => generated.has(`${s.path}/${rel}`);
+    for (const file of manifestFiles(dir)) {
+      let listing;
+      try {
+        listing = readListing(dir, file);
+      } catch (e) {
+        continue;
+      }
+      for (const p of verify(dir, listing, files, owned))
+        out.push(`${s.path}/${file}: ${p}`);
+    }
+    checkContent(dir, s.path, files, out);
+    checkLinks(dir, s.path, files, out);
+  }
+  return out;
+}
+function rehash(repo, names, all, dryRun) {
+  const problems = [];
+  const known = new Map(repo.skills.map((s) => [s.path, s]));
+  const skills = new Set(names);
+  for (const n of skills) {
+    if (!known.has(n))
+      problems.push(`no skill '${n}'; skills are named <group>/<skill>`);
+    else if (!manifestFiles(join4(repo.root, n)).length)
+      problems.push(`${n}: has no ${MANIFEST} or ${SUMS}`);
+  }
+  if (all) {
+    for (const s of repo.skills)
+      if (manifestFiles(join4(repo.root, s.path)).length)
+        skills.add(s.path);
+  }
+  if (problems.length)
+    return { changes: [], problems };
+  const generated = generatedFiles(repo);
+  const writes = new Map;
+  for (const skill of skills) {
+    const dir = join4(repo.root, skill);
+    const { files } = inventory(dir);
+    const owned = (rel) => generated.has(`${skill}/${rel}`);
+    for (const file of manifestFiles(dir)) {
+      const rel = `${skill}/${file}`;
+      try {
+        const listing = readListing(dir, file);
+        const text = slurp(join4(dir, file));
+        const own = [...listing.faults, ...[...listing.entries.keys()].filter((p) => !safe(p)).map((p) => `'${p}' is outside the skill or not a plain relative path`)];
+        if (own.length) {
+          problems.push(...own.map((p) => `${rel}: ${p}`));
+          continue;
+        }
+        let next = text;
+        const set = (path, content) => {
+          const out = file === MANIFEST ? setManifestHash(next, path, sha256(content), content.length) : setSums(next, path, sha256(content));
+          if (out !== undefined)
+            next = out;
+        };
+        const unset = (path) => {
+          const out = file === MANIFEST ? removeManifestEntry(next, path) : removeSums(next, path);
+          if (out !== undefined)
+            next = out;
+        };
+        for (const path of listing.entries.keys())
+          if (!owned(path) && !existsSync3(join4(dir, path)))
+            unset(path);
+        for (const path of files) {
+          if (owned(path) || NOT_COVERED.has(path) || listing.excluded.has(path) && !listing.entries.has(path))
+            continue;
+          set(path, readFileSync2(join4(dir, path)));
+        }
+        if (next !== text)
+          writes.set(rel, next);
+      } catch (e) {
+        problems.push(`${rel}: ${e.message}`);
+      }
+    }
+  }
+  if (problems.length)
+    return { changes: [], problems };
+  if (!dryRun)
+    for (const [rel, text] of writes)
+      writeFileSync3(join4(repo.root, rel), text);
+  return { changes: [...writes.keys()].map((rel) => `${dryRun ? "would update" : "update"} ${rel}`), problems: [] };
+}
+
 // ts/check.ts
 var SKILLS_DOC = "docs/skills.md";
 var esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -545,15 +812,15 @@ function checkManifest(repo, m, out) {
     if (seen.has(entry))
       out.push(`${m.file}: lists '${entry}' twice`);
     seen.add(entry);
-    if (!existsSync3(join4(repo.root, entry, "SKILL.md")))
+    if (!existsSync4(join5(repo.root, entry, "SKILL.md")))
       out.push(`${m.file}: lists '${entry}', which has no SKILL.md`);
   }
 }
 function check(repo) {
   const out = [];
-  const root = slurp(join4(repo.root, "README.md"));
-  const everyFile = join4(repo.root, SKILLS_DOC);
-  const every = existsSync3(everyFile) ? slurp(everyFile) : "";
+  const root = slurp(join5(repo.root, "README.md"));
+  const everyFile = join5(repo.root, SKILLS_DOC);
+  const every = existsSync4(everyFile) ? slurp(everyFile) : "";
   const listed = {
     claude: new Set(repo.claude.skills),
     codex: new Set(repo.codex.skills)
@@ -566,7 +833,7 @@ function check(repo) {
     else if (Number(row[1]) !== skills.length) {
       out.push(`README.md: group table says ${row[1]} for '${group}', found ${skills.length}`);
     }
-    const groupReadme = slurp(join4(repo.root, group, "README.md"));
+    const groupReadme = slurp(join5(repo.root, group, "README.md"));
     for (const skill of skills) {
       const name = skill.name;
       if (!new RegExp(`^#{2,3}\\s+\\[${esc(name)}\\]\\(${esc(name)}/SKILL\\.md\\)`, "m").test(groupReadme)) {
@@ -598,19 +865,20 @@ function check(repo) {
   if (repo.codex.data && v === undefined)
     out.push(`${repo.codex.file}: no version`);
   if (v !== undefined) {
-    const changes = existsSync3(join4(repo.root, "Changes")) ? slurp(join4(repo.root, "Changes")) : "";
+    const changes = existsSync4(join5(repo.root, "Changes")) ? slurp(join5(repo.root, "Changes")) : "";
     const top = /^(\d+\.\d+\.\d+)[ \t]/m.exec(changes)?.[1];
     if (top !== undefined && top !== v)
       out.push(`Changes: latest release is ${top}, ${repo.codex.file} says ${v}`);
   }
   out.push(...checkScripts(repo));
+  out.push(...checkPackages(repo));
   return { problems: out, skills: repo.skills.length, groups: repo.groups.length };
 }
 
 // ts/consumers.ts
 import { spawnSync as spawnSync2 } from "child_process";
-import { existsSync as existsSync4, readdirSync as readdirSync3, statSync as statSync2 } from "fs";
-import { join as join5 } from "path";
+import { existsSync as existsSync5, readdirSync as readdirSync4, statSync as statSync2 } from "fs";
+import { join as join6 } from "path";
 var SOURCE_URL = /github\.com[/:]Getty\/skills(?:\.git)?\/?$/i;
 function git(dir, ...args) {
   const r = spawnSync2("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -618,8 +886,8 @@ function git(dir, ...args) {
 }
 function configText(dir, origin) {
   if (!origin) {
-    const file = join5(dir, ".claude/skilletor.json");
-    return existsSync4(file) ? slurp(file) : undefined;
+    const file = join6(dir, ".claude/skilletor.json");
+    return existsSync5(file) ? slurp(file) : undefined;
   }
   const head = git(dir, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")?.trim() ?? "origin/main";
   return git(dir, "show", `${head}:.claude/skilletor.json`);
@@ -639,8 +907,8 @@ function parseSpec(raw, defaultType) {
   return { type, pattern: head, source: raw.slice(at + 1) };
 }
 function ruleNames(repo) {
-  const dir = join5(repo.root, "rules");
-  return existsSync4(dir) ? readdirSync3(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
+  const dir = join6(repo.root, "rules");
+  return existsSync5(dir) ? readdirSync4(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
 }
 function expand(repo, c, spec, rules, trail) {
   const names = repo.skills.map((s) => s.name);
@@ -715,9 +983,9 @@ function readConsumer(repo, name, text) {
 }
 function scanConsumers(repo, devDir, origin) {
   const out = [];
-  for (const name of readdirSync3(devDir).sort()) {
-    const dir = join5(devDir, name);
-    if (dir === repo.root || !existsSync4(join5(dir, ".git")))
+  for (const name of readdirSync4(devDir).sort()) {
+    const dir = join6(devDir, name);
+    if (dir === repo.root || !existsSync5(join6(dir, ".git")))
       continue;
     try {
       if (!statSync2(dir).isDirectory())
@@ -741,6 +1009,10 @@ var USAGE = `usage: skills <command> [options]
                                  them, and set the hashes in MANIFEST.json and SHA256SUMS. Also removes orphan
                                  generated copies (those with the generated header) and their manifest entries.
                                  Needs the pinned Bun once anything is mapped. --dry-run writes and removes nothing
+  rehash <group>/<skill>... | --all [--dry-run]
+                                 set MANIFEST.json / SHA256SUMS of a package to what is on disk after an intended edit:
+                                 stale hashes (and bytes) corrected, new files added, entries of vanished files removed.
+                                 Generated scripts stay with build-scripts. Writes all or nothing; --dry-run writes nothing
   list [--group G] [--json]      groups and skills with their path
   where <skill> [--origin]       group, path, listings and which repos install it
   bump <major|minor|patch|X.Y.Z> [--dry-run]
@@ -788,8 +1060,8 @@ function run(argv, out) {
     out(USAGE);
     return cmd ? 0 : 2;
   }
-  const root = resolve(String(flags.get("--root") ?? join6(import.meta.dir, "..")));
-  const dev = resolve(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join6(homedir(), "dev")));
+  const root = resolve2(String(flags.get("--root") ?? join7(import.meta.dir, "..")));
+  const dev = resolve2(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join7(homedir(), "dev")));
   const origin = flags.has("--origin");
   const repo = loadRepo(root);
   switch (cmd) {
@@ -816,6 +1088,20 @@ function run(argv, out) {
         out(c);
       if (!r.changes.length)
         out("nothing to change: every script copy and manifest hash is current");
+      return 0;
+    }
+    case "rehash": {
+      if (!args.length && !flags.has("--all"))
+        throw new Usage("rehash needs <group>/<skill> or --all");
+      const r = rehash(repo, args, flags.has("--all"), flags.has("--dry-run"));
+      for (const p of r.problems)
+        out(p);
+      if (r.problems.length)
+        return 1;
+      for (const c of r.changes)
+        out(c);
+      if (!r.changes.length)
+        out("nothing to change: every hash in the manifests is current");
       return 0;
     }
     case "list": {

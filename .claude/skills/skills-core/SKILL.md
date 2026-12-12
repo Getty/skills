@@ -9,8 +9,8 @@ Facts an agent cannot read off the code. Each line names its source.
 
 ## Checks
 
-- `bin/skills check` verifies listings, manifests, frontmatter and hardlinks; exit 1 on a
-  problem. Run it before every commit (`CLAUDE.md`).
+- `bin/skills check` verifies listings, manifests, frontmatter, hardlinks, generated scripts and
+  skill packages; exit 1 on a problem. Run it before every commit (`CLAUDE.md`).
 - `bun run typecheck`, `bun run test` (`bun test ./ts/test/ ./script-src/`), `bun run check-dist` after any
   change in `ts/` (`CLAUDE.md`, `package.json`). `bun` means the pinned 1.4.5 under
   `~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`, never another installed Bun (`CLAUDE.md`).
@@ -50,6 +50,16 @@ Facts an agent cannot read off the code. Each line names its source.
   copy, an orphan, a stale hash, an invalid mapping, an unmapped source, a mapped skill without
   `compatibility`, or (with anything mapped) a running Bun other than the pin (`ts/scripts.ts`);
   `build-scripts` also removes orphan generated copies.
+- `bin/skills check` also checks packages (`ts/packages.ts`): a skill with `MANIFEST.json` or
+  `SHA256SUMS` needs every listed file present with the right hash and `bytes`, and every file
+  listed (`excluded`, `__pycache__`, `*.pyc` and the manifests exempt; generated scripts belong
+  to build-scripts). Relative links resolve in every skill and stay inside it, except under
+  `templates/`; every `*.json` parses; symlinks and `PRIVATE KEY` blocks are reported; hashes
+  are lower-case hex. It replaces the packages' own self-checks
+  (`validate_*.py`, `verify.py`), which go with the port of their group.
+- An edit to a hashed package (SKILL.md, a new `references/scripts.md`) needs
+  `bin/skills rehash <group>/<skill>` in the same commit (`--dry-run` first; all or nothing;
+  `--all` for every manifest).
 
 ## The script port (Python → TypeScript on getty-bun)
 

@@ -104,7 +104,7 @@ export function bundle(repo: Repo, name: string, pin: string): string {
   }
 }
 
-export const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+export const sha256 = (text: string | Uint8Array): string => createHash("sha256").update(text).digest("hex");
 
 /** Where a path goes among sorted paths: before the first one that sorts after it. */
 function slot(paths: string[], path: string): number {
@@ -168,12 +168,13 @@ export function setSums(text: string, rel: string, hash: string): string | undef
   const lines = text.split("\n");
   if (lines[lines.length - 1] === "") lines.pop();
   const pathOf = (l: string) => /^[0-9a-fA-F]+[ \t]+\*?(.*)$/.exec(l)?.[1] ?? "";
-  const line = `${hash}  ${rel}`;
   const at = lines.findIndex((l) => pathOf(l) === rel);
   if (at >= 0) {
+    // keep the separator of the line, a `*` binary marker included
+    const line = `${hash}${/^[0-9a-fA-F]+([ \t]+\*?)/.exec(lines[at] as string)?.[1] ?? "  "}${rel}`;
     if (lines[at] === line) return undefined;
     lines[at] = line;
-  } else lines.splice(slot(lines.map(pathOf), rel), 0, line);
+  } else lines.splice(slot(lines.map(pathOf), rel), 0, `${hash}  ${rel}`);
   return lines.join("\n") + "\n";
 }
 
@@ -260,6 +261,13 @@ function orphans(repo: Repo, targets: Target[]): Orphan[] {
     }
   }
   return out;
+}
+
+/** Repo-relative paths of the generated copies build-scripts owns: the ones it builds and the orphans it removes.
+ *  The package check leaves their hashes and listing to it, so the two never report one fault twice. */
+export function generatedFiles(repo: Repo): Set<string> {
+  const { targets } = plan(repo);
+  return new Set([...targets.map((t) => t.file), ...orphans(repo, targets).map((o) => o.file)]);
 }
 
 /**

@@ -64,12 +64,13 @@ which runs the bundled entry `dist/skills.js`; sources are `ts/`, tests `ts/test
 beside the script sources in `script-src/`).
 
 ```bash
-bin/skills check                         # listings, manifests, frontmatter, hardlinks; exit 1 on a problem
+bin/skills check                         # listings, manifests, frontmatter, hardlinks, scripts, packages; exit 1 on a problem
 bin/skills list [--group G] [--json]
 bin/skills where <skill>                 # path, bundles, repos that install it
 bin/skills bump minor|patch|major|X.Y.Z [--dry-run]   # .codex-plugin/plugin.json and Changes only
 bin/skills consumers [--origin]          # skilletor.json of the repos under ~/dev
 bin/skills build-scripts [--dry-run]     # script-src/<name>.ts -> <skill>/scripts/<name>.js, manifest hashes
+bin/skills rehash <group>/<skill>... | --all [--dry-run]   # MANIFEST.json / SHA256SUMS of a package to what is on disk
 ```
 
 - Skill tool scripts: one source `script-src/<name>.ts`, mapped to its skills in
@@ -80,6 +81,13 @@ bin/skills build-scripts [--dry-run]     # script-src/<name>.ts -> <skill>/scrip
 - `bump` needs entries under `{{$NEXT}}` and a manifest version equal to the newest line
   of `Changes`; it never commits or tags (release commit and tag: skills `getty-git-usage`
   and the hub's decision).
+- `check` also verifies skill packages: for a skill with `MANIFEST.json` or `SHA256SUMS`, each
+  listed file exists with the right hash (and `bytes`) and every file is listed (`excluded`,
+  bytecode caches and the manifests aside). Relative Markdown links resolve in every skill and
+  stay inside it, except under `templates/` (relative to where a template is copied); every
+  `*.json` in a skill parses; symlinks and private keys in a skill are reported; hashes are
+  lower-case hex. An edit to a hashed package needs `bin/skills rehash <group>/<skill>`
+  (`--dry-run` first) in the same commit; generated `scripts/*.js` stay with `build-scripts`.
 - After a change in `ts/`: `bun run build` and commit `dist/` (`bun run check-dist` compares
   it with a fresh build), `bun run typecheck`, `bun run test`. `bun` is the pinned one
   (`~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`), never an installed other version.
