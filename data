@@ -1,0 +1,40 @@
+---
+class: standard
+completed: 2026-12-12T01:30:14Z
+created: 2026-12-11T23:40:56Z
+id: 1
+priority: high
+started: 2026-12-12T01:30:14Z
+status: done
+title: 'Lay the base for the script port: agent-bun-runtime pin, script-src/, bin/skills
+  build-scripts and checks'
+updated: 2026-12-12T01:30:20Z
+---
+
+Step 1b of the Python inventory (2026-12-12): move the agent-bun-runtime pin off v0.3.0 to the current release; add the source folder script-src/ (no README.md in it); a build command that bundles each script into its skills; checks in bin/skills check (bundle current, copies equal, pin line, compatibility). Tests as bun test. Check: bin/skills check, bun run typecheck, bun run test.
+
+2026-12-12 00:21 step 1: agent-bun-runtime pin v0.3.0 -> v0.3.4
+
+2026-12-12 00:22 step 1 done: pin v0.3.4 in package.json, bun.lock, docs/installing.md; bootstrap/getty-bun.sh and .ps1 re-rendered (no .cmd: hooks use sh); all checks green
+
+step 1 ready for review
+
+2026-12-12 00:25 step 1 committed as 628fe9e
+
+2026-12-12 00:25 step 2 (handed to skills-worker): script-src/ with a script-to-skills mapping, bin/skills build-scripts (bundle with the pinned Bun into <skill>/scripts/<name>.js, generated-from header, manifest hashes), checks in bin/skills check (bundle current, copies equal, manifest hashes, compatibility), tests next to the source in bun run test. No script is ported yet (pilot k2).
+
+2026-12-12 00:29 step 2 done: ts/scripts.ts (build-scripts, checks), script-src/scripts.json empty mapping, ts/test/scripts.test.ts (24 cases), test script and tsconfig cover script-src/, dist rebuilt; typecheck, test, check, check-dist, plugin validate green
+
+step 2 ready for review
+
+2026-12-12 00:35 step 2 review fixes done: pin test, all-or-nothing build, orphan removal, bin/skills comment
+
+step 2 review fixes done
+
+2026-12-12 00:39 step 2: help text, missing mapping is a problem (fixture now carries the empty mapping)
+
+step 2: help text, missing mapping is a problem
+
+2026-12-12 00:41 step 2 committed as 17404d8
+
+2026-12-12 01:30 complete: steps 628fe9e, 17404d8; follow-ups k5, k6, k7 committed
