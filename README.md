@@ -57,7 +57,7 @@ skilletor install getty-perl-moo@getty getty-git-usage@getty --project
 | [data-sources-and-standards](data-sources-and-standards/README.md) | 8 | Data that arrives from outside and the standards it is written in — Wikidata and OpenStreetMap, geodata formats, financial identifiers, XBRL and FIBO, GS1 EPCIS traceability, IPTC news exchange |
 | [databases](databases/README.md) | 1 | Data stores themselves — PostgreSQL with pgvector and Apache AGE: schema, indexes, retrieval, consistency, recovery |
 | [development](development/README.md) | 4 | Engineering practice independent of language — debugging discipline, project scaffolding, coordination hubs, Lua engineering |
-| [game-development](game-development/README.md) | 6 | Games that bots and LLM agents can play, balanced by simulation — seat interface, policy leagues and ablation, economy flows, cost curves, payoff matrices, pathfinding and navigation, editable terrain, Unreal Engine Lua integration |
+| [game-development](game-development/README.md) | 7 | Games that bots and LLM agents can play, balanced by simulation — seat interface, policy leagues and ablation, economy flows, cost curves, payoff matrices, pathfinding and navigation, editable terrain, Unreal Engine Lua integration, Spine 2D skeletal animation |
 | [git](git/README.md) | 2 | How repositories are used, and how commit messages are written |
 | [hermes-agent](hermes-agent/README.md) | 2 | NousResearch Hermes Agent — finding its docs and source for the running build, and extending the agent, its messaging gateway, and the Desktop and Dashboard surfaces |
 | [javascript](javascript/README.md) | 2 | React and Electron — renderer, library choice and React Flow; main/preload boundary, security, packaging and updates |

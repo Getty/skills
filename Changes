@@ -1,6 +1,8 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New skill spine-engineering in game-development: Spine 2D skeletal
+    animation from editor to runtime.
   - New house rule git-shared-tree, in the house bundle: agents share one
     working tree, so in no role git stash, any git reset, checkout or restore
     of paths, clean, a branch switch or other HEAD move, or deleting files

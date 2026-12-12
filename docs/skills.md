@@ -95,6 +95,7 @@ covers, and when to load it.
 | [game-pathfinding-navigation](../game-development/game-pathfinding-navigation/SKILL.md) | Graphs, grids and navmeshes, A* and D* Lite, flow fields, local avoidance, multi-agent reservations, engine adapters |
 | [polygon-terrain-simulation](../game-development/polygon-terrain-simulation/SKILL.md) | Editable polygon terrain: generation and climate, layered materials, earthworks, water and erosion, persistence and streaming |
 | [simulation-balancing](../game-development/simulation-balancing/SKILL.md) | The sim as balance instrument: policy league, paired runs, sample sizes, mechanic ablation |
+| [spine-engineering](../game-development/spine-engineering/SKILL.md) | Esoteric Spine 2D skeletal animation: rigging and export, version contracts, runtimes for web, Unity, Unreal, Godot and native, asset preflight |
 | [unreal-lua-engineering](../game-development/unreal-lua-engineering/SKILL.md) | Lua gameplay in Unreal Engine 5.8: UnLua, sluaunreal, LuaMachine or a custom embedding, world-scoped states, networking, packaging, build evidence |
 
 ## [git](../git/README.md)

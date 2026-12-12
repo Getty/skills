@@ -93,3 +93,16 @@ binary was built while writing it; the scaffold is a starting point to compile a
 debugging Lua lifetime, networking or packaging problems in UE. General Lua semantics
 belong to `lua-engineering`.
 
+## [spine-engineering](spine-engineering/SKILL.md)
+
+Esoteric Software Spine 2D skeletal animation from editor to runtime: art import, rigging,
+meshes and weights, constraints, animation and skins, export and CLI builds, and the
+runtimes for the web (PixiJS, Phaser, React, Three.js, Player), Unity, Unreal, Godot and
+native code. Its core is a version contract: editor export, runtime and engine integration
+must match, and examples declare which generation they are written for.
+
+A router loads one primary reference and at most two supporting ones from 27 reference
+files. Ships a read-only asset preflight script for JSON exports and atlases.
+
+**Load when** rigging, exporting, integrating or debugging Spine animation, picking a
+Spine runtime or version, or when a skeleton loads wrongly, renders wrongly or runs slow.

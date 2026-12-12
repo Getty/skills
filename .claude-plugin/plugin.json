@@ -57,6 +57,7 @@
     "./game-development/game-pathfinding-navigation",
     "./game-development/polygon-terrain-simulation",
     "./game-development/simulation-balancing",
+    "./game-development/spine-engineering",
     "./game-development/unreal-lua-engineering",
     "./git/getty-git-commit-style",
     "./git/getty-git-usage",

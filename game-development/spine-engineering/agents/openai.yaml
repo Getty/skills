@@ -1,0 +1,14 @@
+interface:
+  display_name: Spine Engineering
+  short_description: Rig, animate, export, and integrate Spine runtimes
+  default_prompt: Use $spine-engineering to build or debug a version-matched Spine
+    animation workflow and load only the relevant references.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
