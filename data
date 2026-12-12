@@ -1,0 +1,21 @@
+---
+claimed_at: 2026-12-12T21:28:46Z
+claimed_by: skills
+class: standard
+created: 2026-12-12T06:14:42Z
+id: 12
+priority: low
+started: 2026-12-12T21:06:55Z
+status: in-progress
+tags:
+- skills
+- manager
+title: 'bin/skills check: references reachable from SKILL.md (dropped validate_* check)'
+updated: 2026-12-12T21:28:46Z
+---
+
+The per-skill validators replaced by the generic package check (k6) also checked that every references/*.md is reachable from SKILL.md through Markdown links; bin/skills check does not. The k2 worker and reviewer judged it the one dropped check that matters. Decide: add it to check (with the known exceptions) or drop it for good. The 650-word budget and required-file lists stay dropped.
+
+2026-12-12 21:18 Implementation step started from the accepted 2026-12-12 brief: tests first for direct and transitive reference reachability, cycles, orphaned files, code-only links and nested references; full diff will be reviewed before commit.
+
+2026-12-12 21:28 Root cause confirmed: ts/packages.ts checks every relative Markdown target for breakage but does not traverse from SKILL.md or report unvisited references/**/*.md. Planned paths are skills-worker-owned.
