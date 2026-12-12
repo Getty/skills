@@ -5,14 +5,14 @@
     "": {
       "name": "skills",
       "devDependencies": {
-        "@getty/agent-bun-runtime": "0.3.0",
+        "@getty/agent-bun-runtime": "0.3.4",
         "@types/bun": "1.4.5",
         "typescript": "7.0.2",
       },
     },
   },
   "packages": {
-    "@getty/agent-bun-runtime": ["@getty/agent-bun-runtime@0.3.0", "", {}, "sha512-NasczaOhR+OifHzFo8jIEkI0he1WiWVLgWEGU45KZa/HZ50plxVh37/hponvI/MVjg7cJA50fyxwjSaB2gSdpg=="],
+    "@getty/agent-bun-runtime": ["@getty/agent-bun-runtime@0.3.4", "", {}, "sha512-POytDUmCUuyZ1VDQy3DITS0rkH6lXaTrxSME/gbnUqsF/pc0vG/T4WrBAqFKb0Sw8heCxmyB8ZTEMHuUs1KFWg=="],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 

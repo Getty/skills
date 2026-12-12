@@ -8,9 +8,9 @@
 #   sh <root>/bootstrap/getty-bun.sh ensure                        install the pinned Bun if missing
 #   sh <root>/bootstrap/getty-bun.sh status                        one JSON object on stdout
 #
-# Contract: bootstrap/README.md and docs/plan.md in getty-bun. stdout belongs to the
-# entry; every starter failure is one "getty-bun: " line on stderr and exit 1 (run-mcp:
-# the line, then the stub server).
+# Contract: bootstrap/README.md and docs/plan.md in Getty/agent-bun-runtime. stdout
+# belongs to the entry; every starter failure is one "getty-bun: " line on stderr and
+# exit 1 (run-mcp: the line, then the stub server).
 #
 # >>> getty-bun pin: generated, do not edit >>>
 # version 1.4.5
@@ -196,21 +196,33 @@ forward_to_powershell() {
 }
 
 # Staging and the .installing record of this process; removed on every exit. A running
-# download and its watchdog (children of this shell, not yet reaped) are stopped; the
-# partial archive in .downloads stays for the next install to resume.
+# download or package tool and its watchdog (children of this shell, not yet reaped) are
+# stopped, and the tool is waited for, so it writes nothing after the staging directory is
+# gone (timeout(1) hands the signal on to its command's process group and waits); the
+# partial archive in .downloads stays for the next install to resume. A /var/tmp directory
+# dnf created for this run goes too (dnf_tmp_clean).
 stage=
 installing=
 dl_pid=
 wd_pid=
+dnf_tmp_before=
+dnf_lock_hashes=
+install_end=
+dl_secs=
 on_exit() {
   if [ -n "$wd_pid" ]; then kill "$wd_pid" 2>/dev/null; fi
-  if [ -n "$dl_pid" ]; then kill "$dl_pid" 2>/dev/null; fi
+  if [ -n "$dl_pid" ]; then
+    kill "$dl_pid" 2>/dev/null
+    wait "$dl_pid" 2>/dev/null
+  fi
+  if [ -n "$dnf_tmp_before" ]; then dnf_tmp_clean; fi
   if [ -n "$stage" ]; then rm -rf -- "$stage" 2>/dev/null; fi
   if [ -n "$installing" ]; then rm -f -- "$installing" "$installing.$$" 2>/dev/null; fi
   stage=
   installing=
   dl_pid=
   wd_pid=
+  dnf_tmp_before=
 }
 trap on_exit EXIT
 # Clean up before the message: stderr may already be gone when a host kills the hook.
@@ -268,9 +280,7 @@ detect_target() {
       ;;
     darwin)
       case $arch in
-        # A shell under Rosetta 2 on Apple silicon reports x86_64; the native Bun runs there.
-        x64) if [ "$(/usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then arch=aarch64; fi ;;
-        aarch64) ;;
+        x64 | aarch64) ;;
         *) unsupported "darwin-$arch" ;;
       esac
       ;;
@@ -284,6 +294,16 @@ detect_target() {
       :
     elif slot_exists "$bun_root/$pin_version/linux-x64-baseline" || ! has_avx2; then
       target=linux-x64-baseline
+    fi
+  fi
+  # macOS x86_64: the first slot that exists of darwin-x64, then darwin-aarch64; sysctl only
+  # when neither exists (a shell under Rosetta 2 on Apple silicon gets the native Bun).
+  if [ "$target" = darwin-x64 ]; then
+    if slot_exists "$bun_root/$pin_version/darwin-x64"; then
+      :
+    elif slot_exists "$bun_root/$pin_version/darwin-aarch64" ||
+      [ "$(/usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then
+      target=darwin-aarch64
     fi
   fi
 }
@@ -320,6 +340,15 @@ pin_target() {
   _r=${_r#* }
   pin_sha256=${_r%% *}
   pin_member=${_r#* }
+}
+
+# The pin line, slot, lock and staging directory of $target.
+target_paths() {
+  pin_target
+  slot=$bun_root/$pin_version/$target
+  lock_dir=$bun_root/.locks/$pin_version/$target
+  lock=$lock_dir/.install.lock
+  staging_root=$bun_root/.staging/$pin_version/$target
 }
 
 # A pin with a platforms line that does not list this platform: do nothing, exit 0.
@@ -410,20 +439,6 @@ need_tools() {
   for _t in "$_lt" mktemp; do
     command -v "$_t" >/dev/null 2>&1 || fail "$_t not found on PATH; it is needed to install Bun into $slot"
   done
-  # The extractor: Info-ZIP unzip (without an archive, -Z1 prints its usage and exits 0;
-  # BusyBox's unzip has no -Z), else bsdtar, else a python3 that can import the modules
-  # it needs (python3-minimal cannot). BusyBox's unzip is never used: its list drops a
-  # leading ../ or / from names, which check_members must see.
-  if command -v unzip >/dev/null 2>&1 && (no_unzip_options && unzip -Z1 </dev/null >/dev/null 2>&1); then
-    unzipper=unzip
-  elif command -v bsdtar >/dev/null 2>&1; then
-    unzipper=bsdtar
-  elif command -v python3 >/dev/null 2>&1 &&
-    python3 -I -c 'import zipfile,zlib,shutil' </dev/null >/dev/null 2>&1; then
-    unzipper=python3
-  else
-    fail "no Info-ZIP unzip, bsdtar or python3 found on PATH (BusyBox unzip is not used); one is needed to install Bun into $slot"
-  fi
   if command -v sha256sum >/dev/null 2>&1; then
     hasher=sha256sum
   elif command -v shasum >/dev/null 2>&1; then
@@ -431,13 +446,404 @@ need_tools() {
   else
     fail "neither sha256sum nor shasum found on PATH; one is needed to install Bun into $slot"
   fi
+  # The fetcher: curl, else a wget that takes --no-config (GNU Wget 1.16 or later);
+  # BusyBox's wget (Alpine's) has no --no-config and is never used.
+  fetcher=''
   if command -v curl >/dev/null 2>&1; then
     fetcher=curl
-  elif command -v wget >/dev/null 2>&1; then
+  elif command -v wget >/dev/null 2>&1 &&
+    wget --no-config --version </dev/null >/dev/null 2>&1; then
     fetcher=wget
-  else
-    fail "neither curl nor wget found on PATH; one is needed to install Bun into $slot"
   fi
+  # The extractor: Info-ZIP unzip (info_zip), else bsdtar, else a python3 that can import
+  # the modules it needs (python3-minimal cannot). BusyBox's unzip is never used: its list
+  # drops a leading ../ or / from names, which check_members must see.
+  unzipper='' unzip_bin=unzip unzip_from=''
+  if command -v unzip >/dev/null 2>&1 && info_zip unzip; then
+    unzipper=unzip
+  elif command -v bsdtar >/dev/null 2>&1; then
+    unzipper=bsdtar
+  elif command -v python3 >/dev/null 2>&1 &&
+    python3 -I -c 'import zipfile,zlib,shutil' </dev/null >/dev/null 2>&1; then
+    unzipper=python3
+  fi
+  if [ -z "$fetcher" ]; then
+    if [ -n "$unzipper" ]; then
+      pkg_hint curl
+      fail "neither curl nor wget found on PATH (BusyBox wget is not used); one is needed to install Bun into $slot$_hint"
+    fi
+    pkg_hint "curl unzip"
+    fail "neither curl nor wget found on PATH (BusyBox wget is not used), nor $no_extractor (BusyBox unzip is not used); both are needed to install Bun into $slot$_hint"
+  fi
+  # Last: Info-ZIP unzip from the distribution's own package, fetched into the staging
+  # directory under the lock (distro_unzip) and removed with it.
+  if [ -z "$unzipper" ]; then
+    distro_unzip_ready || {
+      pkg_hint unzip
+      fail "no $no_extractor found on PATH (BusyBox unzip is not used); one is needed to install Bun into $slot$_hint"
+    }
+    unzipper=unzip
+  fi
+}
+
+no_extractor='Info-ZIP unzip, bsdtar or python3'
+
+# $1 is Info-ZIP's unzip: -v without an archive prints its version banner, which names
+# Info-ZIP, and exits 0; BusyBox's unzip has no -v and exits 1. (-Z1 without an archive,
+# the probe up to 0.3.0, ends in a segmentation fault with RHEL 8's unzip 6.0-48.)
+info_zip() (
+  no_unzip_options
+  _o=$("$1" -v </dev/null 2>/dev/null 9>&-) || exit 1
+  case $_o in
+    *Info-ZIP*) exit 0 ;;
+  esac
+  exit 1
+)
+
+# distro: the package tool of this Linux distribution from os-release (ID, then each
+# word of ID_LIKE): apt, dnf, zypper, pacman or apk; empty when unknown. The file is read
+# line by line, never sourced.
+distro_family() {
+  distro=
+  [ "$platform" = linux ] || return 0
+  _f=/etc/os-release
+  [ -r "$_f" ] || _f=/usr/lib/os-release
+  [ -r "$_f" ] || return 0
+  _id='' _like=''
+  while IFS= read -r _l || [ -n "$_l" ]; do
+    case $_l in
+      ID=*) _id=${_l#ID=} ;;
+      ID_LIKE=*) _like=${_l#ID_LIKE=} ;;
+    esac
+  done <"$_f"
+  set -f
+  # shellcheck disable=SC2086 # ID_LIKE is a blank-separated list
+  set -- $_id $_like
+  set +f
+  for _w in "$@"; do
+    _w=${_w#[\"\']}
+    _w=${_w%[\"\']}
+    case $_w in
+      debian | ubuntu) distro=apt ;;
+      fedora | rhel | centos) distro=dnf ;;
+      opensuse* | suse | sles) distro=zypper ;;
+      arch) distro=pacman ;;
+      alpine) distro=apk ;;
+      *) continue ;;
+    esac
+    return 0
+  done
+}
+
+# The options of every apt-get call: no binary cache. apt-get as root would otherwise
+# write pkgcache.bin and srcpkgcache.bin (about 45 MB each) into /var/cache/apt, even for
+# --print-uris; as another user it cannot and builds the cache in memory anyway.
+apt_nocache='-o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache='
+
+# _hint: "; install with: <command>" that installs the packages $1 on this distribution
+# (sudo first unless root, for each part), or empty; the command is complete and works in
+# a fresh container: apt-get update first (no package lists there), pacman -Syu (never a
+# partial upgrade), dnf, zypper and apk fetch their metadata themselves. A system of the
+# dnf family without dnf but with yum (RHEL and CentOS 7, Amazon Linux 2) gets yum. The
+# starter itself never installs into the system.
+pkg_hint() {
+  _hint=''
+  distro_family
+  _su=''
+  if [ "$(id -u 2>/dev/null)" != 0 ]; then _su='sudo '; fi
+  case $distro in
+    apt) _c="${_su}apt-get update && ${_su}apt-get install -y $1" ;;
+    dnf)
+      _c=dnf
+      if ! command -v dnf >/dev/null 2>&1 && command -v yum >/dev/null 2>&1; then _c=yum; fi
+      _c="${_su}$_c install -y $1"
+      ;;
+    zypper) _c="${_su}zypper install -y $1" ;;
+    pacman) _c="${_su}pacman -Syu --noconfirm $1" ;;
+    apk) _c="${_su}apk add $1" ;;
+    *) return 0 ;;
+  esac
+  _hint="; install with: $_c"
+}
+
+# Whether this distribution can give unzip as a package file, checked without network
+# or writes; unzip_from is then apt or dnf. apt needs apt-get and dpkg-deb (whether its
+# lists know unzip, distro_unzip asks in staging), dnf needs dnf (with its download
+# command), rpmkeys, rpm2archive and tar, and a user other than root: as root dnf still
+# writes outside staging (docs/adr/0016), and root can run the command in the line.
+distro_unzip_ready() {
+  distro_family
+  case $distro in
+    apt)
+      for _t in apt-get dpkg-deb; do
+        command -v "$_t" >/dev/null 2>&1 || return 1
+      done
+      ;;
+    dnf)
+      [ "$(id -u 2>/dev/null)" != 0 ] || return 1
+      for _t in dnf rpmkeys rpm2archive tar; do
+        command -v "$_t" >/dev/null 2>&1 || return 1
+      done
+      ;;
+    *) return 1 ;;
+  esac
+  unzip_from=$distro
+}
+
+# Whether timeout(1) takes --foreground (coreutils 8.13 and later; every apt and dnf
+# system has it): with it timeout stays in the starter's process group, so a SIGKILL of
+# that whole group also ends the tool, and it still hands a TERM on to the tool. Without
+# --foreground it would make a group of its own that outlives such a kill. Asked once.
+timeout_fg() {
+  if [ -z "$_tofg" ]; then
+    _tofg=no
+    if command -v timeout >/dev/null 2>&1 &&
+      timeout --foreground 5 true </dev/null >/dev/null 2>&1 9>&-; then _tofg=yes; fi
+  fi
+  [ "$_tofg" = yes ]
+}
+_tofg=
+
+# Seconds since the epoch in _t (date +%s: GNU, BusyBox and macOS date), empty when date
+# gives none.
+now_s() {
+  _t=$(date +%s 2>/dev/null) || _t=
+  case $_t in '' | *[!0-9]*) _t= ;; esac
+}
+
+# The install's time limit: its start plus the lock wait plus 270 s (a SessionStart hook
+# timeout of 600 s minus the default lock wait of 300 s minus 30 s for checking, unpacking
+# and starting). flock waits at most the lock wait, so the holder has at least about 270 s
+# for the distribution's unzip and Bun's download. Empty when date gives no time; then
+# neither has a bound from it.
+set_install_end() {
+  install_end=
+  now_s
+  [ -n "$_t" ] || return 0
+  _w=$lock_wait
+  while :; do
+    case $_w in
+      0?*) _w=${_w#0} ;;
+      *) break ;;
+    esac
+  done
+  if [ "${#_w}" -gt 6 ]; then _w=999999; fi
+  install_end=$((_t + _w + 270))
+}
+
+# _left: the seconds left until install_end (less than 0 once it is past), empty without one.
+time_left() {
+  _left=
+  [ -n "$install_end" ] || return 0
+  now_s
+  [ -n "$_t" ] || return 0
+  _left=$((install_end - _t))
+}
+
+# Runs the package tool "$@" under watch_job, as fetch runs the download: in the
+# directory $w_dir with TMPDIR $w_tmp (both in staging), stdin $w_in (default /dev/null),
+# stdout $w_out (default /dev/null), stderr $_err, without the lock (fd 9), and for at
+# most $w_secs seconds under timeout --foreground (timeout_fg; exit 124 is the timeout).
+# _rc is its exit code; w_secs, w_in and w_out are reset.
+watched() {
+  if [ -n "$w_secs" ] && timeout_fg; then set -- timeout --foreground "$w_secs" "$@"; fi
+  (cd -- "$w_dir" && TMPDIR=$w_tmp && export TMPDIR && exec "$@") \
+    <"${w_in:-/dev/null}" >"${w_out:-/dev/null}" 2>"$_err" 9>&- &
+  dl_pid=$!
+  w_secs='' w_in='' w_out=''
+  watch_job
+}
+
+# apt's package lists, with the apt-get options "$@", know a candidate for unzip (_rc 0).
+# No network and no write: no binary cache (apt_nocache), and TMPDIR in staging, where
+# apt-get puts the clearsigned.message.* it makes while it reads an InRelease (else in /tmp).
+# Its message goes to $_dd/check.err, not to $_err: that keeps the update's.
+apt_knows_unzip() {
+  _e=$_err _err=$_dd/check.err
+  watched apt-get -qq "$@" download --print-uris unzip
+  _err=$_e
+}
+
+# apt-get download unzip into $_dd/pkg with the apt-get options "$@", at most 60 s.
+apt_download() {
+  _how='apt-get download unzip' _secs=60 w_secs=60 w_dir=$_dd/pkg
+  watched apt-get -qq "$@" download unzip
+  w_dir=$_dd
+}
+
+# dnf 4 as a user keeps its locks in /var/tmp/dnf-<user>-<random>/locks/<sha1 of the
+# directory locked>/ whatever cachedir says (dnf/lock.py _fit_lock_dir,
+# dnf.yum.misc.getCacheDir): it takes the first such directory of its user that exists,
+# else creates one, and leaves it behind; another dnf 4 of the same user may be using it.
+# _l: those directories and their locks/ now, one per line.
+dnf_tmp_list() {
+  _l=''
+  for _n in "$(id -un 2>/dev/null)" "$(id -u 2>/dev/null)"; do
+    [ -n "$_n" ] || continue
+    for _p in /var/tmp/dnf-"$_n"-*; do
+      if [ -d "$_p" ] && ! [ -L "$_p" ]; then
+        _l=$_l$_p$nl
+        if [ -d "$_p/locks" ] && ! [ -L "$_p/locks" ]; then _l=$_l$_p/locks$nl; fi
+      fi
+    done
+  done
+}
+
+# dnf_lock_hashes: the sha1 of each directory this run's dnf locks ($_dd/cache, persist,
+# log), the names dnf 4 gives their lock directories; empty without sha1sum.
+dnf_lock_names() {
+  dnf_lock_hashes=
+  command -v sha1sum >/dev/null 2>&1 || return 0
+  for _d in cache persist log; do
+    _h=$(printf '%s' "$_dd/$_d" | sha1sum 2>/dev/null) || continue
+    _h=${_h%% *}
+    case $_h in *[!0-9a-f]*) continue ;; esac
+    [ "${#_h}" -eq 40 ] && dnf_lock_hashes="$dnf_lock_hashes $_h"
+  done
+}
+
+# Undoes in /var/tmp only what this run's dnf made: its own locks/<sha1> entries, in any
+# of the user's directories, then, with rmdir only, a locks/ and a directory that were not
+# there before dnf ran ($dnf_tmp_before). rmdir fails, and the directory stays, while
+# another dnf keeps its locks in it. A directory that existed stays.
+dnf_tmp_clean() {
+  dnf_tmp_list
+  _rest=$_l
+  while [ -n "$_rest" ]; do
+    _p=${_rest%%"$nl"*}
+    _rest=${_rest#*"$nl"}
+    case $_p in */locks) continue ;; esac
+    for _h in $dnf_lock_hashes; do
+      rm -rf -- "$_p/locks/$_h" 2>/dev/null
+    done
+    case $dnf_tmp_before in *"$nl$_p/locks$nl"*) ;; *) rmdir -- "$_p/locks" 2>/dev/null ;; esac
+    case $dnf_tmp_before in *"$nl$_p$nl"*) ;; *) rmdir -- "$_p" 2>/dev/null ;; esac
+  done
+  dnf_tmp_before=
+}
+
+# Fetches the distribution's unzip package into $stage/unzip with the distribution's own
+# verification (apt-get download: the hash from the signed package lists; dnf download,
+# then rpmkeys --checksig with _pkgverify_level signature: the package signature), unpacks
+# it there and takes its usr/bin/unzip if that is Info-ZIP (info_zip, as for a system
+# unzip). Runs under the lock before the download; the staging directory and everything
+# in it go on every exit. Each tool runs under watched, the network ones with a time bound
+# (apt: 120 s update, 60 s download; dnf: 240 s, less when the install's time limit leaves
+# less than that plus 60 s for Bun's download, and no dnf below 60 s), and keeps its state,
+# cache, log and temporary files in the staging directory.
+distro_unzip() {
+  _rc=0 _secs=''
+  _dd=$stage/unzip
+  mkdir -p -- "$_dd/pkg" "$_dd/root" "$_dd/tmp" 2>/dev/null || fail "cannot create $_dd"
+  _err=$_dd/err
+  w_dir=$_dd w_tmp=$_dd/tmp
+  _ok=
+  case $unzip_from in
+    apt)
+      # shellcheck disable=SC2086 # apt_nocache is a fixed list of options
+      set -- $apt_nocache
+      # With the system's lists the download first. Without lists that know unzip (a fresh
+      # container, an image whose lists were deleted), or when that download fails (lists
+      # that name a version the mirror no longer has: 404), once more through private lists:
+      # apt-get update into the staging directory first.
+      apt_knows_unzip "$@"
+      if [ "$_rc" -eq 0 ]; then apt_download "$@"; fi
+      if [ "$_rc" -ne 0 ]; then
+        rm -f -- "$_dd"/pkg/* 2>/dev/null
+        # Lists, cache and apt's state go into the staging directory and leave with it; apt
+        # checks the repository signatures as for a system update. dpkg's status stays read-only.
+        mkdir -p -- "$_dd/apt/state/lists/partial" "$_dd/apt/cache/archives/partial" 2>/dev/null ||
+          fail "cannot create $_dd/apt"
+        # -c is read after the system's configuration (its proxy settings stay); it clears the
+        # update hooks, which write outside staging (Debian images: docker-clean's rm in
+        # /var/cache/apt; Ubuntu: command-not-found, update-notifier). -o cannot clear a list.
+        printf '%s\n' '#clear APT::Update::Pre-Invoke;' '#clear APT::Update::Post-Invoke;' \
+          '#clear APT::Update::Post-Invoke-Success;' '#clear APT::Update::Post-Invoke-Stats;' \
+          '#clear APT::Update::Auth-Failure;' >"$_dd/apt/apt.conf" 2>/dev/null ||
+          fail "cannot write $_dd/apt/apt.conf"
+        set -- -c "$_dd/apt/apt.conf" -o "Dir::State=$_dd/apt/state" -o "Dir::Cache=$_dd/apt/cache" "$@"
+        _how='apt-get update into private package lists' _secs=120 w_secs=120
+        watched apt-get -qq "$@" update
+        # The lists decide, not the exit code: an update whose third-party source fails ends
+        # with 100 although the distribution's lists arrived; one that reaches no mirror
+        # only warns (exit 0) and leaves none, and its warning is then the reason.
+        _urc=$_rc
+        apt_knows_unzip "$@"
+        if [ "$_rc" -ne 0 ]; then
+          _rc=$_urc
+          if [ "$_rc" -eq 0 ]; then _rc=1; fi
+        fi
+        if [ "$_rc" -eq 0 ]; then apt_download "$@"; fi
+      fi
+      if [ "$_rc" -eq 0 ]; then
+        _how='dpkg-deb -x'
+        set -- "$_dd"/pkg/*.deb
+        if [ "$#" -eq 1 ] && [ -f "$1" ]; then
+          watched dpkg-deb -x "$1" "$_dd/root"
+          if [ "$_rc" -eq 0 ]; then _ok=1; fi
+        fi
+      fi
+      ;;
+    dnf)
+      # At most 240 s, and 60 s left for Bun's download within the install's time limit.
+      _secs=240
+      time_left
+      if [ -n "$_left" ] && [ $((_left - 60)) -lt "$_secs" ]; then _secs=$((_left - 60)); fi
+      if [ "$_secs" -lt 60 ]; then
+        pkg_hint unzip
+        fail "no $no_extractor found on PATH (BusyBox unzip is not used), and the distribution's unzip package was not fetched: only $_left s left of the install's time limit (lock wait + 270 s), too few for dnf and the download; one is needed to install Bun into $slot$_hint"
+      fi
+      # persistdir and countme=0: no repository state (countme) outside staging.
+      dnf_tmp_list
+      dnf_tmp_before=x$nl$_l
+      dnf_lock_names
+      _how='dnf download unzip' w_secs=$_secs
+      watched dnf -q download --destdir="$_dd/pkg" --setopt=cachedir="$_dd/cache" \
+        --setopt=system_cachedir="$_dd/cache" --setopt=persistdir="$_dd/persist" \
+        --setopt=logdir="$_dd/log" --setopt=countme=0 unzip
+      dnf_tmp_clean
+      if [ "$_rc" -eq 0 ]; then
+        set -- "$_dd"/pkg/*.rpm
+        _how='rpmkeys --checksig'
+        if [ "$#" -eq 1 ] && [ -f "$1" ]; then
+          # rpm 4 (RHEL 8) passes a package without a signature on its digests alone unless
+          # _pkgverify_level is signature (rpm 6 refuses it either way).
+          w_out=$_dd/checksig
+          watched rpmkeys --checksig --define '_pkgverify_level signature' "$1"
+          if [ "$_rc" -ne 0 ]; then
+            cat -- "$_dd/checksig" >>"$_err" 2>/dev/null
+          else
+            _how=rpm2archive w_in=$1 w_out=$_dd/unzip.tgz
+            watched rpm2archive -
+            if [ "$_rc" -eq 0 ]; then
+              _how='tar -xz'
+              watched tar -xzf "$_dd/unzip.tgz" -C "$_dd/root"
+              if [ "$_rc" -eq 0 ]; then _ok=1; fi
+            fi
+          fi
+        fi
+      fi
+      ;;
+  esac
+  _b=$_dd/root/usr/bin/unzip
+  if [ -n "$_ok" ]; then
+    _how='unzip -v'
+    : >"$_err"
+    if [ -f "$_b" ] && [ -x "$_b" ] && info_zip "$_b"; then
+      unzip_bin=$_b
+      return 0
+    fi
+  fi
+  _e=
+  if [ -s "$_err" ]; then
+    # apt's error first, else its first other line; never the warning apt gives as root
+    # before any download ("W: Download is performed unsandboxed as root ...")
+    _e=$(sed -n '/^E: /{p;q;}' "$_err" 2>/dev/null)
+    [ -n "$_e" ] || _e=$(sed -n '/^W: Download is performed unsandboxed/d;/./{p;q;}' "$_err" 2>/dev/null)
+  fi
+  if [ "$_rc" -eq 124 ]; then _e="timed out after $_secs s"; fi
+  pkg_hint unzip
+  fail "no $no_extractor found on PATH (BusyBox unzip is not used), and the distribution's unzip package did not work ($_how failed${_e:+: $(one_line "$_e")}); one is needed to install Bun into $slot$_hint"
 }
 
 # python3 as the extractor: "l <zip>" lists the names, one per line, control characters
@@ -466,7 +872,7 @@ no_unzip_options() {
 list_archive() (
   no_unzip_options
   case $unzipper in
-    unzip) unzip -Z1 "$archive_file" ;;
+    unzip) "$unzip_bin" -Z1 "$archive_file" ;;
     bsdtar) bsdtar -tf "$archive_file" ;;
     *) python3 -I -c "$py_zip" l "$archive_file" ;;
   esac
@@ -476,7 +882,7 @@ list_archive() (
 extract_member() (
   no_unzip_options
   case $unzipper in
-    unzip) unzip -p "$archive_file" "$pin_member" ;;
+    unzip) "$unzip_bin" -p "$archive_file" "$pin_member" ;;
     bsdtar) bsdtar -xOf "$archive_file" "$pin_member" ;;
     *) python3 -I -c "$py_zip" x "$archive_file" "$pin_member" ;;
   esac
@@ -514,7 +920,28 @@ json_string() {
 }
 
 install() {
+  set_install_end
   need_tools
+  install_target
+  # A linux-x64 Bun whose probe died with SIGILL (an avx2 flag the CPU does not honour: a
+  # hypervisor, a masked CPU) published nothing, and its lock is free again: the baseline
+  # build now installs under its own lock, within the same time limit, as getty-bun.ps1
+  # falls back on STATUS_ILLEGAL_INSTRUCTION. Silent, as there.
+  if [ -n "$sigill" ]; then
+    sigill=
+    target=linux-x64-baseline
+    target_paths
+    slot_state
+    case $state in
+      ready) return 0 ;;
+      mismatch) fail_mismatch ;;
+    esac
+    install_target
+  fi
+}
+
+# Installs $target into $slot under its lock $lock.
+install_target() {
   mkdir -p -- "$lock_dir" 2>/dev/null || fail "cannot create the lock directory $lock_dir"
   (: >>"$lock") 2>/dev/null || fail "cannot open the lock file $lock"
   # The lock is held only inside this group: fd 9 closes when the group ends, before
@@ -523,6 +950,7 @@ install() {
     install_locked
   } 9>>"$lock"
 }
+sigill=
 
 # Takes the exclusive flock(2) lock on fd 9, waiting at most $lock_wait seconds: exit 0
 # locked, 3 timed out, anything else failed. The lock belongs to the open file, which this
@@ -564,12 +992,20 @@ install_locked() {
     mismatch) fail_mismatch ;;
   esac
 
+  # Every entry of this target's staging directory belongs to an install that held this
+  # lock and is gone (SIGKILL, a host's group kill, a power loss): the holder's own entry
+  # does not exist yet, and no install stages without the lock. One rm of the directory
+  # the starter built, no glob; a symlink there goes, never what it points to. Silent: a
+  # leftover that resists stays for the next holder and never fails the install (k64).
+  rm -rf -- "$staging_root" 2>/dev/null
   mkdir -p -- "$staging_root" 2>/dev/null || fail "cannot create the staging directory $staging_root"
   stage=$(mktemp -d "$staging_root/XXXXXXXX" 2>/dev/null) || {
     stage=
     fail "cannot create a staging directory in $staging_root"
   }
   write_installing
+  # No extractor on PATH: the distribution's unzip, before the download.
+  if [ -n "$unzip_from" ]; then distro_unzip; fi
 
   url=$mirror/bun-v$pin_version/$pin_archive
   # The archive downloads into the store, where an interrupted install leaves it for the
@@ -589,8 +1025,24 @@ install_locked() {
     fetch -c
   fi
   if [ "$_rc" -ne 0 ]; then
+    # curl --max-time ends with 28, timeout(1) with 124; at the limit, not for another reason
+    if [ -n "$dl_secs" ] && { [ "$_rc" -eq 28 ] || [ "$_rc" -eq 124 ]; }; then
+      time_left
+      if [ -n "$_left" ] && [ "$_left" -le 1 ]; then
+        fail "download of $url stopped after $dl_secs s at the install's time limit (lock wait + 270 s); the partial file stays and the next start resumes it"
+      fi
+    fi
+    # curl -sS writes one line; wget -nv several (the URL, then the reason): its last
+    # non-blank line
     _err=
-    if [ -s "$stage/download.err" ]; then _err=$(cat -- "$stage/download.err" 2>/dev/null); fi
+    if [ -s "$stage/download.err" ]; then
+      if [ "$fetcher" = curl ]; then
+        _err=$(cat -- "$stage/download.err" 2>/dev/null)
+      else
+        # shellcheck disable=SC2016 # sed code, not shell
+        _err=$(sed -n '/[^[:space:]]/h; ${x;p;}' "$stage/download.err" 2>/dev/null)
+      fi
+    fi
     fail "download of $url failed ($fetcher exit $_rc): $(one_line "$_err")"
   fi
 
@@ -604,13 +1056,26 @@ install_locked() {
 
   check_members
   mkdir -p -- "$stage/slot/bin" 2>/dev/null || fail "cannot create $stage/slot/bin"
-  extract_member </dev/null 2>/dev/null >"$stage/slot/bin/bun" 9>&- ||
+  # The redirections go on a subshell, which takes them in the child: on a function call
+  # they stay on this shell while it waits, and dash and BusyBox sh (bash for INT) run a
+  # signal's trap there, so its one line went to /dev/null (k88).
+  (extract_member) </dev/null 2>/dev/null >"$stage/slot/bin/bun" 9>&- ||
     fail "cannot extract $pin_member from $url ($unzipper failed)"
   chmod 755 "$stage/slot/bin/bun" 2>/dev/null || fail "cannot chmod $stage/slot/bin/bun"
 
   # The same isolation as the entry's start below (main unsets BUN_OPTIONS and others).
-  _v=$("$stage/slot/bin/bun" --config=/dev/null --no-env-file --version </dev/null 2>/dev/null 9>&-) ||
+  # Exit 132 (128 + SIGILL) of linux-x64: nothing is published, staging and .installing
+  # go, and install retries with linux-x64-baseline once this group has closed the lock.
+  # The outer 2>/dev/null: dash and BusyBox sh report a Bun killed by a signal
+  # ("Illegal instruction") on the shell's own stderr, not on the probe's.
+  _v=$("$stage/slot/bin/bun" --config=/dev/null --no-env-file --version </dev/null 2>/dev/null 9>&-) 2>/dev/null || {
+    if [ "$?" -eq 132 ] && [ "$target" = linux-x64 ]; then
+      sigill=1
+      on_exit
+      return 0
+    fi
     fail "the Bun from $url does not run ($stage/slot/bin/bun --version failed); nothing was published"
+  }
   [ "$_v" = "$pin_version" ] ||
     fail "version mismatch: the Bun from $url reports '$(one_line "$_v")', pinned $pin_version; nothing was published"
 
@@ -631,22 +1096,145 @@ install_locked() {
 
 # Downloads $url into $part with the fetcher's extra arguments "$@" (resume); _rc is the
 # fetcher's exit code. -q (first) and --no-config: no ~/.curlrc or wgetrc changes the
-# download. The fetcher runs in the background beside a watchdog that stops it once this
-# shell is gone, so a SIGKILL of the starter leaves no download running for more than
-# about a second; a signal this shell traps stops both through on_exit. Neither holds the
-# lock (fd 9) nor the caller's stdin, stdout or stderr.
+# download. wget runs with -nv, not -q, so a failure leaves its reason in download.err
+# (success adds one line there, which nobody reads). It gets what is left of the
+# install's time limit (dl_secs; curl --max-time, wget under timeout --foreground) and
+# does not start with less than 30 s left. The
+# fetcher runs under watch_job. Neither holds the lock (fd 9) nor the caller's stdin,
+# stdout or stderr.
+# From an https:// URL a redirect goes to https:// only (k93): the pinned SHA256 guards
+# the bytes either way, this keeps the download off plain http. curl refuses any other
+# scheme itself (--proto-redir, curl 7.21.0 per curl's docs/options-in-versions); a curl
+# that does not report the refused URL in %{url_effective} gets the generic line, exit 1.
+# wget has no such switch outside recursive mode (--https-only is read only there), so it
+# runs each hop with --max-redirect=0 -S, and the starter follows a Location to https://
+# itself, at most 50 (curl's default), and refuses any other before it is requested.
 fetch() {
-  if [ "$fetcher" = curl ]; then
-    set -- curl -q -fsS -L --connect-timeout 30 --speed-limit 1024 --speed-time 60 "$@" -o "$part" "$url"
-  else
-    set -- wget --no-config -q -T 60 "$@" -O "$part" "$url"
+  time_left
+  dl_secs=$_left
+  if [ -n "$dl_secs" ] && [ "$dl_secs" -lt 30 ]; then
+    fail "download of $url not started: only $dl_secs s left of the install's time limit (lock wait + 270 s); the next start tries again"
   fi
-  "$@" </dev/null >/dev/null 2>"$stage/download.err" 9>&- &
+  _tls=
+  case $url in [Hh][Tt][Tt][Pp][Ss]://*) _tls=1 ;; esac
+  if [ "$fetcher" = curl ]; then
+    if [ -n "$_tls" ]; then set -- --proto =https --proto-redir =https -w '%{url_effective}' "$@"; fi
+    set -- curl -q -fsS -L --connect-timeout 30 --speed-limit 1024 --speed-time 60 "$@" -o "$part" "$url"
+    if [ -n "$dl_secs" ]; then set -- "$@" --max-time "$dl_secs"; fi
+    fetch_job "$@"
+    # curl's exit 1 (unsupported protocol) with a non-https effective URL: the refused hop
+    if [ "$_rc" -eq 1 ] && [ -n "$_tls" ]; then
+      _loc=$(cat -- "$stage/download.out" 2>/dev/null)
+      case $_loc in
+        '' | [Hh][Tt][Tt][Pp][Ss]://*) ;;
+        *) fail "download of $url failed: refused the redirect to $(one_line "$_loc"), which is not https" ;;
+      esac
+    fi
+    return 0
+  fi
+  if [ -z "$_tls" ]; then
+    wget_hop "$url" "$@"
+    return 0
+  fi
+  _from=$url
+  _hops=0
+  while :; do
+    wget_hop "$_from" -S --max-redirect=0 "$@"
+    # 8: an error response; a redirect only when the last status is 3xx with a Location.
+    # -S prints each response's header lines indented by two spaces.
+    [ "$_rc" -eq 8 ] || return 0
+    # shellcheck disable=SC2016 # sed code, not shell
+    _loc=$(sed -n '
+/^  HTTP\/[^ ]* [0-9]/{
+s/^  HTTP\/[^ ]* \([0-9]*\).*/\1/
+h
+}
+/^  [Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]:/{
+s/^  [^:]*: *//
+H
+}
+${
+x
+p
+}' "$stage/download.err" 2>/dev/null)
+    case $_loc in 3??"$nl"?*) ;; *) return 0 ;; esac
+    _loc=${_loc##*"$nl"}
+    _hops=$((_hops + 1))
+    [ "$_hops" -le 50 ] || fail "download of $url failed: more than 50 redirects"
+    # An absolute https URL, a network-path or path reference (https by definition), else
+    # a scheme other than https: refused.
+    case $_loc in
+      [Hh][Tt][Tt][Pp][Ss]://*) _to=$_loc ;;
+      //*) _to=https:$_loc ;;
+      /*)
+        _r=${_from#*://}
+        _to=https://${_r%%[/?#]*}$_loc
+        ;;
+      *)
+        case ${_loc%%[/?#]*} in
+          *:*) fail "download of $url failed: refused the redirect from $(one_line "$_from") to $(one_line "$_loc"), which is not https" ;;
+        esac
+        _b=${_from%%[?#]*}
+        case $_loc in
+          [?#]*) _to=$_b$_loc ;;
+          *)
+            case ${_b#*://} in
+              */*) _to=${_b%/*}/$_loc ;;
+              *) _to=$_b/$_loc ;;
+            esac
+            ;;
+        esac
+        ;;
+    esac
+    _from=$_to
+  done
+}
+
+# One wget run for URL $1 with the extra arguments after it, bounded by what is left of
+# the install's time limit; none left (a later hop): _rc 124, as timeout(1) gives.
+wget_hop() {
+  _wu=$1
+  shift
+  set -- wget --no-config -nv -T 60 "$@" -O "$part" "$_wu"
+  time_left
+  if [ -n "$_left" ]; then
+    if [ "$_left" -lt 1 ]; then
+      _rc=124
+      return 0
+    fi
+    if timeout_fg; then set -- timeout --foreground "$_left" "$@"; fi
+  fi
+  fetch_job "$@"
+}
+
+# Runs the fetcher "$@" in the background under watch_job: stdout to download.out (curl's
+# -w), stderr to download.err.
+fetch_job() {
+  "$@" </dev/null >"$stage/download.out" 2>"$stage/download.err" 9>&- &
   dl_pid=$!
+  watch_job
+}
+
+# Waits for the background job $dl_pid beside a watchdog that stops it once this shell is
+# gone, so a SIGKILL of the starter leaves no download or package tool running for more
+# than about a second; a signal this shell traps ends the wait at once (wait returns), and
+# on_exit stops both before the one line. After a SIGKILL no on_exit runs, so the watchdog
+# also cleans up once the job has ended (at most 5 s later): dnf 4's locks in /var/tmp
+# (dnf_tmp_clean) and this install's own staging directory, never .installing (the next
+# holder may have written it already) and never the .part in .downloads. The lock is free
+# by then: neither the job nor the watchdog holds fd 9. _rc is the job's exit code.
+watch_job() {
   _me=$$
   (
     while kill -0 "$_me" 2>/dev/null; do sleep 1; done
     kill "$dl_pid" 2>/dev/null
+    _n=0
+    while [ "$_n" -lt 5 ] && job_running; do
+      sleep 1
+      _n=$((_n + 1))
+    done
+    if [ -n "$dnf_tmp_before" ]; then dnf_tmp_clean; fi
+    if [ -n "$stage" ]; then rm -rf -- "$stage"; fi
   ) </dev/null >/dev/null 2>&1 9>&- &
   wd_pid=$!
   wait "$dl_pid"
@@ -654,6 +1242,15 @@ fetch() {
   dl_pid=
   kill "$wd_pid" 2>/dev/null
   wd_pid=
+}
+
+# The job $dl_pid still runs (Linux, /proc): not gone and no zombie. Once the starter is
+# gone, its exited job stays a zombie until something reaps it, which a container's
+# pid 1 may never do. Without /proc (macOS) the job counts as ended.
+job_running() {
+  { read -r _s <"/proc/$dl_pid/stat"; } 2>/dev/null || return 1
+  _s=${_s##*) }
+  case $_s in Z* | X* | '') return 1 ;; esac
 }
 
 # The archive is a zip (bsdtar would read tar, cpio and more) and holds exactly the member
@@ -747,7 +1344,13 @@ unset BUN_OPTIONS BUN_INSPECT_PRELOAD BUN_INSPECT BUN_INSPECT_CONNECT_TO NODE_PA
 BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
 export BUN_RUNTIME_TRANSPILER_CACHE_PATH
 
-_u=$(uname -sm 2>/dev/null) || fail "uname failed"
+# Git for Windows' usr\bin\bash.exe started without a login shell (no -l, not through the
+# bin\bash.exe wrapper) has no /usr/bin on PATH, so there is no uname (k98).
+_u=$(uname -sm 2>/dev/null) || {
+  command -v uname >/dev/null 2>&1 ||
+    fail "uname not found on PATH; under Git Bash start bin\\bash.exe or bash -l (usr\\bin\\bash.exe without a login shell has no /usr/bin on PATH)"
+  fail "uname failed"
+}
 os=${_u%% *}
 mach=${_u##* }
 case $os in
@@ -825,11 +1428,7 @@ fi
 
 bun_root=${home%/}/runtimes/bun # GETTY_HOME=/ gives /runtimes, not //runtimes
 detect_target
-pin_target
-slot=$bun_root/$pin_version/$target
-lock_dir=$bun_root/.locks/$pin_version/$target
-lock=$lock_dir/.install.lock
-staging_root=$bun_root/.staging
+target_paths
 
 case $cmd in
   status)

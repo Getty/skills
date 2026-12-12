@@ -77,7 +77,7 @@ bin/skills consumers [--origin]          # skilletor.json of the repos under ~/d
   it with a fresh build), `bun run typecheck`, `bun run test`. `bun` is the pinned one
   (`~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`), never an installed other version.
 - `bootstrap/getty-bun.{sh,ps1}` are the renders of `getty-bun-install` for Bun 1.4.5 at
-  agent-bun-runtime `v0.3.0` (`.claude/skilletor.json`); after `skilletor trust
+  agent-bun-runtime `v0.3.4` (`.claude/skilletor.json`); after `skilletor trust
   agent-bun-runtime && skilletor sync --scope project`, `bun run check-starters` compares
   them with the render. Never edit a pin block by hand.
 - `bin/`, `bootstrap/`, `dist/`, `docs/` and `ts/` sit in the plugin root and ship with it;

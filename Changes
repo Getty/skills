@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - The shipped getty-bun starters (bootstrap/getty-bun.sh and .ps1) are
+    re-rendered at agent-bun-runtime v0.3.4 (starter hardening); the
+    installing docs' example ref is v0.3.4.
   - bin/skills where no longer crashes for a skill no repo installs.
   - New skill spine-engineering in game-development: Spine 2D skeletal
     animation from editor to runtime.

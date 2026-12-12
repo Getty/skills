@@ -38,7 +38,7 @@ Facts an agent cannot read off the code. Each line names its source.
 
 - `bin/skills` runs `dist/skills.js` through `bootstrap/getty-bun.sh`; sources in `ts/`. After a
   change in `ts/`: `bun run build` and commit `dist/` with it (`CLAUDE.md`).
-- `bootstrap/getty-bun.{sh,ps1}` are renders of `getty-bun-install` (agent-bun-runtime `v0.3.0`,
+- `bootstrap/getty-bun.{sh,ps1}` are renders of `getty-bun-install` (agent-bun-runtime `v0.3.4`,
   `.claude/skilletor.json`); never edit a pin block by hand; `bun run check-starters` compares
   them, after `skilletor trust agent-bun-runtime` (`CLAUDE.md`).
 

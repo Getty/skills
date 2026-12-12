@@ -8,10 +8,10 @@
 #     ensure                        install the pinned Bun if missing
 #     status                        one JSON object on stdout
 #
-# Contract: bootstrap/README.md and docs/plan.md in getty-bun; behavior and exit codes are
-# those of getty-bun.sh. stdout belongs to the entry; every starter failure is one
-# "getty-bun: " line on stderr and exit 1. Keep this file pure ASCII with LF line endings:
-# Windows PowerShell 5.1 reads a file without BOM in the ANSI code page.
+# Contract: bootstrap/README.md and docs/plan.md in Getty/agent-bun-runtime; behavior and
+# exit codes are those of getty-bun.sh. stdout belongs to the entry; every starter failure
+# is one "getty-bun: " line on stderr and exit 1. Keep this file pure ASCII with LF line
+# endings: Windows PowerShell 5.1 reads a file without BOM in the ANSI code page.
 #
 # >>> getty-bun pin: generated, do not edit >>>
 # version 1.4.5
@@ -111,7 +111,8 @@ function Assert-Architecture {
 }
 
 # kernel32 through Add-Type, which compiles: install and status only, never the fast path.
-# False when it cannot load (Constrained Language Mode, no compiler).
+# False when it cannot load (no compiler). Constrained Language Mode never gets here: an
+# earlier .NET call is refused and the main catch ends the starter (k16).
 function Initialize-Kernel32 {
     try {
         if ($null -eq ('GettyBun.Kernel32' -as [type])) {
@@ -366,26 +367,61 @@ function Save-Archive([string]$Url, [string]$Part, [int]$WindowSeconds = 60) {
     $file = $null
     $done = $false
     try {
-        # http(s) gives an HttpWebRequest, file:// a FileWebRequest without UserAgent,
-        # ReadWriteTimeout and ranges; the stall bound below applies to the stream of either.
-        $request = [System.Net.WebRequest]::Create($Url)
-        $request.Timeout = $windowMs
-        if ($request -is [System.Net.HttpWebRequest]) {
-            $request.UserAgent = 'getty-bun'
-            $request.ReadWriteTimeout = $windowMs
-            if ($offset -gt 0) { $request.AddRange($offset) }
-        }
-        try {
-            $response = $request.GetResponse()
-        } catch {
-            $cause = Get-Cause $_.Exception
-            if ($offset -gt 0 -and $cause -is [System.Net.WebException] -and $cause.Response -is [System.Net.HttpWebResponse] -and
-                [int]$cause.Response.StatusCode -eq 416) {
-                Close-Quietly $cause.Response
-                $done = $true
-                return
+        # Redirects are followed here, not by .NET (k93): .NET Framework (5.1) follows an
+        # https URL's redirect to http://, so an https mirror must not lead to a request in
+        # plain text; every hop of it stays on https, checked before the next request. Only
+        # http and https are followed, at most 50 hops (both .NETs' default). The response
+        # window covers the whole chain, as .NET's own redirects did: each hop's Timeout is
+        # what is left of it. ReadWriteTimeout bounds the body's reads only and stays.
+        $secure = ([System.Uri]$Url).Scheme -eq 'https'
+        $current = $Url
+        $hops = 0
+        $waited = [System.Diagnostics.Stopwatch]::StartNew()
+        while ($true) {
+            $left = $windowMs - $waited.ElapsedMilliseconds
+            if ($left -le 0) { Fail ('download of ' + $Url + ' failed: no response within ' + $WindowSeconds + ' s (' + $hops + ' redirects)') }
+            # http(s) gives an HttpWebRequest, file:// a FileWebRequest without UserAgent,
+            # ReadWriteTimeout and ranges; the stall bound below applies to the stream of either.
+            $request = [System.Net.WebRequest]::Create($current)
+            $request.Timeout = [int]$left
+            if ($request -is [System.Net.HttpWebRequest]) {
+                $request.UserAgent = 'getty-bun'
+                $request.ReadWriteTimeout = $windowMs
+                $request.AllowAutoRedirect = $false
+                if ($offset -gt 0) { $request.AddRange($offset) }
             }
-            throw
+            try {
+                $response = $request.GetResponse()
+            } catch {
+                $cause = Get-Cause $_.Exception
+                if ($offset -gt 0 -and $cause -is [System.Net.WebException] -and $cause.Response -is [System.Net.HttpWebResponse] -and
+                    [int]$cause.Response.StatusCode -eq 416) {
+                    Close-Quietly $cause.Response
+                    $done = $true
+                    return
+                }
+                throw
+            }
+            if (-not ($response -is [System.Net.HttpWebResponse])) { break }
+            $status = [int]$response.StatusCode
+            if ($status -lt 300 -or $status -gt 399) { break }
+            $location = $response.Headers['Location']
+            try { $request.Abort() } catch { }
+            Close-Quietly $response
+            $response = $null
+            if (@(300, 301, 302, 303, 307, 308) -notcontains $status -or [string]::IsNullOrEmpty($location)) {
+                Fail ('download of ' + $Url + ' failed: the server answered ' + $status + ' from ' + $current + ' without a redirect to follow')
+            }
+            $next = [System.Uri]::new([System.Uri]$current, $location)
+            if ($secure -and $next.Scheme -ne 'https') {
+                Fail ('download of ' + $Url + ' failed: refused the redirect from ' + $current + ' to ' + $next.AbsoluteUri + ', which is not https')
+            }
+            if ($next.Scheme -ne 'http' -and $next.Scheme -ne 'https') {
+                Fail ('download of ' + $Url + ' failed: refused the redirect from ' + $current + ' to ' + $next.AbsoluteUri + ', which is not http or https')
+            }
+            $hops++
+            if ($hops -gt 50) { Fail ('download of ' + $Url + ' failed: more than 50 redirects') }
+            $current = $next.AbsoluteUri
         }
         $append = $false
         if ($offset -gt 0 -and $response -is [System.Net.HttpWebResponse] -and [int]$response.StatusCode -eq 206) {
@@ -620,7 +656,15 @@ function Install-Target($Pin, [string]$BunDir, [string]$Target, [int]$WaitSecond
         if ($state -ceq 'ready') { return 'ready' }
         if ($state -ceq 'mismatch') { Fail-Mismatch $slot $version $Target }
 
-        $stagingRoot = [System.IO.Path]::Combine($BunDir, '.staging')
+        # Every entry of this target's staging directory belongs to an install that held this
+        # lock and is gone (a killed process, a power loss): the holder's own entry does not
+        # exist yet, and no install stages without the lock. One delete of the path built
+        # here, no listing; Directory.Delete removes a junction or symlink there without
+        # following it (both .NET Framework and .NET), File.Delete a file. Silent: a leftover
+        # that resists stays for the next holder and never fails the install (k64).
+        $stagingRoot = [System.IO.Path]::Combine($BunDir, '.staging', $version, $Target)
+        try { [System.IO.Directory]::Delete($stagingRoot, $true) }
+        catch { try { [System.IO.File]::Delete($stagingRoot) } catch { } }
         $id = [System.IO.Path]::GetRandomFileName().Replace('.', '')
         $stage = [System.IO.Path]::Combine($stagingRoot, $id)
         try { $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::Combine($stage, 'slot', 'bin')) }
@@ -741,11 +785,105 @@ function Close-Quietly($Stream) {
     try { $Stream.Dispose() } catch { }
 }
 
+# k13: a host that ends this PowerShell by its pid alone (TerminateProcess, a hook timeout
+# that does not end the tree) would leave bun.exe running. So bun.exe goes into a job
+# object whose one handle this process holds and never closes: when this process ends,
+# however it ends, Windows closes the handle and JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE ends
+# bun.exe. JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK keeps Bun's own children out of the job,
+# so this job never ends a child the entry starts (a detached daemon); whether that child
+# outlives the hook depends on other jobs (a host's, an ssh session's).
+# kernel32 needs C#, and Add-Type compiles it on every call (0.5 to 14 s), so the class is
+# compiled once into <GETTY_HOME>\cache\getty-bun\ and only loaded from there by run and
+# run-ready (Invoke-Bun), which never compile: a host timeout shorter than the build would
+# otherwise end every call. The build, and one load of the DLL, run in ensure (also on a
+# ready slot, which is how a slot of an older starter gets it) and after an install, once
+# the slot is published.
+# One file per CLR major version: Windows PowerShell 5.1 builds a .NET Framework assembly,
+# pwsh 7 one against its own .NET, which 5.1 cannot load. Built under a temporary name and
+# renamed, so a partly written file never carries the final name; a lost race drops its own
+# build, and a build that got its name removes the temporary files of killed builds (this
+# name, .<pid>.tmp, in this directory only). A failed compile leaves <dll>.failed and is not
+# tried again (remove it to retry). Bump the class's number with any change to its source:
+# the file name carries it.
+# Best effort: any failure (build, load, the job calls) runs Bun as before, with no output.
+function Install-JobType([string]$Dll) {
+    if (-not [System.IO.File]::Exists($Dll)) { Build-JobType $Dll }
+    # Then load it once, also one built earlier: the first load of a new DLL took up to 12 s
+    # under pwsh 7 and about 0.1 s under 5.1 with Defender on (a scan of the file, suspected),
+    # later loads 3 to 7 ms (measured), so that time falls into ensure or the install, not
+    # into the next hook's run.
+    if ([System.IO.File]::Exists($Dll)) {
+        try { $null = [System.Reflection.Assembly]::UnsafeLoadFrom($Dll) } catch { }
+    }
+}
+
+function Build-JobType([string]$Dll) {
+    if ([System.IO.File]::Exists($Dll + '.failed')) { return }
+    $dir = [System.IO.Path]::GetDirectoryName($Dll)
+    $temp = $Dll + '.' + $PID + '.tmp'
+    try {
+        $null = [System.IO.Directory]::CreateDirectory($dir)
+        try {
+            Add-Type -OutputAssembly $temp -OutputType Library -WarningAction SilentlyContinue -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace GettyBun {
+    public static class Job1 {
+        [StructLayout(LayoutKind.Sequential)]
+        struct BasicLimit {
+            public long PerProcessUserTimeLimit, PerJobUserTimeLimit;
+            public uint LimitFlags;
+            public UIntPtr MinimumWorkingSetSize, MaximumWorkingSetSize;
+            public uint ActiveProcessLimit;
+            public UIntPtr Affinity;
+            public uint PriorityClass, SchedulingClass;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        struct ExtendedLimit {
+            public BasicLimit Basic;
+            public ulong ReadOps, WriteOps, OtherOps, ReadBytes, WriteBytes, OtherBytes;
+            public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed;
+        }
+        [DllImport("kernel32.dll")] static extern IntPtr CreateJobObjectW(IntPtr attributes, IntPtr name);
+        [DllImport("kernel32.dll")] static extern int SetInformationJobObject(IntPtr job, int infoClass, ref ExtendedLimit info, int length);
+        [DllImport("kernel32.dll")] static extern int AssignProcessToJobObject(IntPtr job, IntPtr process);
+        [DllImport("kernel32.dll")] static extern int CloseHandle(IntPtr handle);
+        static IntPtr held;
+        // JobObjectExtendedLimitInformation (9); KILL_ON_JOB_CLOSE 0x2000, SILENT_BREAKAWAY_OK 0x1000.
+        public static bool Bind(IntPtr process) {
+            IntPtr job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
+            if (job == IntPtr.Zero) return false;
+            ExtendedLimit info = new ExtendedLimit();
+            info.Basic.LimitFlags = 0x3000;
+            if (SetInformationJobObject(job, 9, ref info, Marshal.SizeOf(typeof(ExtendedLimit))) == 0 || AssignProcessToJobObject(job, process) == 0) {
+                CloseHandle(job);
+                return false;
+            }
+            held = job;
+            return true;
+        }
+    }
+}
+'@
+        } catch {
+            try { [System.IO.File]::WriteAllBytes($Dll + '.failed', [byte[]]@()) } catch { }
+            return
+        }
+        [System.IO.File]::Move($temp, $Dll)
+        foreach ($stale in [System.IO.Directory]::GetFiles($dir, [System.IO.Path]::GetFileName($Dll) + '.*.tmp')) {
+            try { [System.IO.File]::Delete($stale) } catch { }
+        }
+    } catch {
+    } finally {
+        try { [System.IO.File]::Delete($temp) } catch { }
+    }
+}
+
 # Bun with stdin and stdout as raw byte copies, never through PowerShell's pipeline or
 # `&` (5.1 does not pass the end of stdin to a native program); stderr inherited.
 # Returns Bun's exit code once Bun has ended and its stdout is copied; the host's stdin is
 # not waited for (a host may keep it open).
-function Invoke-Bun([string]$Exe, [string[]]$Arguments) {
+function Invoke-Bun([string]$Exe, [string[]]$Arguments, [string]$JobDll) {
     # .NET Framework writes the console input encoding's preamble into a redirected stdin;
     # with the UTF-8 code page that is a BOM in front of the hook's input.
     $inputEncoding = [Console]::InputEncoding
@@ -759,8 +897,19 @@ function Invoke-Bun([string]$Exe, [string[]]$Arguments) {
     $psi.CreateNoWindow = $true
     $psi.RedirectStandardInput = $true
     $psi.RedirectStandardOutput = $true
+    # The job class (k13, Install-JobType): loaded before the start when it was built, never
+    # built here; bound right after the start, while Bun is still starting up. Kept inline with
+    # a type literal: a function returning the type cost 5.1 about 15 ms more per run (measured).
+    $job = $false
+    if ([System.IO.File]::Exists($JobDll)) {
+        try {
+            $null = [System.Reflection.Assembly]::UnsafeLoadFrom($JobDll)
+            $job = $true
+        } catch { }
+    }
     try { $child = [System.Diagnostics.Process]::Start($psi) }
     catch { Fail ('cannot start ' + $Exe + ': ' + (Get-Cause $_.Exception).Message) }
+    if ($job) { try { $null = [GettyBun.Job1]::Bind($child.Handle) } catch { } }
 
     $toChild = $child.StandardInput.BaseStream
     if ($toChild -is [System.IO.FileStream]) {
@@ -801,13 +950,19 @@ function Invoke-Bun([string]$Exe, [string[]]$Arguments) {
 # C runtime's rules from its command line) is untouched by that. So when this process
 # was started with -File and this script, the arguments are the ones after the script path
 # there; otherwise (the script called inside another PowerShell session) they are $args.
+# Which script -File started is not told by the vector's file name alone: an outer script
+# of the same name, started with -File, that calls this one in process (`& ...`) would hand
+# this one its own arguments (k70). So the caller says whether this script is the -File
+# script ($FileCall, decided at script level below); the vector only says where the
+# arguments start.
 # Limit: -File can fail on a dash argument before this script runs (exit 1, PowerShell's
 # own "argument "name" is not valid" message), which no reading of the vector recovers.
 # Windows PowerShell 5.1 called directly rejected a lone "-" (CI 46027293350 and
 # 46031834399) and passed "-:foo" (CI 46031834399); pwsh 7 called directly passed a lone
 # "-" and rejected "-:foo" (CI 46031834399). So on Windows pass no lone "-" and nothing
 # that begins with "-:" (README, Windows starter, entry arguments).
-function Get-Arguments([string]$ScriptPath, [object[]]$Bound) {
+function Get-Arguments([string]$ScriptPath, [object[]]$Bound, [bool]$FileCall) {
+    if (-not $FileCall) { return [string[]]$Bound }
     $argv = [Environment]::GetCommandLineArgs()
     $leaf = $ScriptPath.Substring($ScriptPath.LastIndexOfAny([char[]]'\/') + 1)
     # The host stops reading its own parameters at -File (also -f, -fi, -fil; - -- or /),
@@ -864,12 +1019,20 @@ function Invoke-GettyBun([string]$ScriptPath, [string[]]$Argv) {
         }
         [Environment]::SetEnvironmentVariable('GETTY_BUN_ENV_SAVED', '1')
     }
+    # Every case variant (k37): an inherited environment can hold BUN_OPTIONS and bun_options
+    # side by side (set from Git Bash, MSYS or Cygwin), Bun 1.4.5 on Windows reads either, and
+    # one removal by name takes only the first match. So once per variant found.
+    $envNames = @([Environment]::GetEnvironmentVariables().Keys)
     foreach ($name in @('BUN_OPTIONS', 'BUN_INSPECT_PRELOAD', 'BUN_INSPECT',
-            'BUN_INSPECT_CONNECT_TO', 'NODE_PATH', 'NODE_COMPILE_CACHE', 'BUN_INTERNAL_WEBVIEW_HOST')) {
-        [Environment]::SetEnvironmentVariable($name, [NullString]::Value)
+            'BUN_INSPECT_CONNECT_TO', 'NODE_PATH', 'NODE_COMPILE_CACHE', 'BUN_INTERNAL_WEBVIEW_HOST',
+            'BUN_RUNTIME_TRANSPILER_CACHE_PATH')) {
+        foreach ($envName in $envNames) {
+            if ($envName -ieq $name) { [Environment]::SetEnvironmentVariable($name, [NullString]::Value) }
+        }
     }
     # 0 turns Bun's transpiler cache off, where unset lets Bun write one into the user's
-    # cache directory for an entry that is not a bundle (k46); set, never removed, the same way.
+    # cache directory for an entry that is not a bundle (k46); set after its variants are gone,
+    # which a set alone would leave beside it.
     [Environment]::SetEnvironmentVariable('BUN_RUNTIME_TRANSPILER_CACHE_PATH', '0')
 
     $gettyHome = Get-GettyHome
@@ -918,10 +1081,14 @@ function Invoke-GettyBun([string]$ScriptPath, [string[]]$Argv) {
         return 0
     }
     $config = Initialize-BunConfig $bunDir
+    $jobDll = [System.IO.Path]::Combine($gettyHome, 'cache', 'getty-bun', 'job1-clr' + [Environment]::Version.Major + '.dll')
     if ($null -eq $found) {
         $found = Install-Pinned $pin $bunDir $config
+        Install-JobType $jobDll # after an install: the slot is published, the lock released
     } elseif ($found.state -cne 'ready') {
         Fail-Mismatch $found.slot $pin.version $found.target
+    } elseif ($command -ceq 'ensure') {
+        Install-JobType $jobDll
     }
     if ($command -ceq 'ensure') { return 0 }
 
@@ -933,15 +1100,37 @@ function Invoke-GettyBun([string]$ScriptPath, [string[]]$Argv) {
     $exe = [System.IO.Path]::Combine($found.slot, 'bin', 'bun.exe')
     # Bun's flags before the entry, the entry's own arguments untouched after it; the working
     # directory stays the caller's (process.cwd() is part of the SDK's interface).
-    Invoke-Bun $exe (@('--no-install', ('--config=' + $config), '--no-env-file', $entry) + $rest)
+    Invoke-Bun $exe (@('--no-install', ('--config=' + $config), '--no-env-file', $entry) + $rest) $jobDll
 }
 
+# This script is the process's -File script when nothing called it: no invocation line
+# (an in-process call shows its `&` line, -Command its command) and no calling script
+# ($MyInvocation.PSCommandPath names it; empty under -Command too, so not alone). Both are
+# properties: Get-PSCallStack, which this used first, loads Microsoft.PowerShell.Utility,
+# +86 to +295 ms per run-ready hook, the two properties +5 to +14 ms (k70). Executed on
+# Windows test machine (Windows 11 build 26300, 5.1.26100, pwsh 7.6.9), 2026-12-08: true for -File
+# (direct, cmd /c, nested in -Command), the polyglot and the Git Bash forwarding; false
+# for -Command &, dot-sourced, -EncodedCommand and an outer -File script calling with &
+# or dot-sourcing.
+$fileCall = [string]::IsNullOrEmpty($MyInvocation.Line) -and [string]::IsNullOrEmpty($MyInvocation.PSCommandPath)
 $exitCode = 1
 try {
-    $result = @(Invoke-GettyBun $PSCommandPath @(Get-Arguments $PSCommandPath $args))
+    $result = @(Invoke-GettyBun $PSCommandPath @(Get-Arguments $PSCommandPath $args $fileCall))
     if ($result.Count -ne 1 -or $result[0] -isnot [int]) { Fail ('internal error: ' + $result.Count + ' values instead of one exit code') }
     $exitCode = $result[0]
 } catch {
+    # Constrained Language Mode (AppLocker or WDAC script enforcement) refuses the .NET calls
+    # this starter is made of (k16). Checked here, not up front, so FullLanguage pays nothing:
+    # every path from the top reaches a refused call ([Environment] in Get-Arguments or
+    # Invoke-GettyBun, [System.Exception] in Fail) before anything is written, and no inner
+    # catch is on the way. Get-Cause and Write-Bytes are refused too, so this comes first.
+    # Write-Error is the one way to stderr left there (5.1 adds its error block around the
+    # line); Continue keeps the script's 'Stop' from making it a terminating error.
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+        Write-Error -Message ('getty-bun: PowerShell runs ' + $PSCommandPath + ' in ' + $ExecutionContext.SessionState.LanguageMode +
+            ' mode; the starter needs FullLanguage (AppLocker or WDAC script enforcement must allow this script)') -ErrorAction Continue
+        exit 1
+    }
     $cause = Get-Cause $_.Exception
     $message = $cause.Message
     if (-not $cause.Data.Contains('getty-bun')) { $message = 'unexpected error at line ' + $_.InvocationInfo.ScriptLineNumber + ': ' + $message }

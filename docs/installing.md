@@ -41,7 +41,7 @@ released with the runtime they describe. A project declares that source in its
 ```json
 {
   "sources": {
-    "agent-bun-runtime": { "git": "https://github.com/Getty/agent-bun-runtime", "ref": "v0.3.0", "path": "skills" }
+    "agent-bun-runtime": { "git": "https://github.com/Getty/agent-bun-runtime", "ref": "v0.3.4", "path": "skills" }
   },
   "install": { "skills": ["getty-bun-integration@agent-bun-runtime"] }
 }
