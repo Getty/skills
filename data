@@ -1,0 +1,24 @@
+---
+claimed_at: 2026-12-12T21:28:53Z
+claimed_by: skills
+class: standard
+created: 2026-12-12T21:07:01Z
+id: 14
+priority: high
+status: in-progress
+tags:
+- scripts
+- getty-bun
+- ci
+title: 'Apply pilot decisions: fidelity rule, launcher pin warning, agent install
+  fallback'
+updated: 2026-12-12T21:28:53Z
+---
+
+Getty accepted the pilot recommendations on 2026-12-12. Make parsed output on realistic inputs the required fidelity bar; document exotic-input differences in scripts/README.md. Add a CI warning when the latest agent-bun-runtime launcher pins a different Bun than package.json. Add the inspect-then-run installer fallback for agents to generated references/scripts.md. Tests first, docs and Changes included.
+
+2026-12-12 21:19 Implementation step started from the accepted 2026-12-12 brief: fidelity contract text, testable launcher-pin warning with CI-only fetch, and inspect-then-run installer fallback; full diff will be reviewed before commit.
+
+2026-12-12 21:21 Main-owned contract step complete: CLAUDE.md and skills-core now carry the same realistic-fixture fidelity rule, replacing the older byte-for-byte wording. Worker implementation is next.
+
+2026-12-12 21:28 Root cause confirmed: scripts page template has only pipe-execution launcher commands; manager has no testable launcher-pin parser or CI warning command. Planned paths are skills-worker-owned.
