@@ -1,0 +1,14 @@
+---
+class: standard
+created: 2026-12-12T06:14:37Z
+id: 11
+priority: low
+status: backlog
+tags:
+- skills
+- scripts
+title: 'inventory_project port: follow-up nits from the k2 review'
+updated: 2026-12-12T06:14:37Z
+---
+
+From the 3rd k2 review (pass). (1) script-src/inventory_project.ts: the comment above statDirectory claims an unknown-entry-type branch the walk lacks; an entry of unknown type (DT_UNKNOWN filesystems) is treated as a file, so a directory there would be skipped silently. (2) The walk pairs the buffer listing with the typed listing by position (Bun 1.4.5 ignores withFileTypes with encoding "buffer"); names differing only in invalid bytes can swap types if the directory changes between the two readdirSync calls. (3) scripts/README.md:10 of both javascript skills: a lone surrogate from package.json prints as its own code point (e.g. \ud800), not as \udcXX. (4) Undeclared: a non-UTF-8 project path exits 2 "Project root must be a directory" where Python dies with UnicodeEncodeError (exit 1). Check: bun run test, bin/skills check, build-scripts --dry-run.
