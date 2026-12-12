@@ -1,0 +1,14 @@
+---
+class: standard
+created: 2026-12-12T01:03:00Z
+id: 9
+priority: low
+status: backlog
+tags:
+- skills
+- scripts
+title: Python/Perl requirement notes for scripts that stay (step 8 of the inventory)
+updated: 2026-12-12T01:03:00Z
+---
+
+Scripts that stay on Python, Perl or Bash (rocm-engineering, vllm-operator serve_single.sh, cel-engineering run_cases.py, pddl-engineering run_strips_examples.py, rex inspect_rex.pl) get their entry in script-src/scripts.json as non-getty-bun scripts, so the generated references/scripts.md (k5) says what must be installed; SKILL.md names only the command at the call site and links the page. Packages with MANIFEST.json need bin/skills rehash. Depends on k5. Check: bin/skills check, bun run test.
