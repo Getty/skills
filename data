@@ -1,0 +1,22 @@
+---
+class: standard
+completed: 2026-12-12T00:20:28Z
+created: 2026-12-12T00:16:23Z
+id: 4
+priority: high
+started: 2026-12-12T00:17:00Z
+status: done
+tags:
+- skills
+- game-development
+title: Integrate spine-engineering into game-development
+updated: 2026-12-12T00:20:32Z
+---
+
+The new skill game-development/spine-engineering (uncommitted until now) joins the library: group README, root README, docs/skills.md, both plugin manifests, any bundles; content scanned for private data (host names, users, IPs, personal paths). Its script inspect_assets.py is ported later with its group. Check: bin/skills check, bun run typecheck, bun run test all green; claude plugin validate . One commit.
+
+spine-engineering listed (group README, root count 7, docs/skills.md, both manifests); scan clean; check/typecheck/test/validate green; frontmatter description deviates from convention (not changed)
+
+review passed (skills-reviewer): listings in both manifests, docs/skills.md (alphabetical), root README (count 7, blurb) and game-development/README.md match SKILL.md (27 references, read-only preflight script). Independent private-data scan of every file in game-development/spine-engineering (incl. scripts/, agents/openai.yaml, assets/icon.svg): no emails, IPs, MACs, home paths, host or user names, tokens or non-English text; SVG carries no metadata; links go to public upstream projects only. bin/skills check: 132 skills across 19 groups, exit 0; bun 1.4.5 typecheck exit 0; bun run test 36 pass 0 fail; claude plugin validate . passed with warnings that are all there before k4 (no version, root CLAUDE.md, bin/, icon). Nit, not blocking: game-development/README.md:96 adds a second blank line before the new heading (neighbours use one). Out of scope, not reviewed: .claude/skilletor.json, .claude/rules/skills-rules.md, .claude/agents/skills-release-manager.md, OWNERS. Known k8 items not re-flagged.
+
+2026-12-12 00:20 Committed as 77c8c45 (Add spine-engineering to game-development)
