@@ -1,0 +1,26 @@
+---
+claimed_at: 2026-12-12T06:23:02Z
+claimed_by: skills-reviewer
+class: standard
+completed: 2026-12-12T06:23:02Z
+created: 2026-12-12T06:16:26Z
+id: 13
+priority: medium
+started: 2026-12-12T06:23:02Z
+status: done
+tags:
+- skills
+- manager
+title: 'build-scripts: per-script usage line on the generated scripts.md page'
+updated: 2026-12-12T06:23:02Z
+---
+
+Pilot lesson (k2): references/scripts.md lists every script as `getty-bun scripts/<name>.js [args…]`, so the page never says how to call it (inventory_project takes <project> [--max-files N] [--max-bytes N], library_lookup <term>). Add an optional `usage` (argument part) per script in script-src/scripts.json, rendered in place of [args…] (own and usedBy lines); validated as a non-empty one-line string; fill it for the two javascript scripts; rebuild pages and hashes. Check: bun run test (with a failing-first test), typecheck, build + check-dist, bin/skills check, build-scripts --dry-run.
+
+Done: optional per-script usage in scripts.json (validated one-line, rendered in own and usedBy lines), filled for both javascript scripts, pages and hashes rebuilt. Red first, then typecheck, test (205 pass), build, check-dist, check, build-scripts --dry-run clean.
+
+2026-12-12 06:20 Review (skills-reviewer): PASS. Ran on pinned Bun 1.4.5: bin/skills check (132 skills, exit 0); bun run typecheck (exit 0); bun run test (205 pass, 0 fail); bun run check-dist (dist/ matches a fresh build) plus a separate fresh build in scratch byte-identical to dist/skills.js; bin/skills build-scripts --dry-run (nothing to change). dist diff holds only the usage change. Mutations in a scratch worktree: dropping usage in the own line, in the usedBy line, the validation, the KEYS entry, or weakening validation to typeof string each turn a new test red. usage strings match -h of both scripts (argparse: project/--max-files/--max-bytes; term); both ran with those args. External lines and unknown-key test unchanged and green. Main's text checked against 4dfb6e7 and script-src/lib: lib names, order and both Bun claims hold (readdirSync withFileTypes+encoding buffer returns Buffers on 1.4.5; default TextDecoder drops a leading U+FEFF). Nits, not blocking: skills-core SKILL.md:58 ties usage to 'this skill's scripts' only, but it renders in usedBy lines too; :94-95 ignoreBOM is WHATWG default behaviour, not a Bun 1.4.5 quirk, and the line does not say why (keeps a leading U+FEFF of a file name, as Python fsdecode does; script-src/lib/python.ts:59); :90 'the skill's script notes' is vague (k2 put them in scripts/README.md). No personal data or home paths in the diff.
+
+2026-12-12 06:22 Re-review (skills-reviewer): PASS. skills-core SKILL.md diff fixes the three nits: :58-60 usage now covers own and usedBy lines; :90-91 deviations go to the skill's scripts/README.md (where k2 put them); :95-97 U+FEFF is WHATWG TextDecoder default, ignoreBOM: true keeps it as Python fsdecode does (verified: Bun 1.4.5 and Node decode EF BB BF 61 to 'a', with ignoreBOM to U+FEFF+'a'; python3 os.fsdecode gives '\ufeffa'). English, no home paths. Rest of k13 diff: same 10 files as listed. Ran on pinned Bun 1.4.5: bin/skills check (132 skills, 19 groups, exit 0); bun run typecheck (exit 0); bun run test (205 pass, 0 fail); bun run check-dist (dist/ matches a fresh build); bin/skills build-scripts --dry-run (nothing to change).
+
+2026-12-12 06:22 Committed as fb84aeb; not pushed.
