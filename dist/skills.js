@@ -423,6 +423,8 @@ function parse(argv) {
   return { flags, rest };
 }
 var pad = (rows) => {
+  if (!rows.length)
+    return [];
   const w = rows[0].map((_, i) => Math.max(...rows.map((r) => (r[i] ?? "").length)));
   return rows.map((r) => r.map((c, i) => i === r.length - 1 ? c : c.padEnd(w[i])).join("  ").trimEnd());
 };

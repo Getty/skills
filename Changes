@@ -1,6 +1,7 @@
 Revision history for skills
 
 {{$NEXT}}
+  - bin/skills where no longer crashes for a skill no repo installs.
   - New skill spine-engineering in game-development: Spine 2D skeletal
     animation from editor to runtime.
   - New house rule git-shared-tree, in the house bundle: agents share one
