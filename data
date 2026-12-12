@@ -1,0 +1,22 @@
+---
+class: standard
+completed: 2026-12-12T01:13:23Z
+created: 2026-12-12T00:16:38Z
+id: 7
+priority: high
+started: 2026-12-12T00:55:07Z
+status: done
+tags:
+- skills
+- ci
+title: CI for Getty/skills on push
+updated: 2026-12-12T01:13:28Z
+---
+
+A GitHub Actions workflow in .github/workflows/ on push (and pull_request): bin/skills check, bun run test, bun run typecheck, bun run check-dist with the pinned Bun. Check: the workflow file validates (actionlint if available) and the same commands run green locally.
+
+Added .github/workflows/ci.yml (push + pull_request; starter ensure -> slot on PATH; frozen install; bin/skills check, typecheck, test, check-dist). Cold start in a fresh clone of HEAD green (GETTY_HOME temp). actionlint absent; YAML parsed with pinned Bun. Not pushed.
+
+Nits fixed in ci.yml: defaults.run.shell bash; slot read with jq select(.state==ready), [ -n ] and test -x; version step asserts command -v bun = BUN_SLOT/bin/bun (slot via GITHUB_ENV). Cold start of current HEAD green (112 tests), negative cases (status not ready, status exit 1) fail step 0. YAML parsed with pinned Bun.
+
+2026-12-12 01:13 Committed as 4963c73 (local, not pushed).
