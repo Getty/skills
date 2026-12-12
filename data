@@ -1,0 +1,78 @@
+{"action":"create","agent":"Torsten Raudssus","detail":"todo","task_id":1,"ts":"2026-12-11T23:40:56Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"todo","task_id":2,"ts":"2026-12-11T23:40:57Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"todo","task_id":3,"ts":"2026-12-11T23:40:58Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":4,"ts":"2026-12-12T00:16:23Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":5,"ts":"2026-12-12T00:16:28Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":6,"ts":"2026-12-12T00:16:33Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":7,"ts":"2026-12-12T00:16:38Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"todo","task_id":4,"ts":"2026-12-12T00:17:00Z"}
+{"action":"move","agent":"skills-worker","detail":"in-progress","task_id":4,"ts":"2026-12-12T00:17:17Z"}
+{"action":"handoff","agent":"skills-worker","detail":"review","task_id":4,"ts":"2026-12-12T00:17:46Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":8,"ts":"2026-12-12T00:18:08Z"}
+{"action":"move","agent":"skills-reviewer","detail":"review","task_id":4,"ts":"2026-12-12T00:18:22Z"}
+{"action":"handoff","agent":"skills-reviewer","detail":"review","task_id":4,"ts":"2026-12-12T00:19:32Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":4,"ts":"2026-12-12T00:20:28Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":4,"ts":"2026-12-12T00:20:32Z"}
+{"action":"move","agent":"skills-worker-k3","detail":"in-progress","task_id":3,"ts":"2026-12-12T00:21:21Z"}
+{"action":"move","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:21:33Z"}
+{"action":"edit","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:21:38Z"}
+{"action":"handoff","agent":"skills-worker-k3","detail":"review","task_id":3,"ts":"2026-12-12T00:21:45Z"}
+{"action":"edit","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:22:07Z"}
+{"action":"handoff","agent":"skills-worker-k1","detail":"review","task_id":1,"ts":"2026-12-12T00:22:12Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":3,"ts":"2026-12-12T00:23:27Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":3,"ts":"2026-12-12T00:25:04Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":3,"ts":"2026-12-12T00:25:09Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":1,"ts":"2026-12-12T00:25:18Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":1,"ts":"2026-12-12T00:25:49Z"}
+{"action":"move","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:26:12Z"}
+{"action":"edit","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:29:01Z"}
+{"action":"handoff","agent":"skills-worker-k1","detail":"review","task_id":1,"ts":"2026-12-12T00:29:06Z"}
+{"action":"move","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:33:58Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"backlog","task_id":6,"ts":"2026-12-12T00:34:02Z"}
+{"action":"edit","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:35:08Z"}
+{"action":"handoff","agent":"skills-worker-k1","detail":"review","task_id":1,"ts":"2026-12-12T00:35:13Z"}
+{"action":"move","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:38:55Z"}
+{"action":"edit","agent":"skills-worker-k1","detail":"in-progress","task_id":1,"ts":"2026-12-12T00:39:21Z"}
+{"action":"handoff","agent":"skills-worker-k1","detail":"review","task_id":1,"ts":"2026-12-12T00:39:26Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":1,"ts":"2026-12-12T00:41:35Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"todo","task_id":6,"ts":"2026-12-12T00:41:54Z"}
+{"action":"move","agent":"skills-worker-k6","detail":"in-progress","task_id":6,"ts":"2026-12-12T00:42:20Z"}
+{"action":"edit","agent":"skills-worker-k6","detail":"in-progress","task_id":6,"ts":"2026-12-12T00:46:39Z"}
+{"action":"handoff","agent":"skills-worker-k6","detail":"review","task_id":6,"ts":"2026-12-12T00:47:46Z"}
+{"action":"move","agent":"skills-worker-k6","detail":"in-progress","task_id":6,"ts":"2026-12-12T00:53:07Z"}
+{"action":"handoff","agent":"skills-worker-k6","detail":"review","task_id":6,"ts":"2026-12-12T00:54:48Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"todo","task_id":7,"ts":"2026-12-12T00:55:07Z"}
+{"action":"move","agent":"skills-worker-k7","detail":"in-progress","task_id":7,"ts":"2026-12-12T00:55:24Z"}
+{"action":"handoff","agent":"skills-worker-k7","detail":"review","task_id":7,"ts":"2026-12-12T00:56:17Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":6,"ts":"2026-12-12T00:59:00Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":6,"ts":"2026-12-12T00:59:22Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":6,"ts":"2026-12-12T00:59:27Z"}
+{"action":"move","agent":"skills-worker-k7","detail":"in-progress","task_id":7,"ts":"2026-12-12T01:02:42Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"todo","task_id":5,"ts":"2026-12-12T01:02:54Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":9,"ts":"2026-12-12T01:03:00Z"}
+{"action":"move","agent":"skills-worker-k5","detail":"in-progress","task_id":5,"ts":"2026-12-12T01:03:23Z"}
+{"action":"handoff","agent":"skills-worker-k7","detail":"review","task_id":7,"ts":"2026-12-12T01:03:42Z"}
+{"action":"handoff","agent":"skills-worker-k5","detail":"review","task_id":5,"ts":"2026-12-12T01:06:51Z"}
+{"action":"move","agent":"skills-worker-k5","detail":"in-progress","task_id":5,"ts":"2026-12-12T01:12:43Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":7,"ts":"2026-12-12T01:13:23Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":7,"ts":"2026-12-12T01:13:28Z"}
+{"action":"handoff","agent":"skills-worker-k5","detail":"review","task_id":5,"ts":"2026-12-12T01:14:37Z"}
+{"action":"move","agent":"skills-worker-k5","detail":"in-progress","task_id":5,"ts":"2026-12-12T01:21:04Z"}
+{"action":"handoff","agent":"skills-worker-k5","detail":"review","task_id":5,"ts":"2026-12-12T01:22:46Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":10,"ts":"2026-12-12T01:29:45Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":5,"ts":"2026-12-12T01:30:04Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":5,"ts":"2026-12-12T01:30:09Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":1,"ts":"2026-12-12T01:30:14Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"done","task_id":1,"ts":"2026-12-12T01:30:20Z"}
+{"action":"move","agent":"skills-worker","detail":"in-progress","task_id":10,"ts":"2026-12-12T05:19:49Z"}
+{"action":"edit","agent":"skills-worker","detail":"in-progress","task_id":10,"ts":"2026-12-12T05:19:54Z"}
+{"action":"handoff","agent":"skills-worker","detail":"review","task_id":10,"ts":"2026-12-12T05:21:24Z"}
+{"action":"edit","agent":"skills-reviewer","detail":"review","task_id":10,"ts":"2026-12-12T05:23:52Z"}
+{"action":"edit","agent":"skills-reviewer","detail":"review","task_id":10,"ts":"2026-12-12T05:24:54Z"}
+{"action":"move","agent":"skills-reviewer","detail":"done","task_id":10,"ts":"2026-12-12T05:24:59Z"}
+{"action":"move","agent":"skills-worker","detail":"in-progress","task_id":2,"ts":"2026-12-12T05:25:44Z"}
+{"action":"edit","agent":"skills-worker","detail":"in-progress","task_id":2,"ts":"2026-12-12T05:25:50Z"}
+{"action":"edit","agent":"skills-worker","detail":"in-progress","task_id":2,"ts":"2026-12-12T05:30:44Z"}
+{"action":"handoff","agent":"skills-worker","detail":"review","task_id":2,"ts":"2026-12-12T05:33:54Z"}
+{"action":"edit","agent":"skills-reviewer","detail":"review","task_id":2,"ts":"2026-12-12T05:43:17Z"}
+{"action":"edit","agent":"Torsten Raudssus","detail":"review","task_id":2,"ts":"2026-12-12T05:43:59Z"}
