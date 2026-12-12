@@ -53,9 +53,9 @@ Facts an agent cannot read off the code. Each line names its source.
   `compatibility`, or (with anything mapped) a running Bun other than the pin (`ts/scripts.ts`);
   `build-scripts` also removes orphan generated copies.
 - `build-scripts` also renders `references/scripts.md` per skill with scripts from
-  `script-src/scripts.md.tmpl` (install one-liner with the `<launcher-url>` placeholder, the
-  interim `bun scripts/<name>.js` route with the pinned Bun rendered from `package.json` — a Bun
-  bump makes every page stale until `build-scripts` runs —, how to start, this skill's scripts, `usedBy` scripts from a core skill of the same group,
+  `script-src/scripts.md.tmpl` (the getty-bun launcher's install one-liners, the pinned Bun
+  rendered from `package.json` — a Bun bump makes every page stale until `build-scripts` runs —,
+  how to start with `getty-bun scripts/<name>.js`, this skill's scripts, `usedBy` scripts from a core skill of the same group,
   `external` Python/Perl/Bash scripts with `requires`; each section only where it applies). A
   page carries a generated marker; one without it is never overwritten and blocks the build.
   `check` fails on a missing, stale or orphan page and on a SKILL.md without a Markdown link to

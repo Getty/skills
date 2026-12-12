@@ -82,8 +82,8 @@ bin/skills rehash <group>/<skill>... | --all [--dry-run]   # MANIFEST.json / SHA
   generated ones), `check` compares them with a fresh build; both need the pinned Bun once
   anything is mapped. Never edit a generated copy; commit source and copies together.
 - `build-scripts` also writes `references/scripts.md` into each skill with scripts, rendered
-  from `script-src/scripts.md.tmpl` (the one place for the getty-bun install lines and the
-  `<launcher-url>` placeholder). Each script needs a `summary`; `usedBy` lists skills of the
+  from `script-src/scripts.md.tmpl` (the one place for the getty-bun launcher's install
+  lines). Each script needs a `summary`; `usedBy` lists skills of the
   same group that call it from its one core skill (storytold); `external` lists scripts that
   stay Python, Perl or Bash, with what they need (`requires`). The SKILL.md names only the
   command and links the page (a Markdown link).

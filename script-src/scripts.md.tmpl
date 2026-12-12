@@ -4,14 +4,12 @@
 
 ## Requirements
 
-These scripts run on getty-bun, the shared Bun runtime; they need no Node or Python. Install getty-bun once:
+These scripts run on getty-bun, the shared Bun runtime; they need no Node or Python. Built for Bun {{bun}}. Install the launcher once:
 
-- Linux, macOS: `curl -fsSL <launcher-url>/install.sh | sh`
-- Windows (PowerShell): `irm <launcher-url>/install.ps1 | iex`
+- Linux, macOS: `curl -fsSL https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.sh | sh`
+- Windows (PowerShell): `irm https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.ps1 | iex`
 
-Then open a new terminal. `getty-bun status` shows `"state":"ready"`. A line starting with `getty-bun: ` names the problem; skill `getty-bun` explains it.
-
-`<launcher-url>` is a placeholder: the installer URL is not published until the getty-bun launcher is released. Until then, install Bun {{bun}} exactly (bun.sh) and put it on PATH: it runs the same bundles, with `bun` in place of `getty-bun`.
+The installer puts `getty-bun` on PATH (on Linux and macOS it prints a line for the shell startup file when no PATH folder fits); open a new terminal. The first run installs the pinned Bun. `getty-bun status` shows `"state":"ready"`. A line starting with `getty-bun: ` names the problem; skill `getty-bun` explains it.
 
 ## Running a script
 
@@ -23,17 +21,6 @@ getty-bun scripts/<name>.js [args…]
 {{/own}}
 {{#usedonly}}
 getty-bun ../<core-skill>/scripts/<name>.js [args…]
-{{/usedonly}}
-```
-
-Until the launcher is released, with Bun {{bun}} on PATH:
-
-```
-{{#own}}
-bun scripts/<name>.js [args…]
-{{/own}}
-{{#usedonly}}
-bun ../<core-skill>/scripts/<name>.js [args…]
 {{/usedonly}}
 ```
 {{/getty}}
