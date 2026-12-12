@@ -2,6 +2,7 @@
 // worded like the removed Perl bin/check-listings; the lines below it are additions.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { checkScripts } from "./scripts.js";
 import { type Manifest, type Repo, slurp, version } from "./model.js";
 
 /** The file with the "Every skill" tables; the group table stays in README.md. */
@@ -89,5 +90,6 @@ export function check(repo: Repo): Checked {
     const top = /^(\d+\.\d+\.\d+)[ \t]/m.exec(changes)?.[1];
     if (top !== undefined && top !== v) out.push(`Changes: latest release is ${top}, ${repo.codex.file} says ${v}`);
   }
+  out.push(...checkScripts(repo));
   return { problems: out, skills: repo.skills.length, groups: repo.groups.length };
 }

@@ -6,10 +6,15 @@ import { bump } from "./bump.js";
 import { check } from "./check.js";
 import { type Consumer, scanConsumers } from "./consumers.js";
 import { loadRepo, version } from "./model.js";
+import { buildScripts } from "./scripts.js";
 
 const USAGE = `usage: skills <command> [options]
 
   check                          every skill in all its places; exit 1 on a problem
+  build-scripts [--dry-run]      bundle script-src/<name>.ts into <skill>/scripts/<name>.js as script-src/scripts.json maps
+                                 them, and set the hashes in MANIFEST.json and SHA256SUMS. Also removes orphan
+                                 generated copies (those with the generated header) and their manifest entries.
+                                 Needs the pinned Bun once anything is mapped. --dry-run writes and removes nothing
   list [--group G] [--json]      groups and skills with their path
   where <skill> [--origin]       group, path, listings and which repos install it
   bump <major|minor|patch|X.Y.Z> [--dry-run]
@@ -71,6 +76,15 @@ export function run(argv: string[], out: (line: string) => void): number {
         return 1;
       }
       out(`all listings consistent: ${r.skills} skills across ${r.groups} groups`);
+      return 0;
+    }
+    case "build-scripts": {
+      const dry = flags.has("--dry-run");
+      const r = buildScripts(repo, dry);
+      for (const p of r.problems) out(p);
+      if (r.problems.length) return 1;
+      for (const c of r.changes) out(c);
+      if (!r.changes.length) out("nothing to change: every script copy and manifest hash is current");
       return 0;
     }
     case "list": {

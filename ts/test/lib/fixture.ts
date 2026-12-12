@@ -49,5 +49,6 @@ export function fixture(): string {
   put(root, "bundles/house.yaml", 'description: House\nrules:\n  - r-one\nskills:\n  - one\n  - "thr*"\nbundles:\n  - base\n');
   put(root, "bundles/base.yaml", "description: Base\nskills: [two]\n");
   put(root, "rules/r-one.md", "rule\n");
+  put(root, "script-src/scripts.json", '{"scripts": {}}\n');
   return root;
 }

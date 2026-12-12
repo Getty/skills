@@ -60,7 +60,8 @@ under "Old pattern".
 
 TypeScript on getty-bun (agent-bun-runtime, contract `gettyBun.contractVersion: 1`, Bun
 pin 1.4.5 in `package.json`). `bin/skills` calls the starter `bootstrap/getty-bun.sh`,
-which runs the bundled entry `dist/skills.js`; sources are `ts/`, tests `ts/test/`.
+which runs the bundled entry `dist/skills.js`; sources are `ts/`, tests `ts/test/` (and
+beside the script sources in `script-src/`).
 
 ```bash
 bin/skills check                         # listings, manifests, frontmatter, hardlinks; exit 1 on a problem
@@ -68,7 +69,13 @@ bin/skills list [--group G] [--json]
 bin/skills where <skill>                 # path, bundles, repos that install it
 bin/skills bump minor|patch|major|X.Y.Z [--dry-run]   # .codex-plugin/plugin.json and Changes only
 bin/skills consumers [--origin]          # skilletor.json of the repos under ~/dev
+bin/skills build-scripts [--dry-run]     # script-src/<name>.ts -> <skill>/scripts/<name>.js, manifest hashes
 ```
+
+- Skill tool scripts: one source `script-src/<name>.ts`, mapped to its skills in
+  `script-src/scripts.json`; `build-scripts` writes the bundled copies (and removes orphan
+  generated ones), `check` compares them with a fresh build; both need the pinned Bun once
+  anything is mapped. Never edit a generated copy; commit source and copies together.
 
 - `bump` needs entries under `{{$NEXT}}` and a manifest version equal to the newest line
   of `Changes`; it never commits or tags (release commit and tag: skills `getty-git-usage`
@@ -80,9 +87,9 @@ bin/skills consumers [--origin]          # skilletor.json of the repos under ~/d
   agent-bun-runtime `v0.3.4` (`.claude/skilletor.json`); after `skilletor trust
   agent-bun-runtime && skilletor sync --scope project`, `bun run check-starters` compares
   them with the render. Never edit a pin block by hand.
-- `bin/`, `bootstrap/`, `dist/`, `docs/` and `ts/` sit in the plugin root and ship with it;
-  none is a skill and no manifest lists them. Never put a `README.md` into `docs/`: the
-  manager counts every top-level directory with one as a skill group.
+- `bin/`, `bootstrap/`, `dist/`, `docs/`, `script-src/` and `ts/` sit in the plugin root and ship
+  with it; none is a skill and no manifest lists them. Never put a `README.md` into `docs/` or
+  `script-src/`: the manager counts every top-level directory with one as a skill group.
 - `SessionStart` runs `getty-bun.sh ensure` (`.claude/settings.json`), so the pinned Bun is
   there before the first `bin/skills`.
 

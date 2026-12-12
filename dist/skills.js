@@ -1,7 +1,7 @@
 // @bun
 // ts/skills.ts
 import { homedir } from "os";
-import { join as join5, resolve } from "path";
+import { join as join6, resolve } from "path";
 
 // ts/bump.ts
 import { join as join2 } from "path";
@@ -184,8 +184,353 @@ ${line}` + after;
 }
 
 // ts/check.ts
-import { existsSync as existsSync2 } from "fs";
+import { existsSync as existsSync3 } from "fs";
+import { join as join4 } from "path";
+
+// ts/scripts.ts
+import { spawnSync } from "child_process";
+import { createHash } from "crypto";
+import { existsSync as existsSync2, mkdirSync, mkdtempSync, readdirSync as readdirSync2, rmSync, writeFileSync as writeFileSync2 } from "fs";
+import { tmpdir } from "os";
 import { join as join3 } from "path";
+var SRC_DIR = "script-src";
+var MAPPING = `${SRC_DIR}/scripts.json`;
+var GENERATED = /^\/\/ Generated from script-src\/([^ ]+)\.ts by bin\/skills build-scripts /;
+var NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+function plan(repo) {
+  const problems = [];
+  const targets = [];
+  const file = join3(repo.root, MAPPING);
+  if (!existsSync2(file))
+    return { targets, problems: [`${MAPPING}: missing; an empty mapping is {"scripts": {}}`] };
+  let data;
+  try {
+    data = JSON.parse(slurp(file));
+  } catch (e) {
+    return { targets, problems: [`${MAPPING}: not valid JSON (${e.message})`] };
+  }
+  const scripts = data?.scripts;
+  if (scripts === null || typeof scripts !== "object" || Array.isArray(scripts)) {
+    return { targets, problems: [`${MAPPING}: no "scripts" object`] };
+  }
+  const known = new Set(repo.skills.map((s) => s.path));
+  for (const [name, entry] of Object.entries(scripts)) {
+    const skills = entry?.skills;
+    if (!NAME.test(name)) {
+      problems.push(`${MAPPING}: '${name}' is not a script name (letters, digits, - and _)`);
+      continue;
+    }
+    if (!Array.isArray(skills) || !skills.length || !skills.every((s) => typeof s === "string")) {
+      problems.push(`${MAPPING}: '${name}' needs "skills": a list of "<group>/<skill>"`);
+      continue;
+    }
+    if (!existsSync2(join3(repo.root, SRC_DIR, `${name}.ts`)))
+      problems.push(`${MAPPING}: '${name}' has no source ${SRC_DIR}/${name}.ts`);
+    for (const skill of new Set(skills)) {
+      if (!known.has(skill))
+        problems.push(`${MAPPING}: '${name}' targets '${skill}', which is no skill`);
+      else
+        targets.push({ name, skill, file: `${skill}/scripts/${name}.js` });
+    }
+  }
+  return { targets, problems };
+}
+function pinnedBun(repo) {
+  const file = join3(repo.root, "package.json");
+  if (!existsSync2(file))
+    throw new Error("no package.json, so no pinned Bun (gettyBun.bunVersion)");
+  const v = JSON.parse(slurp(file)).gettyBun?.bunVersion;
+  if (typeof v !== "string" || !v)
+    throw new Error("package.json has no gettyBun.bunVersion");
+  return v;
+}
+var DROPPED = ["BUN_OPTIONS", "BUN_INSPECT_PRELOAD", "BUN_INSPECT", "BUN_INSPECT_CONNECT_TO", "NODE_PATH", "NODE_COMPILE_CACHE", "BUN_INTERNAL_WEBVIEW_HOST"];
+function bundle(repo, name, pin) {
+  const dir = mkdtempSync(join3(tmpdir(), "skills-bun-"));
+  try {
+    const empty = join3(dir, "bunfig.toml");
+    writeFileSync2(empty, "");
+    const env = { ...process.env };
+    for (const k of DROPPED)
+      delete env[k];
+    const r = spawnSync(process.execPath, ["--no-install", `--config=${empty}`, "--no-env-file", "build", `${SRC_DIR}/${name}.ts`, "--target=bun"], {
+      cwd: repo.root,
+      env,
+      encoding: "utf8",
+      windowsHide: true,
+      maxBuffer: 256 * 1024 * 1024
+    });
+    if (r.status !== 0)
+      throw new Error(`bun build ${SRC_DIR}/${name}.ts failed: ${(r.stderr || r.stdout || String(r.error)).trim()}`);
+    const text = r.stdout;
+    const nl = text.indexOf(`
+`);
+    if (!text.startsWith(`// @bun
+`))
+      throw new Error(`bun build ${SRC_DIR}/${name}.ts: output does not start with the // @bun pragma`);
+    const header = `// Generated from ${SRC_DIR}/${name}.ts by bin/skills build-scripts (Bun ${pin}). Do not edit here; edit the source and rebuild.`;
+    return `${text.slice(0, nl + 1)}${header}
+${text.slice(nl + 1)}`;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+var sha256 = (text) => createHash("sha256").update(text).digest("hex");
+function slot(paths, path) {
+  const i = paths.findIndex((p) => p > path);
+  return i < 0 ? paths.length : i;
+}
+function setManifestHash(text, rel, hash, bytes) {
+  const data = JSON.parse(text);
+  const files = data.files;
+  if (files === null || typeof files !== "object")
+    throw new Error('no "files" list or map');
+  if (Array.isArray(files)) {
+    const entries = files;
+    const at = entries.findIndex((e) => e.path === rel);
+    if (at >= 0) {
+      const e = entries[at];
+      if (e.sha256 === hash && (!("bytes" in e) || e.bytes === bytes))
+        return;
+      e.sha256 = hash;
+      if ("bytes" in e)
+        e.bytes = bytes;
+    } else {
+      const first = entries[0];
+      const e = {};
+      for (const k of first ? Object.keys(first) : ["path", "sha256", "bytes"])
+        e[k] = k === "path" ? rel : k === "sha256" ? hash : k === "bytes" ? bytes : undefined;
+      for (const k of Object.keys(e))
+        if (e[k] === undefined)
+          delete e[k];
+      entries.splice(slot(entries.map((x) => String(x.path)), rel), 0, e);
+    }
+  } else {
+    const map = files;
+    const cur = map[rel];
+    const objects = Object.values(map).some((v) => typeof v === "object" && v !== null);
+    if (typeof cur === "string" ? cur === hash : cur !== undefined && cur.sha256 === hash && (!("bytes" in cur) || cur.bytes === bytes))
+      return;
+    const value = objects ? cur !== undefined && typeof cur === "object" ? { ...cur, sha256: hash, ..."bytes" in cur ? { bytes } : {} } : { bytes, sha256: hash } : hash;
+    if (cur !== undefined)
+      map[rel] = value;
+    else {
+      const keys = Object.keys(map);
+      const at = slot(keys, rel);
+      const next = {};
+      keys.slice(0, at).forEach((k) => next[k] = map[k]);
+      next[rel] = value;
+      keys.slice(at).forEach((k) => next[k] = map[k]);
+      data.files = next;
+    }
+  }
+  return JSON.stringify(data, null, 2) + `
+`;
+}
+function setSums(text, rel, hash) {
+  const lines = text.split(`
+`);
+  if (lines[lines.length - 1] === "")
+    lines.pop();
+  const pathOf = (l) => /^[0-9a-fA-F]+[ \t]+\*?(.*)$/.exec(l)?.[1] ?? "";
+  const line = `${hash}  ${rel}`;
+  const at = lines.findIndex((l) => pathOf(l) === rel);
+  if (at >= 0) {
+    if (lines[at] === line)
+      return;
+    lines[at] = line;
+  } else
+    lines.splice(slot(lines.map(pathOf), rel), 0, line);
+  return lines.join(`
+`) + `
+`;
+}
+function removeManifestEntry(text, rel) {
+  const data = JSON.parse(text);
+  const files = data.files;
+  if (files === null || typeof files !== "object")
+    throw new Error('no "files" list or map');
+  if (Array.isArray(files)) {
+    const at = files.findIndex((e) => e.path === rel);
+    if (at < 0)
+      return;
+    files.splice(at, 1);
+  } else {
+    if (!(rel in files))
+      return;
+    delete files[rel];
+  }
+  return JSON.stringify(data, null, 2) + `
+`;
+}
+function removeSums(text, rel) {
+  const lines = text.split(`
+`);
+  if (lines[lines.length - 1] === "")
+    lines.pop();
+  const keep = lines.filter((l) => (/^[0-9a-fA-F]+[ \t]+\*?(.*)$/.exec(l)?.[1] ?? "") !== rel);
+  return keep.length === lines.length ? undefined : keep.join(`
+`) + (keep.length ? `
+` : "");
+}
+function manifestsOf(repo, skill) {
+  const out = [];
+  if (existsSync2(join3(repo.root, skill, "MANIFEST.json")))
+    out.push({ file: "MANIFEST.json", set: setManifestHash, remove: removeManifestEntry });
+  if (existsSync2(join3(repo.root, skill, "SHA256SUMS")))
+    out.push({ file: "SHA256SUMS", set: (t, r, h) => setSums(t, r, h), remove: removeSums });
+  return out;
+}
+function fresh(repo, targets) {
+  const built = new Map;
+  const problems = [];
+  if (!targets.length)
+    return { built, problems };
+  let pin;
+  try {
+    pin = pinnedBun(repo);
+  } catch (e) {
+    return { built, problems: [`${e.message}`] };
+  }
+  if (process.versions.bun !== pin)
+    return { built, problems: [`running Bun ${process.versions.bun ?? "(not Bun)"}, package.json pins ${pin}: bundles are built with the pinned Bun only`] };
+  for (const name of new Set(targets.map((t) => t.name))) {
+    try {
+      built.set(name, bundle(repo, name, pin));
+    } catch (e) {
+      problems.push(e.message);
+    }
+  }
+  return { built, problems };
+}
+function orphans(repo, targets) {
+  const mapped = new Set(targets.map((t) => t.file));
+  const out = [];
+  for (const s of repo.skills) {
+    const dir = join3(repo.root, s.path, "scripts");
+    if (!existsSync2(dir))
+      continue;
+    for (const f of readdirSync2(dir).sort()) {
+      if (!f.endsWith(".js") || mapped.has(`${s.path}/scripts/${f}`))
+        continue;
+      const m = GENERATED.exec(slurp(join3(dir, f)).split(`
+`)[1] ?? "");
+      if (m)
+        out.push({ skill: s.path, file: `${s.path}/scripts/${f}`, from: m[1] });
+    }
+  }
+  return out;
+}
+function buildScripts(repo, dryRun) {
+  const { targets, problems } = plan(repo);
+  if (problems.length)
+    return { changes: [], problems };
+  const { built, problems: failed } = fresh(repo, targets);
+  if (failed.length)
+    return { changes: [], problems: failed };
+  const writes = new Map;
+  const removals = [];
+  const changes = [];
+  const errors = [];
+  const current = (rel) => writes.get(rel) ?? slurp(join3(repo.root, rel));
+  const edit = (rel, apply) => {
+    try {
+      const out = apply(current(rel));
+      if (out !== undefined)
+        writes.set(rel, out);
+    } catch (e) {
+      errors.push(`${rel}: ${e.message}`);
+    }
+  };
+  const note = (what, rel) => changes.push(`${dryRun ? "would " : ""}${what} ${rel}`);
+  for (const t of targets) {
+    const text = built.get(t.name);
+    const file = join3(repo.root, t.file);
+    const had = existsSync2(file);
+    if (!had || slurp(file) !== text) {
+      writes.set(t.file, text);
+      note(had ? "update" : "write", t.file);
+    }
+    for (const m of manifestsOf(repo, t.skill)) {
+      const rel = `${t.skill}/${m.file}`;
+      const before = writes.has(rel);
+      edit(rel, (x) => m.set(x, `scripts/${t.name}.js`, sha256(text), Buffer.byteLength(text)));
+      if (!before && writes.has(rel))
+        note("update", rel);
+    }
+  }
+  for (const o of orphans(repo, targets)) {
+    removals.push(o.file);
+    note("remove", o.file);
+    for (const m of manifestsOf(repo, o.skill)) {
+      const rel = `${o.skill}/${m.file}`;
+      const before = writes.has(rel);
+      edit(rel, (x) => m.remove(x, o.file.slice(o.skill.length + 1)));
+      if (!before && writes.has(rel))
+        note("update", rel);
+    }
+  }
+  if (errors.length)
+    return { changes: [], problems: errors };
+  if (!dryRun) {
+    for (const [rel, text] of writes) {
+      mkdirSync(join3(repo.root, rel, ".."), { recursive: true });
+      writeFileSync2(join3(repo.root, rel), text);
+    }
+    for (const rel of removals)
+      rmSync(join3(repo.root, rel));
+  }
+  return { changes, problems: [] };
+}
+function checkScripts(repo) {
+  const { targets, problems } = plan(repo);
+  const out = [...problems];
+  const names = new Set(targets.map((t) => t.name));
+  for (const o of orphans(repo, targets)) {
+    out.push(`${o.file}: generated from ${SRC_DIR}/${o.from}.ts, which no mapping in ${MAPPING} builds into ${o.skill}`);
+  }
+  const srcDir = join3(repo.root, SRC_DIR);
+  if (existsSync2(srcDir)) {
+    for (const f of readdirSync2(srcDir).sort()) {
+      if (/\.ts$/.test(f) && !/\.(test|d)\.ts$/.test(f) && !names.has(f.slice(0, -3)) && !problems.length)
+        out.push(`${SRC_DIR}/${f}: not in ${MAPPING}`);
+    }
+  }
+  if (problems.length)
+    return out;
+  const { built, problems: failed } = fresh(repo, targets);
+  out.push(...failed);
+  for (const t of targets) {
+    const want = built.get(t.name);
+    const file = join3(repo.root, t.file);
+    if (!existsSync2(file))
+      out.push(`${t.file}: missing; run bin/skills build-scripts`);
+    else if (want !== undefined && slurp(file) !== want)
+      out.push(`${t.file}: differs from a fresh build of ${SRC_DIR}/${t.name}.ts; run bin/skills build-scripts`);
+    if (want !== undefined && existsSync2(file)) {
+      for (const m of manifestsOf(repo, t.skill)) {
+        const rel = `${t.skill}/${m.file}`;
+        let stale;
+        try {
+          stale = m.set(slurp(join3(repo.root, rel)), `scripts/${t.name}.js`, sha256(want), Buffer.byteLength(want)) !== undefined;
+        } catch (e) {
+          out.push(`${rel}: ${e.message}`);
+          continue;
+        }
+        if (stale)
+          out.push(`${rel}: hash of scripts/${t.name}.js is not current; run bin/skills build-scripts`);
+      }
+    }
+  }
+  for (const skill of new Set(targets.map((t) => t.skill))) {
+    const block = frontmatter(slurp(join3(repo.root, skill, "SKILL.md")));
+    if (!block || !frontValue(block, "compatibility"))
+      out.push(`${skill}/SKILL.md: has generated scripts but no compatibility field in the frontmatter`);
+  }
+  return out;
+}
+
+// ts/check.ts
 var SKILLS_DOC = "docs/skills.md";
 var esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function checkManifest(repo, m, out) {
@@ -200,15 +545,15 @@ function checkManifest(repo, m, out) {
     if (seen.has(entry))
       out.push(`${m.file}: lists '${entry}' twice`);
     seen.add(entry);
-    if (!existsSync2(join3(repo.root, entry, "SKILL.md")))
+    if (!existsSync3(join4(repo.root, entry, "SKILL.md")))
       out.push(`${m.file}: lists '${entry}', which has no SKILL.md`);
   }
 }
 function check(repo) {
   const out = [];
-  const root = slurp(join3(repo.root, "README.md"));
-  const everyFile = join3(repo.root, SKILLS_DOC);
-  const every = existsSync2(everyFile) ? slurp(everyFile) : "";
+  const root = slurp(join4(repo.root, "README.md"));
+  const everyFile = join4(repo.root, SKILLS_DOC);
+  const every = existsSync3(everyFile) ? slurp(everyFile) : "";
   const listed = {
     claude: new Set(repo.claude.skills),
     codex: new Set(repo.codex.skills)
@@ -221,7 +566,7 @@ function check(repo) {
     else if (Number(row[1]) !== skills.length) {
       out.push(`README.md: group table says ${row[1]} for '${group}', found ${skills.length}`);
     }
-    const groupReadme = slurp(join3(repo.root, group, "README.md"));
+    const groupReadme = slurp(join4(repo.root, group, "README.md"));
     for (const skill of skills) {
       const name = skill.name;
       if (!new RegExp(`^#{2,3}\\s+\\[${esc(name)}\\]\\(${esc(name)}/SKILL\\.md\\)`, "m").test(groupReadme)) {
@@ -253,27 +598,28 @@ function check(repo) {
   if (repo.codex.data && v === undefined)
     out.push(`${repo.codex.file}: no version`);
   if (v !== undefined) {
-    const changes = existsSync2(join3(repo.root, "Changes")) ? slurp(join3(repo.root, "Changes")) : "";
+    const changes = existsSync3(join4(repo.root, "Changes")) ? slurp(join4(repo.root, "Changes")) : "";
     const top = /^(\d+\.\d+\.\d+)[ \t]/m.exec(changes)?.[1];
     if (top !== undefined && top !== v)
       out.push(`Changes: latest release is ${top}, ${repo.codex.file} says ${v}`);
   }
+  out.push(...checkScripts(repo));
   return { problems: out, skills: repo.skills.length, groups: repo.groups.length };
 }
 
 // ts/consumers.ts
-import { spawnSync } from "child_process";
-import { existsSync as existsSync3, readdirSync as readdirSync2, statSync as statSync2 } from "fs";
-import { join as join4 } from "path";
+import { spawnSync as spawnSync2 } from "child_process";
+import { existsSync as existsSync4, readdirSync as readdirSync3, statSync as statSync2 } from "fs";
+import { join as join5 } from "path";
 var SOURCE_URL = /github\.com[/:]Getty\/skills(?:\.git)?\/?$/i;
 function git(dir, ...args) {
-  const r = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" });
+  const r = spawnSync2("git", ["-C", dir, ...args], { encoding: "utf8" });
   return r.status === 0 ? r.stdout : undefined;
 }
 function configText(dir, origin) {
   if (!origin) {
-    const file = join4(dir, ".claude/skilletor.json");
-    return existsSync3(file) ? slurp(file) : undefined;
+    const file = join5(dir, ".claude/skilletor.json");
+    return existsSync4(file) ? slurp(file) : undefined;
   }
   const head = git(dir, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")?.trim() ?? "origin/main";
   return git(dir, "show", `${head}:.claude/skilletor.json`);
@@ -293,8 +639,8 @@ function parseSpec(raw, defaultType) {
   return { type, pattern: head, source: raw.slice(at + 1) };
 }
 function ruleNames(repo) {
-  const dir = join4(repo.root, "rules");
-  return existsSync3(dir) ? readdirSync2(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
+  const dir = join5(repo.root, "rules");
+  return existsSync4(dir) ? readdirSync3(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
 }
 function expand(repo, c, spec, rules, trail) {
   const names = repo.skills.map((s) => s.name);
@@ -369,9 +715,9 @@ function readConsumer(repo, name, text) {
 }
 function scanConsumers(repo, devDir, origin) {
   const out = [];
-  for (const name of readdirSync2(devDir).sort()) {
-    const dir = join4(devDir, name);
-    if (dir === repo.root || !existsSync3(join4(dir, ".git")))
+  for (const name of readdirSync3(devDir).sort()) {
+    const dir = join5(devDir, name);
+    if (dir === repo.root || !existsSync4(join5(dir, ".git")))
       continue;
     try {
       if (!statSync2(dir).isDirectory())
@@ -391,6 +737,10 @@ function scanConsumers(repo, devDir, origin) {
 var USAGE = `usage: skills <command> [options]
 
   check                          every skill in all its places; exit 1 on a problem
+  build-scripts [--dry-run]      bundle script-src/<name>.ts into <skill>/scripts/<name>.js as script-src/scripts.json maps
+                                 them, and set the hashes in MANIFEST.json and SHA256SUMS. Also removes orphan
+                                 generated copies (those with the generated header) and their manifest entries.
+                                 Needs the pinned Bun once anything is mapped. --dry-run writes and removes nothing
   list [--group G] [--json]      groups and skills with their path
   where <skill> [--origin]       group, path, listings and which repos install it
   bump <major|minor|patch|X.Y.Z> [--dry-run]
@@ -438,8 +788,8 @@ function run(argv, out) {
     out(USAGE);
     return cmd ? 0 : 2;
   }
-  const root = resolve(String(flags.get("--root") ?? join5(import.meta.dir, "..")));
-  const dev = resolve(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join5(homedir(), "dev")));
+  const root = resolve(String(flags.get("--root") ?? join6(import.meta.dir, "..")));
+  const dev = resolve(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join6(homedir(), "dev")));
   const origin = flags.has("--origin");
   const repo = loadRepo(root);
   switch (cmd) {
@@ -453,6 +803,19 @@ function run(argv, out) {
         return 1;
       }
       out(`all listings consistent: ${r.skills} skills across ${r.groups} groups`);
+      return 0;
+    }
+    case "build-scripts": {
+      const dry = flags.has("--dry-run");
+      const r = buildScripts(repo, dry);
+      for (const p of r.problems)
+        out(p);
+      if (r.problems.length)
+        return 1;
+      for (const c of r.changes)
+        out(c);
+      if (!r.changes.length)
+        out("nothing to change: every script copy and manifest hash is current");
       return 0;
     }
     case "list": {

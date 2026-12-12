@@ -11,7 +11,7 @@
     "check-dist": "sh ts/check-dist.sh",
     "check-starters": "sh ts/check-starters.sh",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "bun test ./ts/test/"
+    "test": "bun test ./ts/test/ ./script-src/"
   },
   "devDependencies": {
     "@getty/agent-bun-runtime": "0.3.4",

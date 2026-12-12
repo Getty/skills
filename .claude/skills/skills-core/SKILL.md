@@ -11,7 +11,7 @@ Facts an agent cannot read off the code. Each line names its source.
 
 - `bin/skills check` verifies listings, manifests, frontmatter and hardlinks; exit 1 on a
   problem. Run it before every commit (`CLAUDE.md`).
-- `bun run typecheck`, `bun run test` (`bun test ./ts/test/`), `bun run check-dist` after any
+- `bun run typecheck`, `bun run test` (`bun test ./ts/test/ ./script-src/`), `bun run check-dist` after any
   change in `ts/` (`CLAUDE.md`, `package.json`). `bun` means the pinned 1.4.5 under
   `~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`, never another installed Bun (`CLAUDE.md`).
 - `ts/test/check.test.ts` "the real repository is clean" runs `bin/skills check` on the working
@@ -41,6 +41,15 @@ Facts an agent cannot read off the code. Each line names its source.
 - `bootstrap/getty-bun.{sh,ps1}` are renders of `getty-bun-install` (agent-bun-runtime `v0.3.4`,
   `.claude/skilletor.json`); never edit a pin block by hand; `bun run check-starters` compares
   them, after `skilletor trust agent-bun-runtime` (`CLAUDE.md`).
+- A tool script has one source, `script-src/<name>.ts` (tests beside it, shared code in
+  `script-src/lib/`); `script-src/scripts.json` maps it to the skills that carry it, one skill is
+  enough. `bin/skills build-scripts` bundles it with the pinned Bun into
+  `<group>/<skill>/scripts/<name>.js` (header after `// @bun`) and sets its hash in that skill's
+  `MANIFEST.json` / `SHA256SUMS`. Never edit a generated copy: change the source, rebuild,
+  commit source and copies together. `bin/skills check` fails on a missing, stale or hand-edited
+  copy, an orphan, a stale hash, an invalid mapping, an unmapped source, a mapped skill without
+  `compatibility`, or (with anything mapped) a running Bun other than the pin (`ts/scripts.ts`);
+  `build-scripts` also removes orphan generated copies.
 
 ## The script port (Python → TypeScript on getty-bun)
 
