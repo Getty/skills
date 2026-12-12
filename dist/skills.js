@@ -201,7 +201,7 @@ var SRC_DIR = "script-src";
 var MAPPING = `${SRC_DIR}/scripts.json`;
 var GENERATED = /^\/\/ Generated from script-src\/([^ ]+)\.ts by bin\/skills build-scripts /;
 var NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-var KEYS = new Set(["skills", "summary", "usedBy"]);
+var KEYS = new Set(["skills", "summary", "usage", "usedBy"]);
 var RUNNERS = { ".py": "python3", ".pl": "perl", ".sh": "bash" };
 var oneLine = (v) => typeof v === "string" && v.trim() !== "" && !/[\r\n]/.test(v);
 function plan(repo) {
@@ -251,13 +251,16 @@ function plan(repo) {
     if (!oneLine(e.summary))
       problems.push(`${MAPPING}: '${name}' needs "summary": one line`);
     const summary = typeof e.summary === "string" ? e.summary.trim() : "";
+    if (e.usage !== undefined && !oneLine(e.usage))
+      problems.push(`${MAPPING}: '${name}' needs "usage" as one line, the argument part (or none)`);
+    const usage = oneLine(e.usage) ? e.usage.trim() : undefined;
     const own = [...new Set(skills)];
     for (const skill of own) {
       if (!known.has(skill))
         problems.push(`${MAPPING}: '${name}' targets '${skill}', which is no skill`);
       else {
         targets.push({ name, skill, file: `${skill}/scripts/${name}.js` });
-        page(skill).own.push({ name, summary });
+        page(skill).own.push({ name, summary, usage });
       }
     }
     if (e.usedBy !== undefined) {
@@ -275,7 +278,7 @@ function plan(repo) {
           else if (u.split("/")[0] !== own[0].split("/")[0])
             problems.push(`${MAPPING}: '${name}' is used by '${u}', which is not in the group of its core skill '${own[0]}'`);
           else
-            page(u).used.push({ name, summary, core: own[0].split("/").pop() });
+            page(u).used.push({ name, summary, usage, core: own[0].split("/").pop() });
         }
       }
     }
@@ -498,8 +501,8 @@ function renderPage(template, p, bun) {
     bun,
     getty: p.own.length || p.used.length ? "x" : "",
     usedonly: p.used.length && !p.own.length ? "x" : "",
-    own: list(p.own.map((o) => `- \`getty-bun scripts/${o.name}.js [args\u2026]\`: ${o.summary}`)),
-    used: list(p.used.map((u) => `- \`getty-bun ../${u.core}/scripts/${u.name}.js [args\u2026]\`: ${u.summary} (skill \`${u.core}\`)`)),
+    own: list(p.own.map((o) => `- \`getty-bun scripts/${o.name}.js ${o.usage ?? "[args\u2026]"}\`: ${o.summary}`)),
+    used: list(p.used.map((u) => `- \`getty-bun ../${u.core}/scripts/${u.name}.js ${u.usage ?? "[args\u2026]"}\`: ${u.summary} (skill \`${u.core}\`)`)),
     external: list(p.external.map((x) => `- \`${RUNNERS[extname(x.path)]} ${x.path} [args\u2026]\`: ${x.summary}
   Needs: ${x.requires}`))
   });

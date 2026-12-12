@@ -22,7 +22,9 @@ Revision history for skills
     getty-bun launcher (agent-bun-runtime v0.3.5), how to start a script with
     getty-bun, the skill's own scripts, scripts used from a core skill of the
     group (usedBy) and scripts that stay Python, Perl or Bash with what they
-    need (external). check fails on a missing, stale or
+    need (external). Each script line shows its arguments when
+    script-src/scripts.json gives the script a one-line usage (set for
+    inventory_project and library_lookup). check fails on a missing, stale or
     orphan page, a hand-written file in its place, a SKILL.md without a
     Markdown link to it, or a target or usedBy skill without compatibility.
   - electron-desktop-engineering and react-ecosystem-engineering: the tool

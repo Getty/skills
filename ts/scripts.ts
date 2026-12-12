@@ -33,6 +33,8 @@ export interface External {
 export interface Own {
   name: string;
   summary: string;
+  /** the argument part of the command line, shown in place of "[args…]" */
+  usage?: string | undefined;
 }
 
 export interface Used extends Own {
@@ -55,7 +57,7 @@ export interface Plan {
 }
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-const KEYS = new Set(["skills", "summary", "usedBy"]);
+const KEYS = new Set(["skills", "summary", "usage", "usedBy"]);
 const RUNNERS: Record<string, string> = { ".py": "python3", ".pl": "perl", ".sh": "bash" };
 const oneLine = (v: unknown): v is string => typeof v === "string" && v.trim() !== "" && !/[\r\n]/.test(v);
 
@@ -85,7 +87,7 @@ export function plan(repo: Repo): Plan {
   for (const k of Object.keys(top as object)) if (k !== "scripts" && k !== "external") problems.push(`${MAPPING}: unknown key '${k}'`);
   const known = new Set(repo.skills.map((s) => s.path));
   for (const [name, entry] of Object.entries(scripts as Record<string, unknown>)) {
-    const e = (entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry : {}) as { skills?: unknown; summary?: unknown; usedBy?: unknown };
+    const e = (entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry : {}) as { skills?: unknown; summary?: unknown; usage?: unknown; usedBy?: unknown };
     const skills = e.skills;
     if (!NAME.test(name)) {
       problems.push(`${MAPPING}: '${name}' is not a script name (letters, digits, - and _)`);
@@ -99,12 +101,14 @@ export function plan(repo: Repo): Plan {
     if (!existsSync(join(repo.root, SRC_DIR, `${name}.ts`))) problems.push(`${MAPPING}: '${name}' has no source ${SRC_DIR}/${name}.ts`);
     if (!oneLine(e.summary)) problems.push(`${MAPPING}: '${name}' needs "summary": one line`);
     const summary = typeof e.summary === "string" ? e.summary.trim() : "";
+    if (e.usage !== undefined && !oneLine(e.usage)) problems.push(`${MAPPING}: '${name}' needs "usage" as one line, the argument part (or none)`);
+    const usage = oneLine(e.usage) ? e.usage.trim() : undefined;
     const own = [...new Set(skills as string[])];
     for (const skill of own) {
       if (!known.has(skill)) problems.push(`${MAPPING}: '${name}' targets '${skill}', which is no skill`);
       else {
         targets.push({ name, skill, file: `${skill}/scripts/${name}.js` });
-        page(skill).own.push({ name, summary });
+        page(skill).own.push({ name, summary, usage });
       }
     }
     if (e.usedBy !== undefined) {
@@ -116,7 +120,7 @@ export function plan(repo: Repo): Plan {
           if (!known.has(u)) problems.push(`${MAPPING}: '${name}' is used by '${u}', which is no skill`);
           else if (own.includes(u)) problems.push(`${MAPPING}: '${name}' is used by '${u}', which is also a target`);
           else if (u.split("/")[0] !== (own[0] as string).split("/")[0]) problems.push(`${MAPPING}: '${name}' is used by '${u}', which is not in the group of its core skill '${own[0]}'`);
-          else page(u).used.push({ name, summary, core: (own[0] as string).split("/").pop() as string });
+          else page(u).used.push({ name, summary, usage, core: (own[0] as string).split("/").pop() as string });
         }
       }
     }
@@ -334,8 +338,8 @@ export function renderPage(template: string, p: PageData, bun: string): string {
     bun,
     getty: p.own.length || p.used.length ? "x" : "",
     usedonly: p.used.length && !p.own.length ? "x" : "",
-    own: list(p.own.map((o) => `- \`getty-bun scripts/${o.name}.js [args…]\`: ${o.summary}`)),
-    used: list(p.used.map((u) => `- \`getty-bun ../${u.core}/scripts/${u.name}.js [args…]\`: ${u.summary} (skill \`${u.core}\`)`)),
+    own: list(p.own.map((o) => `- \`getty-bun scripts/${o.name}.js ${o.usage ?? "[args…]"}\`: ${o.summary}`)),
+    used: list(p.used.map((u) => `- \`getty-bun ../${u.core}/scripts/${u.name}.js ${u.usage ?? "[args…]"}\`: ${u.summary} (skill \`${u.core}\`)`)),
     external: list(p.external.map((x) => `- \`${RUNNERS[extname(x.path)]} ${x.path} [args…]\`: ${x.summary}\n  Needs: ${x.requires}`)),
   });
   return out.replace(/\n+$/, "") + "\n";

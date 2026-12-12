@@ -195,9 +195,29 @@ describe("check: the pages", () => {
   });
 });
 
+describe("build-scripts: usage", () => {
+  test("usage replaces [args…] in own and usedBy lines; without it the line stays [args…]", () => {
+    const root = built({
+      scripts: {
+        hello: { skills: ["alpha/one"], summary: "Print a greeting." },
+        core: { skills: ["alpha/one"], summary: "Shared helper.", usage: "<term> [--max N]", usedBy: ["alpha/two"] },
+      },
+    });
+    const one = read(root, `alpha/one/${PAGE}`);
+    expect(one).toContain("- `getty-bun scripts/core.js <term> [--max N]`: Shared helper.\n- `getty-bun scripts/hello.js [args…]`: Print a greeting.\n");
+    expect(read(root, `alpha/two/${PAGE}`)).toContain("- `getty-bun ../one/scripts/core.js <term> [--max N]`: Shared helper. (skill `one`)");
+  });
+});
+
 describe("the mapping: summary, usedBy, external", () => {
   const bad = (map: unknown) => problems(pageFixture(map)).filter((l) => l.startsWith("script-src/scripts.json"));
   const base = (over: Record<string, unknown>) => ({ ...MAP, ...over });
+
+  test("usage must be a non-empty single-line string", () => {
+    for (const usage of ["", "  ", "a\nb", 3]) {
+      expect(bad(base({ scripts: { hello: { skills: ["alpha/one"], summary: "x", usage } } }))).toEqual(["script-src/scripts.json: 'hello' needs \"usage\" as one line, the argument part (or none)"]);
+    }
+  });
 
   test("a script without a summary", () => {
     expect(bad(base({ scripts: { hello: { skills: ["alpha/one"] } } }))).toEqual(["script-src/scripts.json: 'hello' needs \"summary\": one line"]);

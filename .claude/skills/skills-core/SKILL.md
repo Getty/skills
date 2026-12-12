@@ -55,7 +55,9 @@ Facts an agent cannot read off the code. Each line names its source.
 - `build-scripts` also renders `references/scripts.md` per skill with scripts from
   `script-src/scripts.md.tmpl` (the getty-bun launcher's install one-liners, the pinned Bun
   rendered from `package.json` — a Bun bump makes every page stale until `build-scripts` runs —,
-  how to start with `getty-bun scripts/<name>.js`, this skill's scripts, `usedBy` scripts from a core skill of the same group,
+  how to start with `getty-bun scripts/<name>.js`, this skill's scripts, `usedBy` scripts from a core skill of the same group
+  (both lines show the optional `usage` from `scripts.json`, argument part on one line, in place
+  of `[args…]`),
   `external` Python/Perl/Bash scripts with `requires`; each section only where it applies). A
   page carries a generated marker; one without it is never overwritten and blocks the build.
   `check` fails on a missing, stale or orphan page and on a SKILL.md without a Markdown link to
@@ -83,6 +85,16 @@ Facts an agent cannot read off the code. Each line names its source.
   the craft skills require that core skill beside them and say so in SKILL.md.
 - A port keeps the original's behaviour and output format byte for byte where callers parse it
   (JSON keys, float formatting, exit codes); the reviewer compares against the Python original.
+- Reuse `script-src/lib/argparse.ts` (argparse usage, help, errors, exit 2) and
+  `script-src/lib/python.ts` (`json.dumps`, code-point sort, casefold, OS error names,
+  fsdecode/fsencode) before writing new helpers. Declare what cannot match (Bun eats a leading
+  `--`, help wraps at 80 columns, JS number formatting) in the skill's `scripts/README.md`.
+- Order per skill: map in `scripts.json`, delete the originals, edit SKILL.md (call lines,
+  `compatibility`, the link to `references/scripts.md`), `build-scripts`, then `rehash` for the
+  hand-edited files and the deleted ones; `check` is red in between, so it is one commit.
+- Bun 1.4.5: `readdirSync` ignores `withFileTypes` together with `encoding: "buffer"` (plain
+  Buffers come back). Decoding file names: `TextDecoder` drops a leading U+FEFF by default (WHATWG);
+  `ignoreBOM: true` keeps it, as Python's `fsdecode` does.
 - Child processes on Windows: start every console program with `windowsHide: true`.
 
 ## Commits and Changes

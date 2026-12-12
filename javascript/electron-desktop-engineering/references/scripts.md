@@ -20,5 +20,5 @@ getty-bun scripts/<name>.js [args…]
 
 ## Scripts of this skill
 
-- `getty-bun scripts/inventory_project.js [args…]`: Read-only, bounded inventory of a project: manifests, lockfiles, npm-lock versions and heuristic security signals, as JSON.
-- `getty-bun scripts/library_lookup.js [args…]`: Find library catalog routing entries for a search term, as JSON; offline, from the skill's assets/library-catalog.json.
+- `getty-bun scripts/inventory_project.js <project> [--max-files N] [--max-bytes N]`: Read-only, bounded inventory of a project: manifests, lockfiles, npm-lock versions and heuristic security signals, as JSON.
+- `getty-bun scripts/library_lookup.js <term>`: Find library catalog routing entries for a search term, as JSON; offline, from the skill's assets/library-catalog.json.
