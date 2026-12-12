@@ -1,0 +1,15 @@
+---
+class: standard
+created: 2026-12-12T21:07:07Z
+id: 15
+priority: high
+status: todo
+tags:
+- scripts
+- storytold
+- getty-bun
+title: Port storytold craft helpers to one getty-bun core script
+updated: 2026-12-12T21:07:07Z
+---
+
+Port the three duplicated Python helpers from the 12 craft skills to a single generated JavaScript helper in storytold-craft/storytold-craft. It has subcommands/parameters that load each sibling craft skill's profile/recipe. The 12 craft skills call the neighboring core skill and require it beside them. Remove Python copies; fold validate_collection.py checks into bin/skills check; windowsHide true for child processes and never detached on Windows; compare parsed outputs and exit behavior on realistic inputs, documenting exotic deviations.
