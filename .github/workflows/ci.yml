@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # The repo's own starter installs the pinned Bun (package.json gettyBun.bunVersion),
+      # the same path bin/skills takes; its slot goes on PATH for `bun run` and check-dist.sh.
+      - name: Install the pinned Bun
+        run: |
+          sh bootstrap/getty-bun.sh ensure
+          slot=$(sh bootstrap/getty-bun.sh status | jq -r 'select(.state=="ready") | .slot')
+          [ -n "$slot" ]
+          test -x "$slot/bin/bun"
+          echo "$slot/bin" >> "$GITHUB_PATH"
+          echo "BUN_SLOT=$slot" >> "$GITHUB_ENV"
+
+      - name: Show Bun version
+        run: |
+          pin=$(sed -n 's/.*"bunVersion": *"\([^"]*\)".*/\1/p' package.json)
+          test "$(bun --version)" = "$pin"
+          test "$(command -v bun)" = "$BUN_SLOT/bin/bun"
+          bun --version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: bin/skills check
+        run: bin/skills check
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+      - name: dist/ matches a fresh build
+        run: bun run check-dist

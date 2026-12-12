@@ -16,7 +16,9 @@ Facts an agent cannot read off the code. Each line names its source.
   `~/.getty/runtimes/bun/1.4.5/<target>/bin/bun`, never another installed Bun (`CLAUDE.md`).
 - `ts/test/check.test.ts` "the real repository is clean" runs `bin/skills check` on the working
   tree: an untracked skill folder that is not yet listed fails both (observed 2026-12-12).
-- There is no CI: nothing runs the tests unless an agent does (`.github/workflows` absent).
+- CI (`.github/workflows/ci.yml`, push and pull_request) runs check, typecheck, test and
+  check-dist on the pinned Bun from the starter (`getty-bun.sh ensure`); it skips
+  `check-starters` and `claude plugin validate .`, and it runs only after a push.
 
 ## Layout and listings
 

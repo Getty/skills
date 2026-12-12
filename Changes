@@ -1,6 +1,8 @@
 Revision history for skills
 
 {{$NEXT}}
+  - CI on push and pull request: GitHub Actions runs bin/skills check,
+    typecheck, test and check-dist on the pinned Bun.
   - bin/skills check verifies skill packages: MANIFEST.json and SHA256SUMS
     hashes, bytes and coverage, relative Markdown links (they resolve and stay
     inside the skill, except under templates/), that every *.json parses, and

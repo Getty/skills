@@ -39,6 +39,10 @@ under "Old pattern".
 - `bin/skills check` verifies all listings at once (see "The manager"); run it before
   committing. It replaced the Perl `bin/check-listings`; its cases live in
   `ts/test/check.test.ts`.
+- CI: `.github/workflows/ci.yml` runs on push and pull_request: `bin/skills check`,
+  `bun run typecheck`, `bun run test`, `bun run check-dist` on the pinned Bun the starter
+  installs (`getty-bun.sh ensure`). It skips `check-starters` and `claude plugin validate .`:
+  run those locally before a release.
 - The Claude Code plugin takes its version from the commit: `.claude-plugin/plugin.json`
   carries no `version`, so every push to `main` reaches marketplace users with
   auto-update. A release bumps `version` in `.codex-plugin/plugin.json` and stamps the

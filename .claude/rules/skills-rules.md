@@ -20,8 +20,8 @@ paths explicitly mapped to `main` in `OWNERS`; cards cover other agent work.
 ## Check and commits
 
 `bin/skills check`, `bun run typecheck` and `bun run test` are the check (after a change in `ts/`
-also `bun run build` and `bun run check-dist`); a card is done only on a passing run, because no
-CI runs them. Before assignment and review, look up every touched or planned path in `OWNERS`
+also `bun run build` and `bun run check-dist`); a card is done only on a passing local run: CI
+(`.github/workflows/ci.yml`) runs only after a push, which waits for the user. Before assignment and review, look up every touched or planned path in `OWNERS`
 (the longest matching path wins); unknown ownership is fixed in `OWNERS` first.
 `skills-release-manager` writes every commit and marks cards done; `bin/skills bump`, the one
 write it makes outside `Changes` (the version in `.codex-plugin/plugin.json`), runs only on the
