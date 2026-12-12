@@ -1,0 +1,14 @@
+---
+class: standard
+created: 2026-12-12T00:18:08Z
+id: 8
+priority: low
+status: backlog
+tags:
+- skills
+- game-development
+title: 'spine-engineering and unreal-lua-engineering descriptions: Use-when form'
+updated: 2026-12-12T00:18:08Z
+---
+
+Both descriptions start with a what-sentence (Author, integrate ... / Select, implement ...) and end with how-sentences, unlike the other game-development skills, which state trigger conditions only ("Use when ..."), per skill skill-authoring. spine-engineering SKILL.md also carries a dated claim in its body ("4.3 was verified stable on 2026-12-11"). Rework both descriptions to the trigger-only form. Check: bin/skills check.
