@@ -15,7 +15,7 @@ Recorded **2026-10-15**. Environment: Linux x86-64 authoring container; Node.js 
 
 The policy tests exercise fixed asset routing, parsed application/external URL policies, credential/port/suffix/encoding/traversal cases, mocked WebContents/top-frame authorization, malformed/extra/oversized theme values, and token-bucket behavior. Sender/frame tests use mocks, not real Electron frames.
 
-The Python tests cover read-only manifests, skipped dependency/symlink paths, scan/size limits, malformed inputs, heuristic reporting, npm-lock distinction, catalog lookup, and local-link resolution. They do not establish a complete static security analysis or parse every package-manager lock format.
+The Python tests (14 cases, recorded above) covered read-only manifests, skipped dependency/symlink paths, scan/size limits, malformed inputs, heuristic reporting, npm-lock distinction, catalog lookup, and local-link resolution. They do not establish a complete static security analysis or parse every package-manager lock format.
 
 ## Not executed / not claimed
 
@@ -32,3 +32,7 @@ The source register identifies documents actually reviewed; catalog discovery po
 ## Next environment's release gate
 
 Use [the validation record](assets/validation-record.md) to record resolved dependencies, supported target environments, actual type/build/runtime tests, negative cases, packaged-stage checks, and residual risks. Keep each unexecuted stage explicitly marked Not run. Do not promote this report into a production certification.
+
+## Update 2026-12-12: tooling moved to TypeScript on getty-bun
+
+The inventory and library-lookup tools are now TypeScript bundles that run on getty-bun (`scripts/inventory_project.js`, `scripts/library_lookup.js`); their tests live in the Getty/skills repository (`script-src/`), not in this package. The Python tools, `tests/test_tooling.py` and `scripts/validate_bundle.py` are gone; the package checks (hashes, links, JSON) run as `bin/skills check` in that repository. The Python test record above (`tests/results/python-tests.txt`) is kept as the historical result of 2026-10-15 and is not repeated for the new tools.

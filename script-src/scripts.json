@@ -1,1 +1,12 @@
-{"scripts": {}}
+{
+  "scripts": {
+    "inventory_project": {
+      "skills": ["javascript/electron-desktop-engineering", "javascript/react-ecosystem-engineering"],
+      "summary": "Read-only, bounded inventory of a project: manifests, lockfiles, npm-lock versions and heuristic security signals, as JSON."
+    },
+    "library_lookup": {
+      "skills": ["javascript/electron-desktop-engineering", "javascript/react-ecosystem-engineering"],
+      "summary": "Find library catalog routing entries for a search term, as JSON; offline, from the skill's assets/library-catalog.json."
+    }
+  }
+}

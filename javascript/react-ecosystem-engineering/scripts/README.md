@@ -1,14 +1,16 @@
 # Offline tooling
 
-All scripts use Python's standard library. Run from any directory with explicit paths. They never install packages, execute project scripts, contact the network, or modify the inspected project.
+Both scripts run on getty-bun, the shared Bun runtime (no Python or Node.js needed); how to install it and how to start a script: [scripts](../references/scripts.md). Run from the skill directory, as in the commands below, or with explicit paths. They never install packages, execute project scripts, contact the network, or modify the inspected project.
 
 ```sh
-python scripts/inventory_project.py /path/to/project
-python scripts/library_lookup.py react
-python scripts/validate_bundle.py
-python -m unittest discover -s tests -p 'test_*.py' -v
+getty-bun scripts/inventory_project.js /path/to/project [--max-files N] [--max-bytes N]
+getty-bun scripts/library_lookup.js react
 ```
+
+Output matches the former Python scripts except: a leading `--` is consumed by the runtime; help and usage text wrap at 80 columns; `--max-files` and `--max-bytes` accept ASCII digits only; numbers in a `package.json` print the JavaScript way (`1.0` as `1`, `1e5` as `100000`, `1e400` as `null`, digits beyond 2^53 lost), and one with a `NaN` or `Infinity` literal is reported as `JSONDecodeError`; a file name that is not UTF-8, or a lone surrogate in a `package.json` string, prints as a `\udcXX` escape where Python stops with `UnicodeEncodeError`; and case folding (`library_lookup`) differs for the Cherokee letters, `ı`, `ẞ` and the code points the engine's Unicode version treats differently.
 
 Inventory is bounded, skips symlinks/generated/dependency directories, and labels its findings as heuristics. It distinguishes manifest ranges from parsed npm-lock versions; other lockfile formats are identified but not parsed. Large lockfiles may exceed the configured bound. Its report contains project metadata and may require redaction.
 
-The validator checks local Markdown targets, reference reachability, basic frontmatter conventions, JSON syntax, and the manifest. It does not fetch external URLs, validate the entire Agent Skills specification, certify security, or run application dependencies. Installing dependencies or changing package content can intentionally invalidate the original manifest. The manifest excludes itself because a file cannot contain its own ordinary cryptographic digest; archive-level SHA-256 is supplied outside the ZIP.
+Lookup searches the catalog in `assets/library-catalog.json` (name, category and packages, case-folded) and prints the matching entries as JSON.
+
+Installing dependencies or changing package content can intentionally invalidate the original manifest. The manifest excludes itself because a file cannot contain its own ordinary cryptographic digest; archive-level SHA-256 is supplied outside the ZIP.
