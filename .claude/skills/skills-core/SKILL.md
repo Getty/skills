@@ -52,6 +52,15 @@ Facts an agent cannot read off the code. Each line names its source.
   copy, an orphan, a stale hash, an invalid mapping, an unmapped source, a mapped skill without
   `compatibility`, or (with anything mapped) a running Bun other than the pin (`ts/scripts.ts`);
   `build-scripts` also removes orphan generated copies.
+- `build-scripts` also renders `references/scripts.md` per skill with scripts from
+  `script-src/scripts.md.tmpl` (install one-liner with the `<launcher-url>` placeholder, the
+  interim `bun scripts/<name>.js` route with the pinned Bun rendered from `package.json` — a Bun
+  bump makes every page stale until `build-scripts` runs —, how to start, this skill's scripts, `usedBy` scripts from a core skill of the same group,
+  `external` Python/Perl/Bash scripts with `requires`; each section only where it applies). A
+  page carries a generated marker; one without it is never overwritten and blocks the build.
+  `check` fails on a missing, stale or orphan page and on a SKILL.md without a Markdown link to
+  `references/scripts.md`; targets and `usedBy` skills need `compatibility` (`ts/scripts.ts`,
+  `scripts.json` schema in `plan()`).
 - `bin/skills check` also checks packages (`ts/packages.ts`): a skill with `MANIFEST.json` or
   `SHA256SUMS` needs every listed file present with the right hash and `bytes`, and every file
   listed (`excluded`, `__pycache__`, `*.pyc` and the manifests exempt; generated scripts belong

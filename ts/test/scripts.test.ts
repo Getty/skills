@@ -1,30 +1,13 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { existsSync, rmSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { check } from "../check.js";
 import { loadRepo } from "../model.js";
 import { removeManifestEntry, removeSums, setManifestHash, setSums } from "../scripts.js";
 import { run } from "../skills.js";
 import { cleanup, fixture, put, read, skillText } from "./lib/fixture.js";
+import { scriptFixture, sha, withCompat } from "./lib/scripts-fixture.js";
 
 afterAll(cleanup);
-
-const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-const withCompat = (name: string) => `---\nname: ${name}\ndescription: Use when testing ${name}.\ncompatibility: Needs getty-bun.\n---\n\n# ${name}\n`;
-
-/** The listing fixture plus one script, `hello`, mapped into alpha/one (MANIFEST.json) and beta/three (SHA256SUMS). */
-function scriptFixture(): string {
-  const root = fixture();
-  put(root, "package.json", JSON.stringify({ gettyBun: { contractVersion: 1, bunVersion: Bun.version } }) + "\n");
-  put(root, "script-src/lib/greet.ts", 'export const greet = (who: string) => `hello ${who}`;\n');
-  put(root, "script-src/hello.ts", 'import { greet } from "./lib/greet.js";\nconsole.log(greet("world"));\n');
-  put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["alpha/one", "beta/three"] } } }));
-  put(root, "alpha/one/SKILL.md", withCompat("one"));
-  put(root, "beta/three/SKILL.md", withCompat("three"));
-  put(root, "alpha/one/MANIFEST.json", JSON.stringify({ schema: "x/1", hash: "SHA-256", files: [{ path: "SKILL.md", sha256: sha(withCompat("one")), bytes: Buffer.byteLength(withCompat("one")) }] }, null, 2) + "\n");
-  put(root, "beta/three/SHA256SUMS", `${sha(withCompat("three"))}  SKILL.md\n`);
-  return root;
-}
 
 const cli = (root: string, ...args: string[]) => {
   const lines: string[] = [];
@@ -50,8 +33,8 @@ describe("build-scripts", () => {
     expect(a).toContain("hello ${who}");
     expect(read(root, "beta/three/scripts/hello.js")).toBe(a);
     const m = JSON.parse(read(root, "alpha/one/MANIFEST.json"));
-    expect(m.files.map((f: { path: string }) => f.path)).toEqual(["SKILL.md", "scripts/hello.js"]);
-    expect(m.files[1]).toEqual({ path: "scripts/hello.js", sha256: sha(a), bytes: Buffer.byteLength(a) });
+    expect(m.files.map((f: { path: string }) => f.path)).toEqual(["SKILL.md", "references/scripts.md", "scripts/hello.js"]);
+    expect(m.files[2]).toEqual({ path: "scripts/hello.js", sha256: sha(a), bytes: Buffer.byteLength(a) });
     expect(read(root, "beta/three/SHA256SUMS")).toContain(`${sha(a)}  scripts/hello.js\n`);
     expect(r.lines.join("\n")).toContain("alpha/one/scripts/hello.js");
   });
@@ -79,7 +62,7 @@ describe("build-scripts", () => {
 
   test("a script may target a single skill", () => {
     const root = scriptFixture();
-    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["beta/three"] } } }));
+    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["beta/three"], summary: "Hi." } } }));
     expect(cli(root, "build-scripts").code).toBe(0);
     expect(existsSync(`${root}/alpha/one/scripts`)).toBe(false);
     expect(existsSync(`${root}/beta/three/scripts/hello.js`)).toBe(true);
@@ -87,7 +70,7 @@ describe("build-scripts", () => {
 
   test("a mapping that names no skill or no source fails", () => {
     const root = scriptFixture();
-    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["alpha/nope"] }, gone: { skills: ["alpha/one"] } } }));
+    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: ["alpha/nope"], summary: "Hi." }, gone: { skills: ["alpha/one"], summary: "Hi." } } }));
     const r = cli(root, "build-scripts");
     expect(r.code).toBe(1);
     expect(r.lines).toContain("script-src/scripts.json: 'hello' targets 'alpha/nope', which is no skill");
@@ -201,7 +184,10 @@ describe("the pinned Bun", () => {
   test("check reports a pin that is not the running Bun", () => {
     const root = built();
     pinned(root, "0.0.0");
-    expect(problems(root)).toEqual([line]);
+    // the pages carry the pin, so they are stale too; that is the page check's line, not the bundles'
+    const p = problems(root);
+    expect(p).toContain(line);
+    expect(p.filter((l) => l !== line && !/references\/scripts\.md/.test(l))).toEqual([]);
   });
 
   test("build-scripts refuses and writes nothing", () => {

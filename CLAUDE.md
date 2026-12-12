@@ -81,6 +81,12 @@ bin/skills rehash <group>/<skill>... | --all [--dry-run]   # MANIFEST.json / SHA
   `script-src/scripts.json`; `build-scripts` writes the bundled copies (and removes orphan
   generated ones), `check` compares them with a fresh build; both need the pinned Bun once
   anything is mapped. Never edit a generated copy; commit source and copies together.
+- `build-scripts` also writes `references/scripts.md` into each skill with scripts, rendered
+  from `script-src/scripts.md.tmpl` (the one place for the getty-bun install lines and the
+  `<launcher-url>` placeholder). Each script needs a `summary`; `usedBy` lists skills of the
+  same group that call it from its one core skill (storytold); `external` lists scripts that
+  stay Python, Perl or Bash, with what they need (`requires`). The SKILL.md names only the
+  command and links the page (a Markdown link).
 
 - `bump` needs entries under `{{$NEXT}}` and a manifest version equal to the newest line
   of `Changes`; it never commits or tags (release commit and tag: skills `getty-git-usage`

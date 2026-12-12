@@ -194,32 +194,47 @@ import { dirname, join as join4, posix, resolve, sep } from "path";
 // ts/scripts.ts
 import { spawnSync } from "child_process";
 import { createHash } from "crypto";
-import { existsSync as existsSync2, mkdirSync, mkdtempSync, readdirSync as readdirSync2, rmSync, writeFileSync as writeFileSync2 } from "fs";
+import { existsSync as existsSync2, mkdirSync, mkdtempSync, readdirSync as readdirSync2, rmdirSync, rmSync, writeFileSync as writeFileSync2 } from "fs";
 import { tmpdir } from "os";
-import { join as join3 } from "path";
+import { extname, join as join3 } from "path";
 var SRC_DIR = "script-src";
 var MAPPING = `${SRC_DIR}/scripts.json`;
 var GENERATED = /^\/\/ Generated from script-src\/([^ ]+)\.ts by bin\/skills build-scripts /;
 var NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+var KEYS = new Set(["skills", "summary", "usedBy"]);
+var RUNNERS = { ".py": "python3", ".pl": "perl", ".sh": "bash" };
+var oneLine = (v) => typeof v === "string" && v.trim() !== "" && !/[\r\n]/.test(v);
 function plan(repo) {
   const problems = [];
   const targets = [];
+  const pages = new Map;
+  const page = (skill) => {
+    let p = pages.get(skill);
+    if (!p)
+      pages.set(skill, p = { skill, own: [], used: [], external: [] });
+    return p;
+  };
+  const stop = (...p) => ({ targets, pages: [], problems: p });
   const file = join3(repo.root, MAPPING);
   if (!existsSync2(file))
-    return { targets, problems: [`${MAPPING}: missing; an empty mapping is {"scripts": {}}`] };
+    return stop(`${MAPPING}: missing; an empty mapping is {"scripts": {}}`);
   let data;
   try {
     data = JSON.parse(slurp(file));
   } catch (e) {
-    return { targets, problems: [`${MAPPING}: not valid JSON (${e.message})`] };
+    return stop(`${MAPPING}: not valid JSON (${e.message})`);
   }
-  const scripts = data?.scripts;
-  if (scripts === null || typeof scripts !== "object" || Array.isArray(scripts)) {
-    return { targets, problems: [`${MAPPING}: no "scripts" object`] };
-  }
+  const top = data;
+  const scripts = top?.scripts;
+  if (scripts === null || typeof scripts !== "object" || Array.isArray(scripts))
+    return stop(`${MAPPING}: no "scripts" object`);
+  for (const k of Object.keys(top))
+    if (k !== "scripts" && k !== "external")
+      problems.push(`${MAPPING}: unknown key '${k}'`);
   const known = new Set(repo.skills.map((s) => s.path));
   for (const [name, entry] of Object.entries(scripts)) {
-    const skills = entry?.skills;
+    const e = entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+    const skills = e.skills;
     if (!NAME.test(name)) {
       problems.push(`${MAPPING}: '${name}' is not a script name (letters, digits, - and _)`);
       continue;
@@ -228,16 +243,87 @@ function plan(repo) {
       problems.push(`${MAPPING}: '${name}' needs "skills": a list of "<group>/<skill>"`);
       continue;
     }
+    for (const k of Object.keys(e))
+      if (!KEYS.has(k))
+        problems.push(`${MAPPING}: '${name}' has an unknown key '${k}'`);
     if (!existsSync2(join3(repo.root, SRC_DIR, `${name}.ts`)))
       problems.push(`${MAPPING}: '${name}' has no source ${SRC_DIR}/${name}.ts`);
-    for (const skill of new Set(skills)) {
+    if (!oneLine(e.summary))
+      problems.push(`${MAPPING}: '${name}' needs "summary": one line`);
+    const summary = typeof e.summary === "string" ? e.summary.trim() : "";
+    const own = [...new Set(skills)];
+    for (const skill of own) {
       if (!known.has(skill))
         problems.push(`${MAPPING}: '${name}' targets '${skill}', which is no skill`);
-      else
+      else {
         targets.push({ name, skill, file: `${skill}/scripts/${name}.js` });
+        page(skill).own.push({ name, summary });
+      }
+    }
+    if (e.usedBy !== undefined) {
+      const by = e.usedBy;
+      if (!Array.isArray(by) || !by.length || !by.every((s) => typeof s === "string"))
+        problems.push(`${MAPPING}: '${name}' needs "usedBy" as a list of "<group>/<skill>"`);
+      else if (own.length !== 1)
+        problems.push(`${MAPPING}: '${name}' has "usedBy" but ${own.length} target skills; usedBy needs exactly one, the core skill`);
+      else {
+        for (const u of new Set(by)) {
+          if (!known.has(u))
+            problems.push(`${MAPPING}: '${name}' is used by '${u}', which is no skill`);
+          else if (own.includes(u))
+            problems.push(`${MAPPING}: '${name}' is used by '${u}', which is also a target`);
+          else if (u.split("/")[0] !== own[0].split("/")[0])
+            problems.push(`${MAPPING}: '${name}' is used by '${u}', which is not in the group of its core skill '${own[0]}'`);
+          else
+            page(u).used.push({ name, summary, core: own[0].split("/").pop() });
+        }
+      }
     }
   }
-  return { targets, problems };
+  const external = top?.external;
+  if (external !== undefined) {
+    if (external === null || typeof external !== "object" || Array.isArray(external))
+      problems.push(`${MAPPING}: "external" must be an object of "<group>/<skill>": [...]`);
+    else {
+      for (const [skill, list] of Object.entries(external)) {
+        if (!known.has(skill)) {
+          problems.push(`${MAPPING}: external names '${skill}', which is no skill`);
+          continue;
+        }
+        if (!Array.isArray(list) || !list.length) {
+          problems.push(`${MAPPING}: external '${skill}' needs a list of {"path", "summary", "requires"}`);
+          continue;
+        }
+        for (const item of list) {
+          const x = item !== null && typeof item === "object" && !Array.isArray(item) ? item : {};
+          const at = typeof x.path === "string" ? x.path : "";
+          const who = `${MAPPING}: external '${skill}' ${at ? `'${at}'` : "entry"}`;
+          const bad = Object.keys(x).filter((k) => k !== "path" && k !== "summary" && k !== "requires");
+          if (bad.length)
+            problems.push(`${who} has an unknown key '${bad[0]}'`);
+          if (!/^scripts\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(at) || at.split("/").includes(".."))
+            problems.push(`${who} needs "path": scripts/<file> inside the skill`);
+          else if (!existsSync2(join3(repo.root, skill, at)))
+            problems.push(`${who}: no such file`);
+          else if (!RUNNERS[extname(at)])
+            problems.push(`${who}: no command known for '${extname(at) || at}' (${Object.keys(RUNNERS).join(", ")})`);
+          if (!oneLine(x.summary))
+            problems.push(`${who} needs "summary": one line`);
+          if (!oneLine(x.requires))
+            problems.push(`${who} needs "requires": one line, what must be installed`);
+          if (at && oneLine(x.summary) && oneLine(x.requires))
+            page(skill).external.push({ path: at, summary: x.summary.trim(), requires: x.requires.trim() });
+        }
+      }
+    }
+  }
+  const by = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  for (const p of pages.values()) {
+    p.own.sort((a, b) => by(a.name, b.name));
+    p.used.sort((a, b) => by(a.core, b.core) || by(a.name, b.name));
+    p.external.sort((a, b) => by(a.path, b.path));
+  }
+  return { targets, pages: [...pages.values()].sort((a, b) => by(a.skill, b.skill)), problems };
 }
 function pinnedBun(repo) {
   const file = join3(repo.root, "package.json");
@@ -385,6 +471,73 @@ function manifestsOf(repo, skill) {
     out.push({ file: "SHA256SUMS", set: (t, r, h) => setSums(t, r, h), remove: removeSums });
   return out;
 }
+var TEMPLATE = `${SRC_DIR}/scripts.md.tmpl`;
+var PAGE = "references/scripts.md";
+var PAGE_MARK = /^<!-- Generated by bin\/skills build-scripts from script-src\/[^ ]+; do not edit\. -->$/;
+function fill(template, vars) {
+  const block = /\{\{#(\w+)\}\}\n((?:(?!\{\{#)[\s\S])*?)\{\{\/\1\}\}\n/g;
+  let text = template;
+  for (let before = "";before !== text; ) {
+    before = text;
+    text = text.replace(block, (_, k, body) => vars[k] ? body : "");
+  }
+  if (/\{\{[#/]\w*\}\}/.test(text))
+    throw new Error(`${TEMPLATE}: unbalanced block`);
+  return text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    const v = vars[k];
+    if (v === undefined)
+      throw new Error(`${TEMPLATE}: unknown placeholder {{${k}}}`);
+    return v;
+  });
+}
+function renderPage(template, p, bun) {
+  const list = (lines) => lines.join(`
+`);
+  const out = fill(template, {
+    skill: p.skill.split("/").pop(),
+    bun,
+    getty: p.own.length || p.used.length ? "x" : "",
+    usedonly: p.used.length && !p.own.length ? "x" : "",
+    own: list(p.own.map((o) => `- \`getty-bun scripts/${o.name}.js [args\u2026]\`: ${o.summary}`)),
+    used: list(p.used.map((u) => `- \`getty-bun ../${u.core}/scripts/${u.name}.js [args\u2026]\`: ${u.summary} (skill \`${u.core}\`)`)),
+    external: list(p.external.map((x) => `- \`${RUNNERS[extname(x.path)]} ${x.path} [args\u2026]\`: ${x.summary}
+  Needs: ${x.requires}`))
+  });
+  return out.replace(/\n+$/, "") + `
+`;
+}
+var PAGE_LINK = /\]\((?:\.\/)?references\/scripts\.md(?:#[^)\s]*)?(?:\s+"[^"]*")?\)|^ {0,3}\[[^\]]+\]:\s*<?(?:\.\/)?references\/scripts\.md(?:#\S*)?>?\s*$/m;
+var withoutCode = (md) => md.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, "").replace(/(`+)[\s\S]*?\1/g, "");
+var isPage = (path) => existsSync2(path) && PAGE_MARK.test(slurp(path).split(`
+`)[0] ?? "");
+function pagesOf(repo, pl) {
+  const problems = [];
+  const pages = [];
+  if (pl.pages.length) {
+    const tfile = join3(repo.root, TEMPLATE);
+    if (!existsSync2(tfile))
+      problems.push(`${TEMPLATE}: missing; every skill with scripts gets its page from it`);
+    else {
+      for (const p of pl.pages) {
+        const file = `${p.skill}/${PAGE}`;
+        try {
+          const abs = join3(repo.root, file);
+          pages.push({ skill: p.skill, file, text: renderPage(slurp(tfile), p, p.own.length || p.used.length ? pinnedBun(repo) : ""), inTheWay: existsSync2(abs) && !isPage(abs) });
+        } catch (e) {
+          problems.push(e.message);
+          break;
+        }
+      }
+    }
+  }
+  const planned = new Set(pl.pages.map((p) => p.skill));
+  const orphans = [];
+  for (const s of repo.skills) {
+    if (!planned.has(s.path) && isPage(join3(repo.root, s.path, PAGE)))
+      orphans.push({ skill: s.path, file: `${s.path}/${PAGE}`, from: "scripts.md" });
+  }
+  return { pages, orphans, problems };
+}
 function fresh(repo, targets) {
   const built = new Map;
   const problems = [];
@@ -426,13 +579,26 @@ function orphans(repo, targets) {
   return out;
 }
 function generatedFiles(repo) {
-  const { targets } = plan(repo);
-  return new Set([...targets.map((t) => t.file), ...orphans(repo, targets).map((o) => o.file)]);
+  const pl = plan(repo);
+  const { pages, orphans: pageOrphans } = pagesOf(repo, pl);
+  return new Set([
+    ...pl.targets.map((t) => t.file),
+    ...orphans(repo, pl.targets).map((o) => o.file),
+    ...pages.filter((p) => !p.inTheWay).map((p) => p.file),
+    ...pageOrphans.map((o) => o.file)
+  ]);
 }
 function buildScripts(repo, dryRun) {
-  const { targets, problems } = plan(repo);
+  const pl = plan(repo);
+  const { targets, problems } = pl;
   if (problems.length)
     return { changes: [], problems };
+  const { pages, orphans: pageOrphans, problems: unpaged } = pagesOf(repo, pl);
+  for (const p of pages)
+    if (p.inTheWay)
+      unpaged.push(`${p.file}: a hand-written file is in the way; move it aside, build-scripts never overwrites it`);
+  if (unpaged.length)
+    return { changes: [], problems: unpaged };
   const { built, problems: failed } = fresh(repo, targets);
   if (failed.length)
     return { changes: [], problems: failed };
@@ -467,7 +633,22 @@ function buildScripts(repo, dryRun) {
         note("update", rel);
     }
   }
-  for (const o of orphans(repo, targets)) {
+  for (const p of pages) {
+    const file = join3(repo.root, p.file);
+    const had = existsSync2(file);
+    if (!had || slurp(file) !== p.text) {
+      writes.set(p.file, p.text);
+      note(had ? "update" : "write", p.file);
+    }
+    for (const m of manifestsOf(repo, p.skill)) {
+      const rel = `${p.skill}/${m.file}`;
+      const before = writes.has(rel);
+      edit(rel, (x) => m.set(x, PAGE, sha256(p.text), Buffer.byteLength(p.text)));
+      if (!before && writes.has(rel))
+        note("update", rel);
+    }
+  }
+  for (const o of [...orphans(repo, targets), ...pageOrphans]) {
     removals.push(o.file);
     note("remove", o.file);
     for (const m of manifestsOf(repo, o.skill)) {
@@ -485,13 +666,18 @@ function buildScripts(repo, dryRun) {
       mkdirSync(join3(repo.root, rel, ".."), { recursive: true });
       writeFileSync2(join3(repo.root, rel), text);
     }
-    for (const rel of removals)
+    for (const rel of removals) {
       rmSync(join3(repo.root, rel));
+      const dir = join3(repo.root, rel, "..");
+      if (!readdirSync2(dir).length)
+        rmdirSync(dir);
+    }
   }
   return { changes, problems: [] };
 }
 function checkScripts(repo) {
-  const { targets, problems } = plan(repo);
+  const pl = plan(repo);
+  const { targets, problems } = pl;
   const out = [...problems];
   const names = new Set(targets.map((t) => t.name));
   for (const o of orphans(repo, targets)) {
@@ -506,6 +692,7 @@ function checkScripts(repo) {
   }
   if (problems.length)
     return out;
+  out.push(...checkPages(repo, pl));
   const { built, problems: failed } = fresh(repo, targets);
   out.push(...failed);
   for (const t of targets) {
@@ -530,11 +717,43 @@ function checkScripts(repo) {
       }
     }
   }
-  for (const skill of new Set(targets.map((t) => t.skill))) {
+  const own = new Set(targets.map((t) => t.skill));
+  const callers = pl.pages.filter((p) => p.used.length && !own.has(p.skill)).map((p) => p.skill);
+  for (const skill of [...own, ...callers]) {
     const block = frontmatter(slurp(join3(repo.root, skill, "SKILL.md")));
     if (!block || !frontValue(block, "compatibility"))
-      out.push(`${skill}/SKILL.md: has generated scripts but no compatibility field in the frontmatter`);
+      out.push(`${skill}/SKILL.md: ${own.has(skill) ? "has generated scripts" : "calls a script from its core skill"} but no compatibility field in the frontmatter`);
   }
+  return out;
+}
+function checkPages(repo, pl) {
+  const out = [];
+  const { pages, orphans: pageOrphans, problems } = pagesOf(repo, pl);
+  out.push(...problems);
+  for (const p of pages) {
+    const abs = join3(repo.root, p.file);
+    if (p.inTheWay)
+      out.push(`${p.file}: a hand-written file is in the way of the generated page; move it aside, then run bin/skills build-scripts`);
+    else if (!existsSync2(abs))
+      out.push(`${p.file}: missing; run bin/skills build-scripts`);
+    else {
+      if (slurp(abs) !== p.text)
+        out.push(`${p.file}: differs from a fresh render of ${TEMPLATE}; run bin/skills build-scripts`);
+      for (const m of manifestsOf(repo, p.skill)) {
+        const rel = `${p.skill}/${m.file}`;
+        try {
+          if (m.set(slurp(join3(repo.root, rel)), PAGE, sha256(p.text), Buffer.byteLength(p.text)) !== undefined)
+            out.push(`${rel}: hash of ${PAGE} is not current; run bin/skills build-scripts`);
+        } catch (e) {
+          out.push(`${rel}: ${e.message}`);
+        }
+      }
+    }
+    if (!PAGE_LINK.test(withoutCode(slurp(join3(repo.root, p.skill, "SKILL.md")))))
+      out.push(`${p.skill}/SKILL.md: has scripts but does not point to ${PAGE}`);
+  }
+  for (const o of pageOrphans)
+    out.push(`${o.file}: generated page, but ${MAPPING} maps no script to ${o.skill}; run bin/skills build-scripts`);
   return out;
 }
 

@@ -1,11 +1,12 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { check } from "../check.js";
 import { loadRepo } from "../model.js";
 import { run } from "../skills.js";
 import { cleanup, fixture, put, read, skillText } from "./lib/fixture.js";
+import { REAL_TEMPLATE } from "./lib/scripts-fixture.js";
 
 afterAll(cleanup);
 
@@ -22,6 +23,11 @@ const problems = (root: string) => check(loadRepo(root)).problems;
 const about = (root: string, skill: string) => problems(root).filter((p) => p.startsWith(`${skill}/`));
 
 const ONE = "alpha/one";
+/** What a mapped skill needs for its page: the template, and a SKILL.md that points to it. */
+const forPage = (root: string, skillMd: string) => {
+  put(root, "script-src/scripts.md.tmpl", readFileSync(REAL_TEMPLATE, "utf8"));
+  put(root, `${ONE}/SKILL.md`, `${skillMd}\nScripts: [scripts](references/scripts.md).\n`);
+};
 const REF = "# Reference\n\nBack to [the skill](../SKILL.md).\n";
 
 /** alpha/one as a package: SKILL.md, references/ref.md, and a MANIFEST.json (list shape) that matches the disk. */
@@ -125,7 +131,7 @@ describe("package check: MANIFEST.json", () => {
     const root = pkg();
     put(root, "package.json", JSON.stringify({ gettyBun: { contractVersion: 1, bunVersion: Bun.version } }) + "\n");
     put(root, "script-src/hello.ts", 'console.log("hi");\n');
-    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE] } } }));
+    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE], summary: "Say hi." } } }));
     put(root, `${ONE}/scripts/hello.js`, "// @bun\nhand edited\n");
     const text = about(root, ONE).join("\n");
     expect(text).toContain("differs from a fresh build");
@@ -146,8 +152,8 @@ function built(): string {
   const root = pkg();
   put(root, "package.json", JSON.stringify({ gettyBun: { contractVersion: 1, bunVersion: Bun.version } }) + "\n");
   put(root, "script-src/hello.ts", 'console.log("hi");\n');
-  put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE] } } }));
-  put(root, `${ONE}/SKILL.md`, read(root, `${ONE}/SKILL.md`).replace("---\n\n", "compatibility: Needs getty-bun.\n---\n\n"));
+  put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE], summary: "Say hi." } } }));
+  forPage(root, read(root, `${ONE}/SKILL.md`).replace("---\n\n", "compatibility: Needs getty-bun.\n---\n\n"));
   writeManifest(root, ["SKILL.md", "references/ref.md"]);
   expect(cli(root, "build-scripts").code).toBe(0);
   expect(about(root, ONE)).toEqual([]);
@@ -386,8 +392,8 @@ describe("rehash", () => {
     const root = pkg();
     put(root, "package.json", JSON.stringify({ gettyBun: { contractVersion: 1, bunVersion: Bun.version } }) + "\n");
     put(root, "script-src/hello.ts", 'console.log("hi");\n');
-    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE] } } }));
-    put(root, `${ONE}/SKILL.md`, `${read(root, `${ONE}/SKILL.md`).replace("---\n\n", "compatibility: Needs getty-bun.\n---\n\n")}`);
+    put(root, "script-src/scripts.json", JSON.stringify({ scripts: { hello: { skills: [ONE], summary: "Say hi." } } }));
+    forPage(root, read(root, `${ONE}/SKILL.md`).replace("---\n\n", "compatibility: Needs getty-bun.\n---\n\n"));
     expect(cli(root, "build-scripts").code).toBe(0);
     const generated = read(root, `${ONE}/MANIFEST.json`);
     expect(about(root, ONE).join("\n")).toMatch(/SKILL\.md/); // the edit made SKILL.md stale
