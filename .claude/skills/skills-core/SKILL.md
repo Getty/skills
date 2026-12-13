@@ -19,6 +19,9 @@ Facts an agent cannot read off the code. Each line names its source.
 - CI (`.github/workflows/ci.yml`, push and pull_request) runs check, typecheck, test and
   check-dist on the pinned Bun from the starter (`getty-bun.sh ensure`); it skips
   `check-starters` and `claude plugin validate .`, and it runs only after a push.
+- CI downloads the latest agent-bun-runtime installer to a temporary file and runs
+  `bin/skills check-launcher-pin <installer>`; a Bun-pin drift or unreadable download emits a
+  GitHub Actions warning and exits 0.
 
 ## Layout and listings
 
@@ -83,8 +86,13 @@ Facts an agent cannot read off the code. Each line names its source.
   SKILL.md lines `python3 scripts/<x>.py` become `getty-bun scripts/<x>.js`.
 - storytold: the helper lives only in the core skill `storytold-craft/storytold-craft` as `.js`;
   the craft skills require that core skill beside them and say so in SKILL.md.
-- A port keeps the original's behaviour and output format byte for byte where callers parse it
-  (JSON keys, float formatting, exit codes); the reviewer compares against the Python original.
+- A port preserves, on realistic inputs, everything a caller evaluates: JSON structure and
+  keys, numeric spelling where it is contractual, stdout/stderr, exit codes and error lines.
+- Compare the original and the port on the same realistic fixtures.
+- Exotic inputs that JavaScript/Bun cannot reasonably reproduce may differ only when the
+  affected skill's `scripts/README.md` explains each difference concretely and tests it.
+- Do not spend three review rounds matching Python internals that no documented or realistic
+  caller observes.
 - Reuse `script-src/lib/argparse.ts` (argparse usage, help, errors, exit 2) and
   `script-src/lib/python.ts` (`json.dumps`, code-point sort, casefold, OS error names,
   fsdecode/fsencode) before writing new helpers. Declare what cannot match (Bun eats a leading

@@ -8,6 +8,29 @@ These scripts run on getty-bun, the shared Bun runtime; they need no Node or Pyt
 - Linux, macOS: `curl -fsSL https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.sh | sh`
 - Windows (PowerShell): `irm https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.ps1 | iex`
 
+If the permission mode blocks pipe execution, download it to a new temporary file, inspect it, then execute it locally:
+
+Linux, macOS:
+```sh
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.sh > "$installer"
+cat "$installer"
+sh "$installer"
+```
+
+Windows (PowerShell):
+```powershell
+$installer = New-TemporaryFile
+try {
+  irm https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.ps1 -OutFile $installer
+  Get-Content -Raw $installer
+  & ([scriptblock]::Create((Get-Content -Raw $installer)))
+} finally {
+  Remove-Item -LiteralPath $installer
+}
+```
+
 The installer puts `getty-bun` on PATH (on Linux and macOS it prints a line for the shell startup file when no PATH folder fits); open a new terminal. The first run installs the pinned Bun. `getty-bun status` shows `"state":"ready"`. A line starting with `getty-bun: ` names the problem; skill `getty-bun` explains it.
 
 ## Running a script

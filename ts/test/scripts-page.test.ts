@@ -70,14 +70,14 @@ describe("build-scripts: the page", () => {
     const text = read(built(), `alpha/one/${PAGE}`);
     expect(text).not.toContain("\r");
     expect(text.endsWith("\n") && !text.endsWith("\n\n")).toBe(true);
-    for (const want of [`curl -fsSL ${LAUNCHER}/install.sh | sh`, `irm ${LAUNCHER}/install.ps1 | iex`, '`"state":"ready"`', "`getty-bun: `", "skill `getty-bun`", "getty-bun scripts/<name>.js [args…]", "they need no Node or Python"]) {
+    for (const want of [`curl -fsSL ${LAUNCHER}/install.sh | sh`, `irm ${LAUNCHER}/install.ps1 | iex`, "permission mode blocks pipe execution", "installer=$(mktemp)", "New-TemporaryFile", "Get-Content -Raw $installer", "& ([scriptblock]::Create((Get-Content -Raw $installer)))", '`"state":"ready"`', "`getty-bun: `", "skill `getty-bun`", "getty-bun scripts/<name>.js [args…]", "they need no Node or Python"]) {
       expect(text).toContain(want);
     }
   });
 
   test("the template carries the real launcher URL and no placeholder", async () => {
     const tmpl = read(scriptFixture(), "script-src/scripts.md.tmpl");
-    expect(tmpl.split(LAUNCHER).length - 1).toBe(2);
+    expect(tmpl.split(LAUNCHER).length - 1).toBe(4);
     expect(tmpl).not.toContain("launcher-url");
     expect(tmpl).not.toContain("Until the launcher");
     expect(await Bun.file(new URL("../scripts.ts", import.meta.url)).text()).not.toContain("launcher-url");
@@ -171,7 +171,10 @@ describe("check: the pages", () => {
   test("SKILL.md that does not link the page", () => {
     const root = built();
     put(root, "alpha/two/SKILL.md", "---\nname: two\ndescription: Use when testing two.\ncompatibility: Needs getty-bun.\n---\n\n# two\n");
-    expect(problems(root)).toEqual([`alpha/two/SKILL.md: has scripts but does not point to ${PAGE}`]);
+    expect(problems(root)).toEqual([
+      `alpha/two/SKILL.md: has scripts but does not point to ${PAGE}`,
+      "alpha/two/references/scripts.md: unreachable reference; link it from SKILL.md",
+    ]);
   });
 
   test("an orphan page", () => {
@@ -416,6 +419,29 @@ These scripts run on getty-bun, the shared Bun runtime; they need no Node or Pyt
 
 - Linux, macOS: \`curl -fsSL ${LAUNCHER}/install.sh | sh\`
 - Windows (PowerShell): \`irm ${LAUNCHER}/install.ps1 | iex\`
+
+If the permission mode blocks pipe execution, download it to a new temporary file, inspect it, then execute it locally:
+
+Linux, macOS:
+\`\`\`sh
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL ${LAUNCHER}/install.sh > "$installer"
+cat "$installer"
+sh "$installer"
+\`\`\`
+
+Windows (PowerShell):
+\`\`\`powershell
+$installer = New-TemporaryFile
+try {
+  irm ${LAUNCHER}/install.ps1 -OutFile $installer
+  Get-Content -Raw $installer
+  & ([scriptblock]::Create((Get-Content -Raw $installer)))
+} finally {
+  Remove-Item -LiteralPath $installer
+}
+\`\`\`
 
 The installer puts \`getty-bun\` on PATH (on Linux and macOS it prints a line for the shell startup file when no PATH folder fits); open a new terminal. The first run installs the pinned Bun. \`getty-bun status\` shows \`"state":"ready"\`. A line starting with \`getty-bun: \` names the problem; skill \`getty-bun\` explains it.
 

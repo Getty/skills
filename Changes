@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - Script ports preserve caller-visible behavior on realistic fixtures; generated
+    script guides offer an inspect-then-run installer fallback when pipes are
+    blocked.
   - bin/skills check verifies that every reference Markdown page is linked,
     directly or transitively, from SKILL.md; CI warns when the current
     agent-bun-runtime launcher has a different Bun pin.

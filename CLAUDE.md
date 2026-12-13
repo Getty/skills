@@ -43,6 +43,9 @@ under "Old pattern".
   `bun run typecheck`, `bun run test`, `bun run check-dist` on the pinned Bun the starter
   installs (`getty-bun.sh ensure`). It skips `check-starters` and `claude plugin validate .`:
   run those locally before a release.
+- CI downloads the latest agent-bun-runtime installer to a temporary file and runs
+  `bin/skills check-launcher-pin <installer>`; a Bun-pin drift or unreadable download emits a
+  GitHub Actions warning and exits 0.
 - The Claude Code plugin takes its version from the commit: `.claude-plugin/plugin.json`
   carries no `version`, so every push to `main` reaches marketplace users with
   auto-update. A release bumps `version` in `.codex-plugin/plugin.json` and stamps the
@@ -69,6 +72,7 @@ beside the script sources in `script-src/`).
 
 ```bash
 bin/skills check                         # listings, manifests, frontmatter, hardlinks, scripts, packages; exit 1 on a problem
+bin/skills check-launcher-pin <installer> # warn if the latest launcher's Bun pin differs; always exit 0
 bin/skills list [--group G] [--json]
 bin/skills where <skill>                 # path, bundles, repos that install it
 bin/skills bump minor|patch|major|X.Y.Z [--dry-run]   # .codex-plugin/plugin.json and Changes only
@@ -81,6 +85,13 @@ bin/skills rehash <group>/<skill>... | --all [--dry-run]   # MANIFEST.json / SHA
   `script-src/scripts.json`; `build-scripts` writes the bundled copies (and removes orphan
   generated ones), `check` compares them with a fresh build; both need the pinned Bun once
   anything is mapped. Never edit a generated copy; commit source and copies together.
+- A port preserves, on realistic inputs, everything a caller evaluates: JSON structure and
+  keys, numeric spelling where it is contractual, stdout/stderr, exit codes and error lines.
+- Compare the original and the port on the same realistic fixtures.
+- Exotic inputs that JavaScript/Bun cannot reasonably reproduce may differ only when the
+  affected skill's `scripts/README.md` explains each difference concretely and tests it.
+- Do not spend three review rounds matching Python internals that no documented or realistic
+  caller observes.
 - `build-scripts` also writes `references/scripts.md` into each skill with scripts, rendered
   from `script-src/scripts.md.tmpl` (the one place for the getty-bun launcher's install
   lines). Each script needs a `summary` and may carry `usage`, the argument part on one line
