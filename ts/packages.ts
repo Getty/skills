@@ -191,6 +191,26 @@ function checkLinks(dir: string, skill: string, files: string[], out: string[]):
   }
 }
 
+/** Every reference Markdown file must be reachable from SKILL.md through Markdown links. */
+function checkReferenceReachability(dir: string, skill: string, files: string[], out: string[]): void {
+  const root = resolve(dir);
+  const markdown = new Set(files.filter((file) => file.endsWith(".md") && !file.startsWith("templates/")));
+  const seen = new Set<string>();
+  const pending = ["SKILL.md"];
+  while (pending.length) {
+    const file = pending.pop() as string;
+    if (seen.has(file) || !markdown.has(file)) continue;
+    seen.add(file);
+    for (const target of linkTargets(slurp(join(dir, file)))) {
+      const to = resolve(root, dirname(file), target);
+      if (to === root || !to.startsWith(root + sep)) continue;
+      const next = to.slice(root.length + 1).split(sep).join("/");
+      if (markdown.has(next)) pending.push(next);
+    }
+  }
+  for (const file of files) if (file.startsWith("references/") && file.endsWith(".md") && !seen.has(file)) out.push(`${skill}/${file}: unreachable reference; link it from SKILL.md`);
+}
+
 /** Packages (hashes and coverage) and relative links, for every skill. One line per problem. */
 export function checkPackages(repo: Repo): string[] {
   const out: string[] = [];
@@ -212,6 +232,7 @@ export function checkPackages(repo: Repo): string[] {
     }
     checkContent(dir, s.path, files, out);
     checkLinks(dir, s.path, files, out);
+    checkReferenceReachability(dir, s.path, files, out);
   }
   return out;
 }

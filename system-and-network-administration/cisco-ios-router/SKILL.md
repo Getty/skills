@@ -29,14 +29,14 @@ end / Ctrl-Z       back to Router#       exit = one level up
 
 | Topic | File |
 |---|---|
-| CLI access: SSH v2 setup, VTY/console hardening, users, legacy SSH clients, `reload in` safety net, archive/rollback, config-register, file system, IOS upgrade | references/cli-and-access.md |
-| ISR 900 platform: ports Gi0-3 switch / Gi4-5 WAN, licensing (ipbasek9, securityk9 RTU), EoL dates, ROMMON | references/isr900-platform.md |
-| Interfaces, VLANs on built-in switch ports, SVIs, sub-interfaces, DHCP server, DNS, NTP | references/interfaces-vlan-dhcp.md |
-| ACLs: standard/extended/named, wildcard masks, editing by sequence, reflexive ACLs, `established`, VTY `access-class` | references/acl.md |
-| NAT: overload/PAT, static port forwards, inside/outside vs NVI, translation tables | references/nat.md |
-| Zone-based firewall (needs securityk9): zones, class-maps, policy-maps, self zone, port forwards through ZBFW | references/zbfw.md |
-| Routing: static/floating routes, IP SLA + track failover, PBR, CEF checks | references/routing.md |
-| Management plane: logging, NTP server/ACLs, SNMP, CDP/LLDP, HTTP off, service defaults, login block | references/management-services.md |
+| CLI access: SSH v2 setup, VTY/console hardening, users, legacy SSH clients, `reload in` safety net, archive/rollback, config-register, file system, IOS upgrade | [references/cli-and-access.md](references/cli-and-access.md) |
+| ISR 900 platform: ports Gi0-3 switch / Gi4-5 WAN, licensing (ipbasek9, securityk9 RTU), EoL dates, ROMMON | [references/isr900-platform.md](references/isr900-platform.md) |
+| Interfaces, VLANs on built-in switch ports, SVIs, sub-interfaces, DHCP server, DNS, NTP | [references/interfaces-vlan-dhcp.md](references/interfaces-vlan-dhcp.md) |
+| ACLs: standard/extended/named, wildcard masks, editing by sequence, reflexive ACLs, `established`, VTY `access-class` | [references/acl.md](references/acl.md) |
+| NAT: overload/PAT, static port forwards, inside/outside vs NVI, translation tables | [references/nat.md](references/nat.md) |
+| Zone-based firewall (needs securityk9): zones, class-maps, policy-maps, self zone, port forwards through ZBFW | [references/zbfw.md](references/zbfw.md) |
+| Routing: static/floating routes, IP SLA + track failover, PBR, CEF checks | [references/routing.md](references/routing.md) |
+| Management plane: logging, NTP server/ACLs, SNMP, CDP/LLDP, HTTP off, service defaults, login block | [references/management-services.md](references/management-services.md) |
 
 ## Common mistakes
 

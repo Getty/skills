@@ -34,14 +34,14 @@ RouterOS is one menu tree with one grammar. Learn the verbs once; every subsyste
 
 | Topic | File |
 |---|---|
-| print/find operators, scripting, scheduler, undo history, users/groups/policies, services, logging, diagnostics | references/cli-and-scripting.md |
-| Firewall filter: chains, matchers, actions, baseline rule set, interface lists, RAW, bruteforce lists | references/firewall-filter.md |
-| NAT: srcnat/masquerade vs src-nat, dst-nat port forwards, hairpin, netmap, conntrack clearing | references/nat.md |
-| Bridge VLAN filtering: pvid, tagged/untagged, CPU port, ingress filtering, management VLAN, lockout-safe order | references/bridge-vlan.md |
-| Routing: static routes, distance, check-gateway, recursive failover, ECMP, routing tables/rules, blackhole | references/routing.md |
-| DHCP server (pools, networks, option sets, static leases), DHCP client, DNS cache/static/regexp/FWD | references/dhcp-dns.md |
-| WireGuard interface/peers, site-to-site, road warrior, firewall rules, multi-WAN quirks | references/wireguard.md |
-| Export/import, binary backup, reset-configuration, REST API, upgrade | references/config-backup-api.md |
+| print/find operators, scripting, scheduler, undo history, users/groups/policies, services, logging, diagnostics | [references/cli-and-scripting.md](references/cli-and-scripting.md) |
+| Firewall filter: chains, matchers, actions, baseline rule set, interface lists, RAW, bruteforce lists | [references/firewall-filter.md](references/firewall-filter.md) |
+| NAT: srcnat/masquerade vs src-nat, dst-nat port forwards, hairpin, netmap, conntrack clearing | [references/nat.md](references/nat.md) |
+| Bridge VLAN filtering: pvid, tagged/untagged, CPU port, ingress filtering, management VLAN, lockout-safe order | [references/bridge-vlan.md](references/bridge-vlan.md) |
+| Routing: static routes, distance, check-gateway, recursive failover, ECMP, routing tables/rules, blackhole | [references/routing.md](references/routing.md) |
+| DHCP server (pools, networks, option sets, static leases), DHCP client, DNS cache/static/regexp/FWD | [references/dhcp-dns.md](references/dhcp-dns.md) |
+| WireGuard interface/peers, site-to-site, road warrior, firewall rules, multi-WAN quirks | [references/wireguard.md](references/wireguard.md) |
+| Export/import, binary backup, reset-configuration, REST API, upgrade | [references/config-backup-api.md](references/config-backup-api.md) |
 
 ## Common mistakes
 

@@ -30,10 +30,10 @@ are visible in the output.
 
 | Topic | File |
 |---|---|
-| Legal notice (Impressum), GDPR, ad labelling, employment law | `references/germany-legal.md` |
-| Du/Sie, titles, gendering, register and tone | `references/germany-culture-and-language.md` |
-| Member numbers, posting times, holidays, seasonality | `references/germany-market-and-timing.md` |
-| XING, Kununu, media, events, institutions | `references/germany-ecosystem.md` |
+| Legal notice (Impressum), GDPR, ad labelling, employment law | [references/germany-legal.md](references/germany-legal.md) |
+| Du/Sie, titles, gendering, register and tone | [references/germany-culture-and-language.md](references/germany-culture-and-language.md) |
+| Member numbers, posting times, holidays, seasonality | [references/germany-market-and-timing.md](references/germany-market-and-timing.md) |
+| XING, Kununu, media, events, institutions | [references/germany-ecosystem.md](references/germany-ecosystem.md) |
 
 Write in German for a DACH audience unless the target is explicitly international. None of
 this is legal advice — the files state the law and the authorities' guidance.
@@ -42,22 +42,22 @@ this is legal advice — the files state the law and the authorities' guidance.
 
 | Topic | File |
 |---|---|
-| What to post at all: pillars, cadence, series, trend radar, facts base | `references/content-strategy.md` |
-| Writing the individual post: hooks, structure, length, CTA, editing | `references/writing-posts.md` |
-| Formats, character limits, media specs, mechanics | `references/post-formats-and-limits.md` |
-| How distribution works, signals, what kills reach | `references/algorithm-and-distribution.md` |
-| Profile fields, headline, About, Featured, settings | `references/profile-optimization.md` |
-| Commenting, connections, DMs, groups, the weekly rhythm | `references/engagement-and-networking.md` |
-| Images, diagrams, video, AI imagery, accessibility | `references/visuals-and-media.md` |
-| Company pages and employee advocacy | `references/company-pages-and-advocacy.md` |
-| Ads, targeting, Lead Gen Forms, budget reality | `references/ads-and-lead-gen.md` |
-| Sales Navigator, outreach sequences, automation risk | `references/sales-navigator-and-outreach.md` |
-| Job search and recruiting, both sides | `references/job-search-and-recruiting.md` |
-| Metrics, demographics, the account override, review loop | `references/analytics.md` |
-| Post archive: layout, schemas, scraping, cluster analysis | `references/archive-and-analysis.md` |
-| Account risks, suppression, liability, platform data practices | `references/policies-and-risks.md` |
-| Terms | `references/glossary.md` |
-| Every dated fact with its source | `references/sources.md` |
+| What to post at all: pillars, cadence, series, trend radar, facts base | [references/content-strategy.md](references/content-strategy.md) |
+| Writing the individual post: hooks, structure, length, CTA, editing | [references/writing-posts.md](references/writing-posts.md) |
+| Formats, character limits, media specs, mechanics | [references/post-formats-and-limits.md](references/post-formats-and-limits.md) |
+| How distribution works, signals, what kills reach | [references/algorithm-and-distribution.md](references/algorithm-and-distribution.md) |
+| Profile fields, headline, About, Featured, settings | [references/profile-optimization.md](references/profile-optimization.md) |
+| Commenting, connections, DMs, groups, the weekly rhythm | [references/engagement-and-networking.md](references/engagement-and-networking.md) |
+| Images, diagrams, video, AI imagery, accessibility | [references/visuals-and-media.md](references/visuals-and-media.md) |
+| Company pages and employee advocacy | [references/company-pages-and-advocacy.md](references/company-pages-and-advocacy.md) |
+| Ads, targeting, Lead Gen Forms, budget reality | [references/ads-and-lead-gen.md](references/ads-and-lead-gen.md) |
+| Sales Navigator, outreach sequences, automation risk | [references/sales-navigator-and-outreach.md](references/sales-navigator-and-outreach.md) |
+| Job search and recruiting, both sides | [references/job-search-and-recruiting.md](references/job-search-and-recruiting.md) |
+| Metrics, demographics, the account override, review loop | [references/analytics.md](references/analytics.md) |
+| Post archive: layout, schemas, scraping, cluster analysis | [references/archive-and-analysis.md](references/archive-and-analysis.md) |
+| Account risks, suppression, liability, platform data practices | [references/policies-and-risks.md](references/policies-and-risks.md) |
+| Terms | [references/glossary.md](references/glossary.md) |
+| Every dated fact with its source | [references/sources.md](references/sources.md) |
 
 Templates: `templates/post-draft.md` · `templates/post-analysis.md` · `templates/index-row.md`
 

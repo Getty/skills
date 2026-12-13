@@ -28,10 +28,10 @@ Marketed as "Cisco Small Business", the firmware is the Linksys-derived "Cisco S
 
 | Topic | File |
 |---|---|
-| Access: console, web UI, SSH server/keys, users and privilege levels, management ACLs, system mode L2/L3, IP and default gateway, save/backup/restore/reset, legacy SSH client options | references/cli-and-access.md |
-| VLANs, port modes (access/trunk/general), PVID/native, allowed lists, port ranges, LAG/LACP, spanning-tree, storm control, PoE | references/vlan-ports.md |
-| Monitoring and discovery: interface status/counters, LLDP/CDP, MAC table, port mirroring, logging/syslog, SNTP, SNMP, CPU | references/monitoring-discovery.md |
-| Firmware images and boot code, upgrade path, EoL status, where firmware still exists | references/firmware-eol.md |
+| Access: console, web UI, SSH server/keys, users and privilege levels, management ACLs, system mode L2/L3, IP and default gateway, save/backup/restore/reset, legacy SSH client options | [references/cli-and-access.md](references/cli-and-access.md) |
+| VLANs, port modes (access/trunk/general), PVID/native, allowed lists, port ranges, LAG/LACP, spanning-tree, storm control, PoE | [references/vlan-ports.md](references/vlan-ports.md) |
+| Monitoring and discovery: interface status/counters, LLDP/CDP, MAC table, port mirroring, logging/syslog, SNTP, SNMP, CPU | [references/monitoring-discovery.md](references/monitoring-discovery.md) |
+| Firmware images and boot code, upgrade path, EoL status, where firmware still exists | [references/firmware-eol.md](references/firmware-eol.md) |
 
 ## Common mistakes
 

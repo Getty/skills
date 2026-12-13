@@ -1,7 +1,7 @@
 // @bun
 // ts/skills.ts
 import { homedir } from "os";
-import { join as join7, resolve as resolve2 } from "path";
+import { join as join8, resolve as resolve2 } from "path";
 
 // ts/bump.ts
 import { join as join2 } from "path";
@@ -928,6 +928,29 @@ function checkLinks(dir, skill, files, out) {
     }
   }
 }
+function checkReferenceReachability(dir, skill, files, out) {
+  const root = resolve(dir);
+  const markdown = new Set(files.filter((file) => file.endsWith(".md") && !file.startsWith("templates/")));
+  const seen = new Set;
+  const pending = ["SKILL.md"];
+  while (pending.length) {
+    const file = pending.pop();
+    if (seen.has(file) || !markdown.has(file))
+      continue;
+    seen.add(file);
+    for (const target of linkTargets(slurp(join4(dir, file)))) {
+      const to = resolve(root, dirname(file), target);
+      if (to === root || !to.startsWith(root + sep))
+        continue;
+      const next = to.slice(root.length + 1).split(sep).join("/");
+      if (markdown.has(next))
+        pending.push(next);
+    }
+  }
+  for (const file of files)
+    if (file.startsWith("references/") && file.endsWith(".md") && !seen.has(file))
+      out.push(`${skill}/${file}: unreachable reference; link it from SKILL.md`);
+}
 function checkPackages(repo) {
   const out = [];
   const generated = generatedFiles(repo);
@@ -949,6 +972,7 @@ function checkPackages(repo) {
     }
     checkContent(dir, s.path, files, out);
     checkLinks(dir, s.path, files, out);
+    checkReferenceReachability(dir, s.path, files, out);
   }
   return out;
 }
@@ -1223,10 +1247,40 @@ function scanConsumers(repo, devDir, origin) {
   return out;
 }
 
+// ts/launcher-pin.ts
+import { readFileSync as readFileSync3 } from "fs";
+import { join as join7 } from "path";
+var PIN = /^# >>> getty-bun pin: generated, do not edit >>>\r?\n# version ([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\r?$/m;
+function compareLauncherPin(packagePin, installer) {
+  const latest = PIN.exec(installer)?.[1];
+  if (latest === undefined)
+    return "::warning::could not read a Bun pin from the downloaded agent-bun-runtime installer";
+  if (latest === packagePin)
+    return `latest launcher Bun pin ${latest} matches package.json`;
+  return `::warning::latest agent-bun-runtime launcher pins Bun ${latest}, but package.json pins ${packagePin}`;
+}
+function checkLauncherPin(root, installerPath) {
+  let packagePin;
+  try {
+    packagePin = JSON.parse(readFileSync3(join7(root, "package.json"), "utf8"))?.gettyBun?.bunVersion;
+  } catch {
+    return "::warning::could not read gettyBun.bunVersion from package.json";
+  }
+  if (typeof packagePin !== "string")
+    return "::warning::could not read gettyBun.bunVersion from package.json";
+  try {
+    return compareLauncherPin(packagePin, readFileSync3(installerPath, "utf8"));
+  } catch {
+    return "::warning::could not read the downloaded agent-bun-runtime installer";
+  }
+}
+
 // ts/skills.ts
 var USAGE = `usage: skills <command> [options]
 
   check                          every skill in all its places; exit 1 on a problem
+  check-launcher-pin FILE        compare package.json's Bun pin with a downloaded agent-bun-runtime installer;
+                                 prints a GitHub Actions warning on drift or unreadable input, exits 0
   build-scripts [--dry-run]      bundle script-src/<name>.ts into <skill>/scripts/<name>.js as script-src/scripts.json maps
                                  them, and set the hashes in MANIFEST.json and SHA256SUMS. Also removes orphan
                                  generated copies (those with the generated header) and their manifest entries.
@@ -1282,8 +1336,8 @@ function run(argv, out) {
     out(USAGE);
     return cmd ? 0 : 2;
   }
-  const root = resolve2(String(flags.get("--root") ?? join7(import.meta.dir, "..")));
-  const dev = resolve2(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join7(homedir(), "dev")));
+  const root = resolve2(String(flags.get("--root") ?? join8(import.meta.dir, "..")));
+  const dev = resolve2(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join8(homedir(), "dev")));
   const origin = flags.has("--origin");
   const repo = loadRepo(root);
   switch (cmd) {
@@ -1297,6 +1351,12 @@ function run(argv, out) {
         return 1;
       }
       out(`all listings consistent: ${r.skills} skills across ${r.groups} groups`);
+      return 0;
+    }
+    case "check-launcher-pin": {
+      if (args.length !== 1)
+        throw new Usage("check-launcher-pin needs the downloaded installer file");
+      out(checkLauncherPin(root, args[0]));
       return 0;
     }
     case "build-scripts": {

@@ -27,12 +27,12 @@ these rules have no US equivalent and getting them wrong is expensive for the st
 
 | Topic | File |
 |---|---|
-| Broadcasting licence (MStV), legal notice / Impressum (§5 DDG, §18 MStV), GDPR on stream | `references/germany-legal.md` |
-| Youth protection, age ratings, broadcast time slots (JMStV) | `references/germany-youth-protection.md` |
-| Ad labelling, sponsorships, gambling (§22 MStV, UWG, GlüStV) | `references/germany-advertising-and-gambling.md` |
-| Gewerbe, VAT/Kleinunternehmer, donations, W-8BEN, payouts | `references/germany-taxes-and-business.md` |
-| Music rights, GEMA, GVL, DMCA | `references/germany-music-and-copyright.md` |
-| Market size, scene, events, viewing habits, Du/Sie | `references/germany-market-and-culture.md` |
+| Broadcasting licence (MStV), legal notice / Impressum (§5 DDG, §18 MStV), GDPR on stream | [references/germany-legal.md](references/germany-legal.md) |
+| Youth protection, age ratings, broadcast time slots (JMStV) | [references/germany-youth-protection.md](references/germany-youth-protection.md) |
+| Ad labelling, sponsorships, gambling (§22 MStV, UWG, GlüStV) | [references/germany-advertising-and-gambling.md](references/germany-advertising-and-gambling.md) |
+| Gewerbe, VAT/Kleinunternehmer, donations, W-8BEN, payouts | [references/germany-taxes-and-business.md](references/germany-taxes-and-business.md) |
+| Music rights, GEMA, GVL, DMCA | [references/germany-music-and-copyright.md](references/germany-music-and-copyright.md) |
+| Market size, scene, events, viewing habits, Du/Sie | [references/germany-market-and-culture.md](references/germany-market-and-culture.md) |
 
 Austria and Switzerland differ from Germany on most of these; each file says where. None of it
 is legal advice — the files state the law and the authorities' guidance, and flag where a
@@ -42,18 +42,18 @@ Steuerberater, Rechtsanwalt or Landesmedienanstalt has to be asked.
 
 | Topic | File |
 |---|---|
-| Account, identity, metadata, roles, first stream | `references/channel-setup.md` |
-| Encoder, bitrate, Enhanced Broadcasting, Dual Format, scenes, network | `references/broadcasting-and-obs.md` |
-| Discovery Feed, clips, categories, tags, raids, the growth funnel | `references/discovery-and-growth.md` |
-| Overlays, run of show, segments, failure drills | `references/stream-design-and-run-of-show.md` |
-| Chat modes, Channel Points, Power-Ups, emotes, mods, guests | `references/community-and-chat.md` |
-| Subs, Bits, Hype Trains, sponsorships, Drops, splits, payouts | `references/monetization.md` |
-| AutoMod, Shield Mode, hate raids, policy strikes | `references/moderation-and-safety.md` |
-| Helix, EventSub, PubSub deprecation, bots, tooling | `references/developer-and-tools.md` |
-| Formats: gaming, coding, IRL, music, talk, subathons | `references/content-types.md` |
-| Metrics, what they mean, the review loop | `references/analytics.md` |
-| Terms | `references/glossary.md` |
-| Every dated fact with its source | `references/sources.md` |
+| Account, identity, metadata, roles, first stream | [references/channel-setup.md](references/channel-setup.md) |
+| Encoder, bitrate, Enhanced Broadcasting, Dual Format, scenes, network | [references/broadcasting-and-obs.md](references/broadcasting-and-obs.md) |
+| Discovery Feed, clips, categories, tags, raids, the growth funnel | [references/discovery-and-growth.md](references/discovery-and-growth.md) |
+| Overlays, run of show, segments, failure drills | [references/stream-design-and-run-of-show.md](references/stream-design-and-run-of-show.md) |
+| Chat modes, Channel Points, Power-Ups, emotes, mods, guests | [references/community-and-chat.md](references/community-and-chat.md) |
+| Subs, Bits, Hype Trains, sponsorships, Drops, splits, payouts | [references/monetization.md](references/monetization.md) |
+| AutoMod, Shield Mode, hate raids, policy strikes | [references/moderation-and-safety.md](references/moderation-and-safety.md) |
+| Helix, EventSub, PubSub deprecation, bots, tooling | [references/developer-and-tools.md](references/developer-and-tools.md) |
+| Formats: gaming, coding, IRL, music, talk, subathons | [references/content-types.md](references/content-types.md) |
+| Metrics, what they mean, the review loop | [references/analytics.md](references/analytics.md) |
+| Terms | [references/glossary.md](references/glossary.md) |
+| Every dated fact with its source | [references/sources.md](references/sources.md) |
 
 Templates: `templates/obs-scene-collection.md` · `templates/run-of-show.md` ·
 `templates/stream-checklist.md`

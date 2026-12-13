@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - bin/skills check verifies that every reference Markdown page is linked,
+    directly or transitively, from SKILL.md; CI warns when the current
+    agent-bun-runtime launcher has a different Bun pin.
   - CI on push and pull request: GitHub Actions runs bin/skills check,
     typecheck, test and check-dist on the pinned Bun.
   - bin/skills check verifies skill packages: MANIFEST.json and SHA256SUMS

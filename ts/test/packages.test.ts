@@ -83,10 +83,10 @@ describe("package check: MANIFEST.json", () => {
 
   test("a file in scope that the manifest does not list is reported", () => {
     const root = pkg();
-    put(root, `${ONE}/references/new.md`, "new\n");
+    put(root, `${ONE}/new.md`, "new\n");
     const found = about(root, ONE);
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatch(/references\/new\.md.*not listed/);
+    expect(found[0]).toMatch(/new\.md.*not listed/);
   });
 
   test("a file the manifest excludes, bytecode caches and the manifest itself are not in scope", () => {
@@ -301,6 +301,7 @@ describe("package check: relative links", () => {
     put(root, "beta/three/templates/deep/row.md", row);
     expect(about(root, "beta/three")).toEqual([]);
     put(root, "beta/three/references/row.md", row);
+    put(root, "beta/three/SKILL.md", `${skillText("three")}See [the row](references/row.md).\n`);
     put(root, "beta/three/templates-not/row.md", row);
     const found = about(root, "beta/three");
     expect(found).toHaveLength(2);
@@ -315,6 +316,57 @@ describe("package check: relative links", () => {
     const found = about(root, ONE);
     expect(found).toHaveLength(1);
     expect(found[0]).toMatch(/leaves the skill/);
+  });
+});
+
+describe("package check: reference reachability", () => {
+  const unreachable = (file: string) => `${ONE}/${file}: unreachable reference; link it from SKILL.md`;
+
+  test("a direct SKILL.md link reaches its reference but not an orphan", () => {
+    const root = fixture();
+    put(root, `${ONE}/SKILL.md`, `${skillText("one")}See [the direct reference](references/direct.md).\n`);
+    put(root, `${ONE}/references/direct.md`, "# Direct\n");
+    put(root, `${ONE}/references/orphan.md`, "# Orphan\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/orphan.md")]);
+  });
+
+  test("a reachable reference can link transitively to another reference", () => {
+    const root = fixture();
+    put(root, `${ONE}/SKILL.md`, `${skillText("one")}See [the overview](references/overview.md).\n`);
+    put(root, `${ONE}/references/overview.md`, "See [the detail](deep/detail.md).\n");
+    put(root, `${ONE}/references/deep/detail.md`, "# Detail\n");
+    put(root, `${ONE}/references/orphan.md`, "# Orphan\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/orphan.md")]);
+  });
+
+  test("a cycle of references terminates after reaching both files", () => {
+    const root = fixture();
+    put(root, `${ONE}/SKILL.md`, `${skillText("one")}See [A](references/a.md).\n`);
+    put(root, `${ONE}/references/a.md`, "See [B](b.md).\n");
+    put(root, `${ONE}/references/b.md`, "See [A](a.md).\n");
+    put(root, `${ONE}/references/orphan.md`, "# Orphan\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/orphan.md")]);
+  });
+
+  test("an orphan reference is named", () => {
+    const root = fixture();
+    put(root, `${ONE}/references/orphan.md`, "# Orphan\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/orphan.md")]);
+  });
+
+  test("a link that appears only in code does not reach a reference", () => {
+    const root = fixture();
+    put(root, `${ONE}/SKILL.md`, `${skillText("one")}\n\`[inline](references/code-only.md)\`\n\n\`\`\`md\n[fenced](references/code-only.md)\n\`\`\`\n`);
+    put(root, `${ONE}/references/code-only.md`, "# Code only\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/code-only.md")]);
+  });
+
+  test("a nested reference with a query and fragment is reachable", () => {
+    const root = fixture();
+    put(root, `${ONE}/SKILL.md`, `${skillText("one")}See [the nested reference](references/guides/nested.md?view=full#part).\n`);
+    put(root, `${ONE}/references/guides/nested.md`, "# Nested\n");
+    put(root, `${ONE}/references/guides/orphan.md`, "# Orphan\n");
+    expect(about(root, ONE)).toEqual([unreachable("references/guides/orphan.md")]);
   });
 });
 

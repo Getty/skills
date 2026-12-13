@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { bump } from "./bump.js";
 import { check } from "./check.js";
 import { type Consumer, scanConsumers } from "./consumers.js";
+import { checkLauncherPin } from "./launcher-pin.js";
 import { loadRepo, version } from "./model.js";
 import { rehash } from "./packages.js";
 import { buildScripts } from "./scripts.js";
@@ -12,6 +13,8 @@ import { buildScripts } from "./scripts.js";
 const USAGE = `usage: skills <command> [options]
 
   check                          every skill in all its places; exit 1 on a problem
+  check-launcher-pin FILE        compare package.json's Bun pin with a downloaded agent-bun-runtime installer;
+                                 prints a GitHub Actions warning on drift or unreadable input, exits 0
   build-scripts [--dry-run]      bundle script-src/<name>.ts into <skill>/scripts/<name>.js as script-src/scripts.json maps
                                  them, and set the hashes in MANIFEST.json and SHA256SUMS. Also removes orphan
                                  generated copies (those with the generated header) and their manifest entries.
@@ -81,6 +84,11 @@ export function run(argv: string[], out: (line: string) => void): number {
         return 1;
       }
       out(`all listings consistent: ${r.skills} skills across ${r.groups} groups`);
+      return 0;
+    }
+    case "check-launcher-pin": {
+      if (args.length !== 1) throw new Usage("check-launcher-pin needs the downloaded installer file");
+      out(checkLauncherPin(root, args[0] as string));
       return 0;
     }
     case "build-scripts": {

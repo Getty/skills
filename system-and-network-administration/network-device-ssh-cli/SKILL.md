@@ -33,7 +33,7 @@ scripts/netcli.py --profile ios … --json "show version" > version.json
 
 ## Working method
 
-1. Probe what the device offers: `ssh -vv user@host 2>&1 | grep -E 'their offer|kex:|host key'`. The "their offer:" line names the algorithms you must enable (see references/legacy-ssh.md).
+1. Probe what the device offers: `ssh -vv user@host 2>&1 | grep -E 'their offer|kex:|host key'`. The "their offer:" line names the algorithms you must enable (see [references/legacy-ssh.md](references/legacy-ssh.md)).
 2. Pin the host key once (`ssh-keyscan -t rsa host >> ~/.ssh/known_hosts` or `StrictHostKeyChecking=accept-new`) so the driver never answers a yes/no prompt blindly on a changed key.
 3. Put the per-host options into `~/.ssh/config` (`Host` stanza) so interactive use and the driver agree.
 4. Run read-only `show` commands first; keep write operations (`configure terminal`, `copy run start`) as explicit separate calls with their own prompt expectations.

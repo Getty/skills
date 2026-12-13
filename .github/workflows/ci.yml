@@ -43,6 +43,16 @@ jobs:
           test "$(command -v bun)" = "$BUN_SLOT/bin/bun"
           bun --version
 
+      - name: Warn when the latest launcher Bun pin changes
+        run: |
+          installer=$(mktemp)
+          trap 'rm -f "$installer"' EXIT
+          if curl --connect-timeout 10 --max-time 30 -fsSL https://github.com/Getty/agent-bun-runtime/releases/latest/download/install.sh > "$installer"; then
+            bin/skills check-launcher-pin "$installer"
+          else
+            echo "::warning::could not download the latest agent-bun-runtime installer; skipped launcher Bun pin check"
+          fi
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 

@@ -160,6 +160,6 @@ Two separate concepts: **(1) app streaming** (app runs on the server, client see
 
 | Topic | File |
 |---|---|
-| Provision parameters, DNS backend comparison, Kerberos/FSMO/SYSVOL/time, functional level, multi-DC + SYSVOL rsync recipe, backup/restore | references/provisioning.md |
-| Complete member `smb.conf`, POSIX vs. NT ACLs, all VFS modules, idmap in depth, home shares/roaming/FSLogix, client join (winbind vs SSSD) | references/fileserver.md |
-| Full option matrix (A1–D3), phased recommendation phases 0–3, cost traps, Windows client 1-session limit | references/software-deployment.md |
+| Provision parameters, DNS backend comparison, Kerberos/FSMO/SYSVOL/time, functional level, multi-DC + SYSVOL rsync recipe, backup/restore | [references/provisioning.md](references/provisioning.md) |
+| Complete member `smb.conf`, POSIX vs. NT ACLs, all VFS modules, idmap in depth, home shares/roaming/FSLogix, client join (winbind vs SSSD) | [references/fileserver.md](references/fileserver.md) |
+| Full option matrix (A1–D3), phased recommendation phases 0–3, cost traps, Windows client 1-session limit | [references/software-deployment.md](references/software-deployment.md) |
