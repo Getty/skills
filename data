@@ -1,0 +1,30 @@
+---
+claimed_at: 2026-12-13T00:18:49Z
+claimed_by: skills-release-manager
+class: standard
+completed: 2026-12-13T00:18:49Z
+created: 2026-12-12T06:14:42Z
+id: 12
+priority: low
+started: 2026-12-12T21:06:55Z
+status: done
+tags:
+- skills
+- manager
+title: 'bin/skills check: references reachable from SKILL.md (dropped validate_* check)'
+updated: 2026-12-13T00:18:49Z
+---
+
+The per-skill validators replaced by the generic package check (k6) also checked that every references/*.md is reachable from SKILL.md through Markdown links; bin/skills check does not. The k2 worker and reviewer judged it the one dropped check that matters. Decide: add it to check (with the known exceptions) or drop it for good. The 650-word budget and required-file lists stay dropped.
+
+2026-12-12 21:18 Implementation step started from the accepted 2026-12-12 brief: tests first for direct and transitive reference reachability, cycles, orphaned files, code-only links and nested references; full diff will be reviewed before commit.
+
+2026-12-12 21:28 Root cause confirmed: ts/packages.ts checks every relative Markdown target for breakage but does not traverse from SKILL.md or report unvisited references/**/*.md. Planned paths are skills-worker-owned.
+
+2026-12-12 22:58 Implemented transitive references/**/*.md reachability from SKILL.md using the existing Markdown parser; updated seven reference maps with links. Focused packages test: 45 pass. Real-tree source check and final bin/skills check: 132 skills, 19 groups. Also found an unrelated untracked spine-engineering/ folder; I did not inspect or change it.
+
+2026-12-12 23:01 Ready for review: added transitive Markdown reference reachability from SKILL.md, test coverage for direct/transitive/cycle/orphan/code/nested cases, and linked the 62 real orphaned references. Verified with PINNED_BUN test ./ts/test/packages.test.ts (45 pass), PINNED_BUN ts/skills.ts check, and final bin/skills check (132 skills, 19 groups).
+
+Independent review PASS for k12: reviewed ts/packages.ts, ts/test/packages.test.ts and the 62 links added across seven SKILL.md files against the brief and full working-tree diff. Verified bin/skills check (132 skills, 19 groups), pinned-Bun package test (45 pass), full test (216 pass), typecheck, check-dist, build-scripts --dry-run, and git diff --check. No k12 findings.
+
+2026-12-13 00:18 Committed 57f2522b05fa42f0badaa13b92a09a849dc0bb8d: bin/skills: check reference reachability and launcher pin (k12, k14). Final checks passed: bin/skills check, pinned Bun typecheck/test/check-dist, build-scripts dry-run, and git diff --check HEAD~2..HEAD.
