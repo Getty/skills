@@ -1,0 +1,46 @@
+---
+claimed_at: 2026-12-13T00:19:10Z
+claimed_by: skills-release-manager
+class: standard
+completed: 2026-12-13T00:19:10Z
+created: 2026-12-12T21:07:01Z
+id: 14
+priority: high
+started: 2026-12-13T00:19:10Z
+status: done
+tags:
+- scripts
+- getty-bun
+- ci
+title: 'Apply pilot decisions: fidelity rule, launcher pin warning, agent install
+  fallback'
+updated: 2026-12-13T00:19:10Z
+---
+
+Getty accepted the pilot recommendations on 2026-12-12. Make parsed output on realistic inputs the required fidelity bar; document exotic-input differences in scripts/README.md. Add a CI warning when the latest agent-bun-runtime launcher pins a different Bun than package.json. Add the inspect-then-run installer fallback for agents to generated references/scripts.md. Tests first, docs and Changes included.
+
+Implementation: CLAUDE.md and skills-core carry the same realistic-fixture fidelity rule. Added a bounded CI-only latest-installer download, check-launcher-pin warning command, and generated inspect-then-run POSIX and PowerShell fallbacks. Focused launcher-pin and scripts-page tests passed; the final full suite reported 216 pass, and bin/skills check, typecheck, check-dist and build-scripts dry-run passed.
+
+Independent review found two important gaps: the worker agent still imposed a stricter byte-for-byte rule, and the workflow test did not require non-fatal curl handling. Fix round 1 removed the contradictory worker instruction and added a scoped assertion that the curl download line ends with || true. Mutation proof: temporarily removing the suffix made the focused launcher-pin test fail with 4 pass and 1 expected failure; restoring it produced 5 pass and 0 fail. Final checks again passed: bin/skills check (132 skills across 19 groups), pinned-Bun typecheck, full test (216 pass), check-dist, build-scripts dry-run and git diff --check. Ready for scoped re-review.
+
+Scoped fix-round-1 re-review: finding 1 ADDRESSED in .claude/agents/skills-worker.md:15-16. Finding 2 NOT ADDRESSED in ts/test/launcher-pin.test.ts:51-57: independent whole-file toContain assertions do not require || true on the curl line itself. Verification passed: focused launcher-pin test 5/5, bin/skills check, typecheck, full test 216/216, and git diff --check. No new fix breakage observed. Claim released in review for correction.
+
+2026-12-12 23:42 Fix round 2/5 started: replace the broad workflow assertions with a curl-line-specific assertion that requires the non-fatal suffix.
+
+2026-12-12 23:43 Root cause verified: the workflow test checks curl options and || true independently across the full file, so a different line can satisfy the suffix assertion. I will replace only the worker-owned test assertion with one that selects the download curl line and requires its own || true suffix, then run the requested mutation proof and checks.
+
+2026-12-12 23:46 Fix round 2: ts/test/launcher-pin.test.ts now selects the curl download line by command and installer URL, then requires that exact line to end with || true; a separate string elsewhere cannot satisfy it. Mutation proof: removing the suffix from the CI curl line gave 4 pass, 1 fail; targeted restoration gave 5 pass, 0 fail. Final green: bin/skills check (132 skills across 19 groups), pinned Bun typecheck, full test (216 pass, 0 fail), check-dist, build-scripts --dry-run, and git diff --check. Scratch report not edited because its path has no skills-worker ownership.
+
+Fix round 2 scoped re-review: ADDRESSED. ts/test/launcher-pin.test.ts:54-58 selects the curl installer-download line by command and URL, then requires that exact line to end with || true; an unrelated occurrence cannot satisfy it. No new fix-diff breakage found. Verified: focused launcher-pin test 5/5, bin/skills check, typecheck, full test 216/216, check-dist, build-scripts dry-run, and git diff --check.
+
+2026-12-13 00:01 Final review fix wave started: a failed partial curl transfer can leave a parseable prefix and be misreported as a successful pin match. Add a deterministic offline regression and preserve download status separately from parser output.
+
+2026-12-13 00:03 Root cause confirmed: the CI curl command masks a nonzero download with || true and always invokes the parser. A failed transfer can leave a parseable pin prefix, which then produces a normal match. Adding an offline workflow-execution regression that simulates that partial failed download before changing the workflow.
+
+2026-12-13 00:07 Final fix wave: added an offline workflow-execution regression whose fake downloader writes a parseable pin prefix then exits nonzero. Before the fix it failed with normal match output (4 pass, 1 fail); the workflow now branches on curl status, warns and skips check-launcher-pin on failure, preserving the temporary file and time limits. Focused test is green (5 pass); check, pinned-Bun typecheck, full test (216 pass), check-dist, build-scripts dry-run, and diff check are green.
+
+2026-12-13 00:08 Final fix wave ready for review: failed partial downloads now emit a GitHub warning and never invoke check-launcher-pin. Offline regression is red-to-green (4 pass/1 fail before, 5 pass after); bin/skills check, pinned-Bun typecheck, full test (216 pass), check-dist, build-scripts dry-run, and diff check passed.
+
+Scoped final-fix re-review: ADDRESSED. .github/workflows/ci.yml branches on curl status: a partial failed transfer warns, exits 0, and skips check-launcher-pin; a successful transfer still invokes it. ts/test/launcher-pin.test.ts deterministically executes the extracted step offline with a failing fake curl and verifies no parser call. No Critical/Important fix-wave breakage found. Verified focused test 5/5, bin/skills check, pinned typecheck, full test 216/216, check-dist, build-scripts dry-run, and git diff --check.
+
+2026-12-13 00:19 Committed 57f2522b05fa42f0badaa13b92a09a849dc0bb8d for the manager and CI launcher-pin work and dbb7400919a3a5619f600204e6a4b2d533aae790 for the fidelity contract and installer fallback. Final checks passed: bin/skills check, pinned Bun typecheck/test/check-dist, build-scripts dry-run, and git diff --check HEAD~2..HEAD.
