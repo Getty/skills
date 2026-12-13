@@ -1,0 +1,27 @@
+---
+claimed_at: 2026-12-13T01:48:26Z
+claimed_by: skills
+class: standard
+completed: 2026-12-13T01:48:34Z
+created: 2026-12-12T21:07:07Z
+id: 15
+priority: high
+started: 2026-12-13T01:48:34Z
+status: done
+tags:
+- scripts
+- storytold
+- getty-bun
+title: Port storytold craft helpers to one getty-bun core script
+updated: 2026-12-13T01:48:34Z
+---
+
+Port the three duplicated Python helpers from the 12 craft skills to a single generated JavaScript helper in storytold-craft/storytold-craft. It has subcommands/parameters that load each sibling craft skill's profile/recipe. The 12 craft skills call the neighboring core skill and require it beside them. Remove Python copies; fold validate_collection.py checks into bin/skills check; windowsHide true for child processes and never detached on Windows; compare parsed outputs and exit behavior on realistic inputs, documenting exotic deviations.
+
+Implementation started from the approved brief: parallel TDD work on the craft helper CLI and collection validation, followed by serialized integration, review, and local commits.
+
+Parallel TDD cores completed: the craft helper CLI source/tests and the collection validator source/tests are green in targeted runs. Shared generation, documentation, removals, launcher probes, and full checks are now being integrated serially.
+
+Review round 1 found five brief-relevant gaps. All five now have regression coverage and are integrated; full checks pass (239 tests). Scoped re-review is starting.
+
+2026-12-13 01:48 Committed e2f78b8: storytold-craft ports shared helpers to getty-bun. bin/skills check, typecheck, 239 tests, check-dist and build-scripts --dry-run passed.
