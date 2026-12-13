@@ -4,23 +4,23 @@
   "files": [
     {
       "path": "LICENSE.md",
-      "sha256": "b5f0498b8d3e6b8ca3246fbf550d8229593fe25f63bb09c0f29be63037a13620",
-      "bytes": 1462
+      "sha256": "73c140806c0ea6cf9f96a9d2bdc8c48429d69aa5cecd1715abb1a7b0602b3c74",
+      "bytes": 1465
     },
     {
       "path": "README.md",
-      "sha256": "d4ea1c7d110e3c56d6486d951fbf9394106d6c3f45fc0a3f24bd890f5c9a4d79",
-      "bytes": 2625
+      "sha256": "6a1ae2995dfbd553d21c40d74ecac7d6bcdbe4288a804af95be95a1e8f5fc67c",
+      "bytes": 2743
     },
     {
       "path": "SKILL.md",
-      "sha256": "b96087689af261f6063bbbc06137d1dcaada19b2fdf39d8577d69c00aa825d30",
-      "bytes": 3346
+      "sha256": "4e7bbe78a0a234361d7506c36a43f0978245750bf106f0838732944ed08ecea8",
+      "bytes": 3607
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "ddfd49eb1aff9fce8d72ef263ed3004a3a12daa756afc893e0d6d53a5e960be8",
-      "bytes": 1263
+      "sha256": "af94ce18ffa1d4237f2e2535db9cebca8e5b4390a974585b94ec7d6894f55c83",
+      "bytes": 1262
     },
     {
       "path": "assets/runtime-profile.json",
@@ -44,8 +44,8 @@
     },
     {
       "path": "references/agent-evaluation.md",
-      "sha256": "664f9e5ea90dd876957a69e676d85b9d9522d720b9a9f6d3bc997c4e4c7481b4",
-      "bytes": 2857
+      "sha256": "fffff1b437b10fbef1ad5802222eab6632d4ef0c13beee7a83bb23ad9973c4bd",
+      "bytes": 2858
     },
     {
       "path": "references/cli-grammar-matrix.md",
@@ -83,6 +83,11 @@
       "bytes": 2817
     },
     {
+      "path": "references/scripts.md",
+      "sha256": "cb25957a54d26c4e484fbb24fdaeb0d86c22718f55af743c90db2d1dc722b86e",
+      "bytes": 1846
+    },
+    {
       "path": "references/source-evidence-and-updates.md",
       "sha256": "6d567b9bb942d9594c37c1e2549ed1b787de526ae78da7a997c4dd9110a5c5d3",
       "bytes": 3066
@@ -91,6 +96,16 @@
       "path": "references/sources.md",
       "sha256": "51527ed5877bc5e4014fdf90d323009ad024849a0a147726fd4d04bd8edc1882",
       "bytes": 4709
+    },
+    {
+      "path": "scripts/README.md",
+      "sha256": "e96fcb818bd2c5374ee22aec513d8c6e4f210b651326941ee96321a1012a30ac",
+      "bytes": 1443
+    },
+    {
+      "path": "scripts/craft_helper.js",
+      "sha256": "0415d0e6177a752b08b963629c4165cb083a51a089205463e74b0163bfb7cd7a",
+      "bytes": 26591
     },
     {
       "path": "tests/evaluation-cases.json",

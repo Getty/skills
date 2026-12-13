@@ -4,13 +4,13 @@
   "files": [
     {
       "path": "LICENSE.md",
-      "sha256": "b5f0498b8d3e6b8ca3246fbf550d8229593fe25f63bb09c0f29be63037a13620",
-      "bytes": 1462
+      "sha256": "73c140806c0ea6cf9f96a9d2bdc8c48429d69aa5cecd1715abb1a7b0602b3c74",
+      "bytes": 1465
     },
     {
       "path": "README.md",
-      "sha256": "d03a84246e75eb465b61867e3906a753b4db6a271bf142047cccd19f2f6da8a4",
-      "bytes": 1988
+      "sha256": "018978e4728a3ce0c44a663025fc5babf280bc81cce8f115e9e83ba84b2baf23",
+      "bytes": 1998
     },
     {
       "path": "SKILL.md",
@@ -19,8 +19,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "9da9c335d687bcd7fda81561d956f579b62f3c81fbded33f53098c43c65fb41e",
-      "bytes": 1253
+      "sha256": "61b0d2810350f6978e13dee0e94e40531abe2a94924e30bb02cc3609edf700b2",
+      "bytes": 1252
     },
     {
       "path": "assets/runtime-profile.json",

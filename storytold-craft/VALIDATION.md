@@ -2,11 +2,11 @@
 
 ## Executed here
 
-The original Python helper suite passed **32 synthetic tests** on Linux. Tests cover bounded stdout/stderr capture, timeouts, literal argument passing without a shell, exclusive file creation, MCP initialization and pagination, notifications, invalid JSON, wrong response IDs, duplicate/missing schemas, repeated cursors, unsupported protocol revisions, unoffered client capabilities, plan-only behavior, mock recipe execution, original-file preservation and stopping on first failure.
+The shared getty-bun helper suite uses synthetic local subprocesses. It covers bounded stdout/stderr capture, timeouts, literal argument passing without a shell, exclusive file creation, MCP initialization and metadata lists, plan-only behavior, mock recipe execution, original-file preservation and stopping on first failure. It does not establish editor feature correctness.
 
-The mocks are local Python subprocesses. They are not Storytold applications and do not establish editor feature correctness. See [the raw test log](validation/helper-tests.log).
+`bin/skills check` validates the collection's JSON/JSONL, frontmatter, word ceiling, local links, source identifiers, recipes, evaluation cases, generated bundle, script page, and per-file SHA-256 manifests. It reports findings directly; no standalone collection report is kept.
 
-The offline collection validator checks JSON/JSONL and Python syntax, frontmatter, the 650-word SKILL ceiling, local links, skill independence, source identifiers, case structure, byte-identical copied helpers and per-file SHA-256 manifests. See [the machine-readable report](validation/report.json).
+The installed `getty-bun` launcher ran both helper subcommands against CADCraft and DeckCraft profiles with temporary synthetic binaries and output directories. That launcher evidence does not establish Craft application behavior.
 
 ## Not executed here
 
@@ -21,8 +21,8 @@ The 47 source records include relevant documentation, selected implementation ex
 ## Reproduce
 
 ```sh
-python tools/validate_collection.py .
-python -m unittest discover -s tools -p test_helpers.py -v
+bin/skills check
+bun test script-src/craft_helper.test.ts
 ```
 
-Each skill's `MANIFEST.json` lists every file of its folder except itself, so a modified skill needs that manifest regenerated before the validator passes. The validator prints to stdout unless `--report` is requested; the stored report was rewritten on 2026-10-13, after the skill folders moved from `skills/` up into the group directory and the collection-level manifest was dropped. Python bytecode caches are excluded from inventory.
+Each skill's `MANIFEST.json` lists every file of its folder except itself, so a modified skill needs `bin/skills rehash <group>/<skill>` before `bin/skills check` passes. Generated bundles and script pages are refreshed with `bin/skills build-scripts`.

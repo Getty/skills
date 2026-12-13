@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { checkPackages } from "./packages.js";
 import { checkScripts } from "./scripts.js";
+import { checkStorytoldCollection } from "./storytold.js";
 import { type Manifest, type Repo, slurp, version } from "./model.js";
 
 /** The file with the "Every skill" tables; the group table stays in README.md. */
@@ -92,6 +93,7 @@ export function check(repo: Repo): Checked {
     if (top !== undefined && top !== v) out.push(`Changes: latest release is ${top}, ${repo.codex.file} says ${v}`);
   }
   out.push(...checkScripts(repo));
+  out.push(...checkStorytoldCollection(repo));
   out.push(...checkPackages(repo));
   return { problems: out, skills: repo.skills.length, groups: repo.groups.length };
 }

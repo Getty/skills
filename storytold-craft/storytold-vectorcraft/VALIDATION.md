@@ -5,8 +5,8 @@ Source review date: 2026-10-12. Product: VectorCraft.
 | Check | Status and scope |
 |---|---|
 | Relevant source/documentation review | Performed; exact limits in references/sources.md and assets/sources.json. Not a complete code audit. |
-| Package syntax, links and structure | Validated by the collection's offline package checker; root validation report records results. |
-| Bundled helper unit tests | 32 synthetic tests passed on Linux/Python; copied helpers are byte-identical. No Craft app or provider was used. |
+| Package syntax, links and structure | Validated by `bin/skills check`, which reports package syntax, links, and structure directly. |
+| Shared helper unit tests | The core getty-bun helper uses synthetic local subprocesses for bounded capture, MCP metadata, plan-only, recipe, timeout, and failure coverage. No Craft app or provider was used. |
 | Installed Craft CLI | Not found on this build environment's PATH; application workflow not run. |
 | Application CLI/MCP smoke recipe | Source-reviewed recipe included; not executed against the actual application. |
 | Save/reopen, rendering, media/formula/security fidelity | Not tested against the application here. |

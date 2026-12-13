@@ -1,7 +1,7 @@
 // @bun
 // ts/skills.ts
 import { homedir } from "os";
-import { join as join8, resolve as resolve2 } from "path";
+import { join as join9, resolve as resolve3 } from "path";
 
 // ts/bump.ts
 import { join as join2 } from "path";
@@ -184,8 +184,8 @@ ${line}` + after;
 }
 
 // ts/check.ts
-import { existsSync as existsSync4 } from "fs";
-import { join as join5 } from "path";
+import { existsSync as existsSync5 } from "fs";
+import { join as join6 } from "path";
 
 // ts/packages.ts
 import { existsSync as existsSync3, lstatSync, readdirSync as readdirSync3, readFileSync as readFileSync2, writeFileSync as writeFileSync3 } from "fs";
@@ -1043,6 +1043,286 @@ function rehash(repo, names, all, dryRun) {
   return { changes: [...writes.keys()].map((rel) => `${dryRun ? "would update" : "update"} ${rel}`), problems: [] };
 }
 
+// ts/storytold.ts
+import { existsSync as existsSync4, lstatSync as lstatSync2, readdirSync as readdirSync4, readFileSync as readFileSync3 } from "fs";
+import { dirname as dirname2, extname as extname2, join as join5, relative, resolve as resolve2, sep as sep2 } from "path";
+var GROUP = "storytold-craft";
+var REQUIRED = [
+  "SKILL.md",
+  "README.md",
+  "VALIDATION.md",
+  "LICENSE.md",
+  "MANIFEST.json",
+  "references/sources.md",
+  "assets/runtime-profile.json",
+  "assets/sources.json",
+  "tests/evaluation-cases.json"
+];
+var BINARY_SUFFIXES = new Set([".ttf", ".otf", ".woff", ".woff2", ".ttc", ".exe", ".dll", ".so", ".dylib"]);
+var SCHEME2 = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function isFile(path) {
+  try {
+    return lstatSync2(path).isFile();
+  } catch {
+    return false;
+  }
+}
+function isWithin(path, root) {
+  return path === root || path.startsWith(root + sep2);
+}
+function rel(root, path) {
+  return relative(root, path).split(sep2).join("/");
+}
+function json(path) {
+  try {
+    return JSON.parse(readFileSync3(path, "utf8"));
+  } catch {
+    return;
+  }
+}
+function wordCount(text) {
+  const words = text.trim().split(/\s+/);
+  return words[0] ? words.length : 0;
+}
+function sourceIds(value, label, out) {
+  if (!isRecord(value) || !Array.isArray(value.sources)) {
+    out.push(`${label}: sources ledger has no sources array`);
+    return new Set;
+  }
+  const ids = new Set;
+  for (const source of value.sources) {
+    if (!isRecord(source) || !("id" in source)) {
+      out.push(`${label}: source ledger entry has no id`);
+      continue;
+    }
+    ids.add(source.id);
+  }
+  return ids;
+}
+function checkProfile(skill, dir, out) {
+  const label = `${GROUP}/${skill}`;
+  const profile = json(join5(dir, "assets/runtime-profile.json"));
+  const sources = json(join5(dir, "assets/sources.json"));
+  if (profile === undefined || sources === undefined)
+    return;
+  const ids = sourceIds(sources, label, out);
+  if (!isRecord(profile)) {
+    out.push(`${label}: runtime profile is not a JSON object`);
+    return;
+  }
+  if (!Array.isArray(profile.source_ids)) {
+    out.push(`${label}: runtime profile has no source_ids array`);
+  } else {
+    for (const id of profile.source_ids) {
+      if (!ids.has(id))
+        out.push(`${label}: runtime profile references unknown source '${String(id)}'`);
+    }
+  }
+  if (!profile.operator_cli_verified)
+    return;
+  const recipePath = join5(dir, "assets/cli-example.json");
+  if (!isFile(recipePath)) {
+    out.push(`${label}: missing assets/cli-example.json for an operator-verified CLI`);
+    return;
+  }
+  const recipe = json(recipePath);
+  if (!isRecord(recipe)) {
+    out.push(`${label}: cli example is not a JSON object`);
+    return;
+  }
+  if (!Array.isArray(recipe.steps) || !recipe.steps.length) {
+    out.push(`${label}: cli example has no steps`);
+  } else {
+    recipe.steps.forEach((step, i) => {
+      if (!isRecord(step) || !Array.isArray(step.argv) || !step.argv.length || step.argv.some((arg) => typeof arg !== "string")) {
+        out.push(`${label}: cli example step ${i + 1} has no non-empty string argv`);
+      }
+    });
+  }
+  if (!Array.isArray(recipe.source_ids)) {
+    out.push(`${label}: cli example has no source_ids array`);
+  } else {
+    for (const id of recipe.source_ids) {
+      if (!ids.has(id))
+        out.push(`${label}: cli example references unknown source '${String(id)}'`);
+    }
+  }
+}
+function checkEvaluations(skill, dir, out) {
+  const label = `${GROUP}/${skill}`;
+  const cases = json(join5(dir, "tests/evaluation-cases.json"));
+  if (!isRecord(cases))
+    return;
+  if (cases.status !== "not_run_with_real_agent")
+    out.push(`${label}: evaluation status must be 'not_run_with_real_agent'`);
+  if (!Array.isArray(cases.cases)) {
+    out.push(`${label}: evaluation cases has no cases array`);
+    return;
+  }
+  const seen = new Set;
+  for (const [index, testCase] of cases.cases.entries()) {
+    if (!isRecord(testCase)) {
+      out.push(`${label}: evaluation case is not a JSON object`);
+      continue;
+    }
+    if (!("id" in testCase)) {
+      out.push(`${label}: evaluation case ${index + 1} has no id`);
+      continue;
+    }
+    const id = testCase.id;
+    if (seen.has(id))
+      out.push(`${label}: duplicate evaluation case '${String(id)}'`);
+    seen.add(id);
+    for (const key of ["prompt", "must_demonstrate", "must_not"]) {
+      if (!testCase[key])
+        out.push(`${label}: evaluation case '${String(id)}' has an empty ${key}`);
+    }
+  }
+}
+function checkSkill(root, skill, out) {
+  const dir = join5(root, GROUP, skill);
+  const label = `${GROUP}/${skill}`;
+  for (const file of REQUIRED)
+    if (!isFile(join5(dir, file)))
+      out.push(`${label}: missing ${file}`);
+  const skillFile = join5(dir, "SKILL.md");
+  if (isFile(skillFile)) {
+    const text = slurp(skillFile);
+    const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+    const frontmatter = block && /^name: ([a-z0-9-]+)\r?\ndescription: ([^\r\n]+)(?:\r?\n|$)/.exec(block[1]);
+    if (!frontmatter)
+      out.push(`${label}/SKILL.md: frontmatter must begin with name and description`);
+    else {
+      if (frontmatter[1] !== skill)
+        out.push(`${label}/SKILL.md: frontmatter name '${frontmatter[1]}' does not match the directory`);
+      try {
+        const description = JSON.parse(frontmatter[2]);
+        if (typeof description !== "string" || !description.trim())
+          throw new Error("empty");
+      } catch {
+        out.push(`${label}/SKILL.md: frontmatter description must be a non-empty JSON string`);
+      }
+    }
+    const words = wordCount(text);
+    if (words > 650)
+      out.push(`${label}/SKILL.md: ${words} words exceeds 650-word ceiling`);
+  }
+  const references = join5(dir, "references");
+  if (existsSync4(references)) {
+    for (const entry of readdirSync4(references).sort()) {
+      if (!entry.endsWith(".md") || entry === "scripts.md")
+        continue;
+      const file = join5(references, entry);
+      if (isFile(file) && !slurp(file).includes("**Read when:**"))
+        out.push(`${label}/references/${entry}: no Read when routing`);
+    }
+  }
+  checkProfile(skill, dir, out);
+  checkEvaluations(skill, dir, out);
+}
+function ownerOf(path, root, skills) {
+  return skills.find((skill) => isWithin(path, join5(root, skill)));
+}
+function checkMarkdown(root, file, skills, out) {
+  const text = slurp(file).replace(/```[\s\S]*?```/g, "");
+  for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const raw = match[1];
+    if (SCHEME2.test(raw))
+      continue;
+    const target = raw.split("#", 1)[0];
+    if (!target)
+      continue;
+    const resolved = resolve2(dirname2(file), target);
+    const label = `${GROUP}/${rel(root, file)}`;
+    const allowedSharedAsset = file === join5(root, "README.md") && isWithin(resolved, join5(dirname2(root), "assets")) && existsSync4(resolved);
+    if (!isWithin(resolved, root) && !allowedSharedAsset) {
+      out.push(`${label}: local link escapes collection: ${raw}`);
+      continue;
+    }
+    if (!existsSync4(resolved))
+      out.push(`${label}: broken local link: ${raw}`);
+    const owner = ownerOf(file, root, skills);
+    if (owner && !isWithin(resolved, join5(root, owner)))
+      out.push(`${label}: cross-skill dependency: ${raw}`);
+  }
+}
+function walk(root, dir, skills, out) {
+  for (const entry of readdirSync4(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = join5(dir, entry.name);
+    const label = `${GROUP}/${rel(root, file)}`;
+    if (entry.isSymbolicLink()) {
+      out.push(`${label}: symlink not allowed`);
+      continue;
+    }
+    if (entry.isDirectory()) {
+      walk(root, file, skills, out);
+      continue;
+    }
+    if (!entry.isFile())
+      continue;
+    const extension = extname2(entry.name).toLowerCase();
+    if (BINARY_SUFFIXES.has(extension))
+      out.push(`${label}: font or application binary must not be bundled`);
+    const inSkill = ownerOf(file, root, skills) !== undefined;
+    if (extension === ".json" && !inSkill && json(file) === undefined)
+      out.push(`${label}: not valid JSON`);
+    if (extension === ".jsonl") {
+      const lines = readFileSync3(file, "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (line.trim() && !line.trimStart().startsWith("#") && jsonText(line) === undefined)
+          out.push(`${label}: line ${i + 1} is not valid JSON`);
+      });
+    }
+    if (extension === ".md")
+      checkMarkdown(root, file, skills, out);
+  }
+}
+function jsonText(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return;
+  }
+}
+function countManifests(dir) {
+  let count = 0;
+  for (const entry of readdirSync4(dir, { withFileTypes: true })) {
+    if (entry.isSymbolicLink())
+      continue;
+    const path = join5(dir, entry.name);
+    if (entry.isDirectory())
+      count += countManifests(path);
+    else if (entry.isFile() && entry.name === "MANIFEST.json")
+      count++;
+  }
+  return count;
+}
+function checkStorytoldCollection(repo) {
+  if (!repo.groups.includes(GROUP))
+    return [];
+  const root = join5(repo.root, GROUP);
+  const skills = readdirSync4(root).filter((entry) => entry.startsWith("storytold-")).filter((entry) => {
+    try {
+      return lstatSync2(join5(root, entry)).isDirectory();
+    } catch {
+      return false;
+    }
+  }).sort();
+  const out = [];
+  if (skills.length !== 16)
+    out.push(`${GROUP}: expected 16 skill directories, found ${skills.length}`);
+  const manifests = countManifests(root);
+  if (manifests !== 16)
+    out.push(`${GROUP}: expected 16 independent skill manifests, found ${manifests}`);
+  for (const skill of skills)
+    checkSkill(repo.root, skill, out);
+  walk(root, root, skills, out);
+  return out;
+}
+
 // ts/check.ts
 var SKILLS_DOC = "docs/skills.md";
 var esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1058,15 +1338,15 @@ function checkManifest(repo, m, out) {
     if (seen.has(entry))
       out.push(`${m.file}: lists '${entry}' twice`);
     seen.add(entry);
-    if (!existsSync4(join5(repo.root, entry, "SKILL.md")))
+    if (!existsSync5(join6(repo.root, entry, "SKILL.md")))
       out.push(`${m.file}: lists '${entry}', which has no SKILL.md`);
   }
 }
 function check(repo) {
   const out = [];
-  const root = slurp(join5(repo.root, "README.md"));
-  const everyFile = join5(repo.root, SKILLS_DOC);
-  const every = existsSync4(everyFile) ? slurp(everyFile) : "";
+  const root = slurp(join6(repo.root, "README.md"));
+  const everyFile = join6(repo.root, SKILLS_DOC);
+  const every = existsSync5(everyFile) ? slurp(everyFile) : "";
   const listed = {
     claude: new Set(repo.claude.skills),
     codex: new Set(repo.codex.skills)
@@ -1079,7 +1359,7 @@ function check(repo) {
     else if (Number(row[1]) !== skills.length) {
       out.push(`README.md: group table says ${row[1]} for '${group}', found ${skills.length}`);
     }
-    const groupReadme = slurp(join5(repo.root, group, "README.md"));
+    const groupReadme = slurp(join6(repo.root, group, "README.md"));
     for (const skill of skills) {
       const name = skill.name;
       if (!new RegExp(`^#{2,3}\\s+\\[${esc(name)}\\]\\(${esc(name)}/SKILL\\.md\\)`, "m").test(groupReadme)) {
@@ -1111,20 +1391,21 @@ function check(repo) {
   if (repo.codex.data && v === undefined)
     out.push(`${repo.codex.file}: no version`);
   if (v !== undefined) {
-    const changes = existsSync4(join5(repo.root, "Changes")) ? slurp(join5(repo.root, "Changes")) : "";
+    const changes = existsSync5(join6(repo.root, "Changes")) ? slurp(join6(repo.root, "Changes")) : "";
     const top = /^(\d+\.\d+\.\d+)[ \t]/m.exec(changes)?.[1];
     if (top !== undefined && top !== v)
       out.push(`Changes: latest release is ${top}, ${repo.codex.file} says ${v}`);
   }
   out.push(...checkScripts(repo));
+  out.push(...checkStorytoldCollection(repo));
   out.push(...checkPackages(repo));
   return { problems: out, skills: repo.skills.length, groups: repo.groups.length };
 }
 
 // ts/consumers.ts
 import { spawnSync as spawnSync2 } from "child_process";
-import { existsSync as existsSync5, readdirSync as readdirSync4, statSync as statSync2 } from "fs";
-import { join as join6 } from "path";
+import { existsSync as existsSync6, readdirSync as readdirSync5, statSync as statSync2 } from "fs";
+import { join as join7 } from "path";
 var SOURCE_URL = /github\.com[/:]Getty\/skills(?:\.git)?\/?$/i;
 function git(dir, ...args) {
   const r = spawnSync2("git", ["-C", dir, ...args], { encoding: "utf8" });
@@ -1132,8 +1413,8 @@ function git(dir, ...args) {
 }
 function configText(dir, origin) {
   if (!origin) {
-    const file = join6(dir, ".claude/skilletor.json");
-    return existsSync5(file) ? slurp(file) : undefined;
+    const file = join7(dir, ".claude/skilletor.json");
+    return existsSync6(file) ? slurp(file) : undefined;
   }
   const head = git(dir, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")?.trim() ?? "origin/main";
   return git(dir, "show", `${head}:.claude/skilletor.json`);
@@ -1153,8 +1434,8 @@ function parseSpec(raw, defaultType) {
   return { type, pattern: head, source: raw.slice(at + 1) };
 }
 function ruleNames(repo) {
-  const dir = join6(repo.root, "rules");
-  return existsSync5(dir) ? readdirSync4(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
+  const dir = join7(repo.root, "rules");
+  return existsSync6(dir) ? readdirSync5(dir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)) : [];
 }
 function expand(repo, c, spec, rules, trail) {
   const names = repo.skills.map((s) => s.name);
@@ -1229,9 +1510,9 @@ function readConsumer(repo, name, text) {
 }
 function scanConsumers(repo, devDir, origin) {
   const out = [];
-  for (const name of readdirSync4(devDir).sort()) {
-    const dir = join6(devDir, name);
-    if (dir === repo.root || !existsSync5(join6(dir, ".git")))
+  for (const name of readdirSync5(devDir).sort()) {
+    const dir = join7(devDir, name);
+    if (dir === repo.root || !existsSync6(join7(dir, ".git")))
       continue;
     try {
       if (!statSync2(dir).isDirectory())
@@ -1248,8 +1529,8 @@ function scanConsumers(repo, devDir, origin) {
 }
 
 // ts/launcher-pin.ts
-import { readFileSync as readFileSync3 } from "fs";
-import { join as join7 } from "path";
+import { readFileSync as readFileSync4 } from "fs";
+import { join as join8 } from "path";
 var PIN = /^# >>> getty-bun pin: generated, do not edit >>>\r?\n# version ([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\r?$/m;
 function compareLauncherPin(packagePin, installer) {
   const latest = PIN.exec(installer)?.[1];
@@ -1262,14 +1543,14 @@ function compareLauncherPin(packagePin, installer) {
 function checkLauncherPin(root, installerPath) {
   let packagePin;
   try {
-    packagePin = JSON.parse(readFileSync3(join7(root, "package.json"), "utf8"))?.gettyBun?.bunVersion;
+    packagePin = JSON.parse(readFileSync4(join8(root, "package.json"), "utf8"))?.gettyBun?.bunVersion;
   } catch {
     return "::warning::could not read gettyBun.bunVersion from package.json";
   }
   if (typeof packagePin !== "string")
     return "::warning::could not read gettyBun.bunVersion from package.json";
   try {
-    return compareLauncherPin(packagePin, readFileSync3(installerPath, "utf8"));
+    return compareLauncherPin(packagePin, readFileSync4(installerPath, "utf8"));
   } catch {
     return "::warning::could not read the downloaded agent-bun-runtime installer";
   }
@@ -1336,8 +1617,8 @@ function run(argv, out) {
     out(USAGE);
     return cmd ? 0 : 2;
   }
-  const root = resolve2(String(flags.get("--root") ?? join8(import.meta.dir, "..")));
-  const dev = resolve2(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join8(homedir(), "dev")));
+  const root = resolve3(String(flags.get("--root") ?? join9(import.meta.dir, "..")));
+  const dev = resolve3(String(flags.get("--dev") ?? process.env.SKILLS_DEV_DIR ?? join9(homedir(), "dev")));
   const origin = flags.has("--origin");
   const repo = loadRepo(root);
   switch (cmd) {

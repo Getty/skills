@@ -1,6 +1,7 @@
 ---
 name: storytold-soundcraft
 description: "Use when editing, mixing or bouncing multitrack audio with SoundCraft — soundcraft-cli or its MCP server, sessions, source media, routing, automation, offline bounces, or a SoundCraft session that fails."
+compatibility: Agent with local file access and getty-bun. The shared helper is in the same-scope adjacent `storytold-craft` core skill.
 ---
 
 # SoundCraft: AI operation
@@ -38,7 +39,7 @@ Do not load this folder wholesale. Read the matching topic and consult source/ru
 
 ## Local helpers
 
-`capture_capabilities.py` records catalogs; `run_example.py` runs the authored smoke recipe. Both are in `scripts/`, plan-only until `--execute`, and are not sandboxes. Read the runtime reference first.
+The core skill beside this one carries `craft_helper.js`; it reads this skill's assets through `--skill-dir .`. Both subcommands plan until `--execute`, and neither is a sandbox. The core and this skill must be installed in the same scope. Read [the getty-bun commands and installation](references/scripts.md) and the runtime reference first.
 
 ## Evidence and independence
 

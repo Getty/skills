@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - Storytold craft skills use one generated getty-bun helper in the core skill
+    for capability capture and recipe examples; bin/skills check validates their
+    profiles, recipes and collection contracts.
   - spine-engineering adds character turnaround, layered gesture and prop-contact
     guidance while keeping unverified licensing, IK and inspector claims out.
   - Script ports preserve caller-visible behavior on realistic fixtures; generated

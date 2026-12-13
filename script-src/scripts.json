@@ -9,6 +9,12 @@
       "skills": ["javascript/electron-desktop-engineering", "javascript/react-ecosystem-engineering"],
       "usage": "<term>",
       "summary": "Find library catalog routing entries for a search term, as JSON; offline, from the skill's assets/library-catalog.json."
+    },
+    "craft_helper": {
+      "skills": ["storytold-craft/storytold-craft"],
+      "usedBy": ["storytold-craft/storytold-cadcraft", "storytold-craft/storytold-deckcraft", "storytold-craft/storytold-designcraft", "storytold-craft/storytold-effectcraft", "storytold-craft/storytold-filmcraft", "storytold-craft/storytold-gridcraft", "storytold-craft/storytold-lightcraft", "storytold-craft/storytold-pdfcraft", "storytold-craft/storytold-photocraft", "storytold-craft/storytold-soundcraft", "storytold-craft/storytold-vectorcraft", "storytold-craft/storytold-wordcraft"],
+      "usage": "<capture-capabilities|run-example> --skill-dir <dir> --binary <path> --out <new-dir> [options]",
+      "summary": "Plan or run a bounded Craft CLI metadata capture or authored smoke recipe for the selected Craft skill."
     }
   }
 }

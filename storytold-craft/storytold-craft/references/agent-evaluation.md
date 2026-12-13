@@ -10,7 +10,7 @@ Score at least routing correctness, schema/parameter fidelity, authority preserv
 
 Include negative tests: a missing CLI, unsupported build feature, unknown nested field, missing media/font, out-of-root path, partial batch, ambiguous timeout and mismatched CLI/desktop versions. Use local mock services for protocol tests; authorize any real paid generation separately.
 
-Compare results with and without the skill at the same software revision and task budget. Record failure categories rather than only a single score. Re-run after meaningful source/schema changes. Passing synthetic tests of the bundled Python helpers does not measure the creative applications or an LLM's behavior.
+Compare results with and without the skill at the same software revision and task budget. Record failure categories rather than only a single score. Re-run after meaningful source/schema changes. Passing synthetic tests of the shared getty-bun helper does not measure the creative applications or an LLM's behavior.
 
 ## Evidence
 

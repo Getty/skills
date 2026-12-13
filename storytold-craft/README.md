@@ -193,30 +193,24 @@ GUI does not put a compatible CLI on `PATH`.
 
 A `SKILL.md` under 650 words that routes into `references/` by task, a source
 ledger and a runtime profile under `assets/`, a verification-record schema with an
-example, and `tests/evaluation-cases.json`. The twelve editor skills add
-`scripts/`: `capture_capabilities.py` records the binary's command catalog and,
-optionally, its headless MCP tool list; `run_example.py` runs the skill's smoke
-recipe on a copy of one explicit input. Both print a plan until `--execute` is
-given, never call a shell, and are not sandboxes.
+example, and `tests/evaluation-cases.json`. The twelve editor skills use one
+getty-bun `craft_helper.js`, generated only in the adjacent `storytold-craft` core
+skill. It reads the caller's own profile or recipe through `--skill-dir .`, plans
+until `--execute`, never calls a shell, and is not a sandbox.
 
 ## Maintaining the group
 
 Beside the skills, the group keeps what holds them together:
 
-- `tools/` — the canonical copies of the three helper scripts and
-  `validate_collection.py`, which checks frontmatter, the word ceiling, local
-  links, skill independence, source identifiers, byte-identical helper copies and
-  each skill's `MANIFEST.json`.
 - [CAPABILITIES.json](CAPABILITIES.json) — machine-readable routing: per product
   the CLI, the catalog command and the hazards.
 - [SOURCES.json](SOURCES.json) — the 47 reviewed sources with their identities and
   the limits of each read.
-- [VALIDATION.md](VALIDATION.md) and [validation/](validation/report.json) — what
-  was executed and what was not.
+- [VALIDATION.md](VALIDATION.md) — what was executed and what was not.
 
 ```sh
-python tools/validate_collection.py .
-python -m unittest discover -s tools -p test_helpers.py -v
+bin/skills check
+bun test script-src/craft_helper.test.ts
 ```
 
 A skill's `MANIFEST.json` lists the hash of every file in its folder, so an edit to

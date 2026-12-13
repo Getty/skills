@@ -1,6 +1,7 @@
 ---
 name: storytold-craft
 description: "Use when a creative task needs a Storytold Craft application and it is unclear which one, or when work is split across several Craft editors — routing between products, comparing their CLIs and MCP servers, handing assets from one editor to another."
+compatibility: Agent with local file access and getty-bun. Craft skills that call this helper must be installed beside this core skill in the same scope.
 ---
 
 # Storytold Craft Overview: AI operation
@@ -36,6 +37,7 @@ Do not load this folder wholesale. Read the matching topic and consult source/ru
 | updating the skills or deciding how strong a claim can be | [Source evidence, version drift and collection maintenance](references/source-evidence-and-updates.md) |
 | testing whether the skills improve real agent behavior | [Fresh-agent evaluation and regression protocol](references/agent-evaluation.md) |
 | starting an integration or evaluating an automation claim | [Integration and evidence boundaries](references/runtime-and-evidence.md) |
+| running the shared Craft metadata or smoke helper | [getty-bun helper commands](references/scripts.md) |
 | verifying claims, exact source identities or version drift | [Sources and review boundaries](references/sources.md) |
 
 ## Evidence and independence

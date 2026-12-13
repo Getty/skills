@@ -4,23 +4,23 @@
   "files": [
     {
       "path": "LICENSE.md",
-      "sha256": "b5f0498b8d3e6b8ca3246fbf550d8229593fe25f63bb09c0f29be63037a13620",
-      "bytes": 1462
+      "sha256": "73c140806c0ea6cf9f96a9d2bdc8c48429d69aa5cecd1715abb1a7b0602b3c74",
+      "bytes": 1465
     },
     {
       "path": "README.md",
-      "sha256": "66d243f957d1e06a1106bfec8138bd87b91b03f04abc16257af413d3bc49ff43",
-      "bytes": 2161
+      "sha256": "403b5ff6f019e928f1d50008bc556a3d251697f8f78054dbb913298461fcee2d",
+      "bytes": 2175
     },
     {
       "path": "SKILL.md",
-      "sha256": "f38445268da4fa4344213271402c12dd0928dc8acf7c3b27ed6eefb11f6c3b64",
-      "bytes": 3226
+      "sha256": "b0c25bf7e7c4a8d8ff1b0c54c151c16d2305fedbe82525d8b1641aa211e3df27",
+      "bytes": 3503
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "1aa094ed0620bfc5da1a108496551ab53936779e0c3e747fdabdddd9d3713342",
-      "bytes": 1325
+      "sha256": "56f2f52206fdd0017f3490fdc0d9b726726e861f1720dd5c86b40196c72a918d",
+      "bytes": 1390
     },
     {
       "path": "assets/cli-example.json",
@@ -69,8 +69,13 @@
     },
     {
       "path": "references/runtime-and-evidence.md",
-      "sha256": "a498c8c792059445b2f256996b5cdbda0d24cbf4672c214894a1b88a9101f454",
-      "bytes": 4124
+      "sha256": "2ebde47abc30964b498d957030ad57d230dd5e8b7a9acfb2b8ea844fb0bcb25a",
+      "bytes": 4315
+    },
+    {
+      "path": "references/scripts.md",
+      "sha256": "86ab84ab34e753550028f5e328b9df02a309d5a0a32b915db4292986c650e3ad",
+      "bytes": 2100
     },
     {
       "path": "references/source-health-and-portability.md",
@@ -81,21 +86,6 @@
       "path": "references/sources.md",
       "sha256": "e9a6b133f3c4cf8fe363a5413a95125e9ebd41100295e7fb54b272e9657171cf",
       "bytes": 1292
-    },
-    {
-      "path": "scripts/capture_capabilities.py",
-      "sha256": "7535996877f78b90a3f2028fd180b5b5802e742d1492513e4529e6c5cb340190",
-      "bytes": 17788
-    },
-    {
-      "path": "scripts/run_example.py",
-      "sha256": "368ddfb47d7fdc88de425a5c472e4a68c844b3eec793e62db9da25d280f252fd",
-      "bytes": 7075
-    },
-    {
-      "path": "scripts/test_helpers.py",
-      "sha256": "120640e2ed4904dd1510b1f9f7c6d4dcfa989dc55d10db08038ef11cdc6ac2fa",
-      "bytes": 10472
     },
     {
       "path": "tests/evaluation-cases.json",

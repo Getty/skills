@@ -1,6 +1,6 @@
 # License and provenance
 
-The newly authored instructional synthesis and Python helper code in this bundle are provided under the MIT License below. Upstream Storytold applications, documentation, names and assets retain their own licenses and trademarks; linking to them does not relicense them or imply endorsement. No upstream binaries, font files or brand assets are bundled.
+The newly authored instructional synthesis and getty-bun helper code in this bundle are provided under the MIT License below. Upstream Storytold applications, documentation, names and assets retain their own licenses and trademarks; linking to them does not relicense them or imply endorsement. No upstream binaries, font files or brand assets are bundled.
 
 Copyright (c) 2026 Contributors to this skill collection
 

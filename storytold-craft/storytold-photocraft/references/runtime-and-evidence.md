@@ -6,12 +6,12 @@
 
 Use an explicitly selected trusted binary, inspect its catalog and choose headless or connected mode deliberately. Keep the executable hash, catalog responses and relevant source identity with the job. Source discovery does not establish runtime behavior; a catalog entry does not prove that a particular file is supported without loss.
 
-The bundled Python helpers require Python 3.10+ and only the standard library. Run them from this skill directory. They print a plan by default; **only `--execute` launches the native binary**. Paths below are placeholders for your own installation and new output directories.
+The shared getty-bun helper is in the adjacent `storytold-craft` core skill; both skills must be installed in the same scope. Run it from this skill directory. It prints a plan by default; **only `--execute` launches the native binary**. Paths below are placeholders for your own installation and new output directories.
 
 ```sh
-python scripts/capture_capabilities.py --binary /absolute/path/photocraft-cli --out /work/new-catalog --mcp
-python scripts/capture_capabilities.py --binary /absolute/path/photocraft-cli --out /work/new-catalog --mcp --execute
-python scripts/run_example.py --binary /absolute/path/photocraft-cli --out /work/new-smoke
+getty-bun ../storytold-craft/scripts/craft_helper.js capture-capabilities --skill-dir . --binary /absolute/path/photocraft-cli --out /work/new-catalog --mcp
+getty-bun ../storytold-craft/scripts/craft_helper.js capture-capabilities --skill-dir . --binary /absolute/path/photocraft-cli --out /work/new-catalog --mcp --execute
+getty-bun ../storytold-craft/scripts/craft_helper.js run-example --skill-dir . --binary /absolute/path/photocraft-cli --out /work/new-smoke
 ```
 
 For recipes with `input_required: true`, also provide `--input /work/source-file`. Inspect `assets/cli-example.json` before execution and append `--execute` only after approving it. The recipe is authored controller metadata, **not** a universal upstream Craft script format. Example results are not bundled as though executed.

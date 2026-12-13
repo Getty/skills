@@ -5,7 +5,7 @@ Source review date: 2026-10-12. Product: Craft Launcher.
 | Check | Status and scope |
 |---|---|
 | Relevant source/documentation review | Performed; exact limits in references/sources.md and assets/sources.json. Not a complete code audit. |
-| Package syntax, links and structure | Validated by the collection's offline package checker; root validation report records results. |
+| Package syntax, links and structure | Validated by `bin/skills check`, which reports package syntax, links, and structure directly. |
 | Bundled helper unit tests | No operator helper shipped for this integration-only/overview profile. |
 | Installed Craft CLI | No comparable operator CLI verified in this source review. |
 | Application CLI/MCP smoke recipe | Not applicable to a verified operator CLI in this profile. |

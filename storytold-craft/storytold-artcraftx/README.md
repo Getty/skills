@@ -17,4 +17,4 @@ Machine-readable records: [runtime profile](assets/runtime-profile.json), [sourc
 
 ## Validation boundary
 
-Read [VALIDATION.md](VALIDATION.md). Source-reviewed examples are not represented as application-tested. Python helper tests use synthetic subprocesses, not the editor. This skill is original instructional synthesis with linked primary sources, not an upstream-official skill or a redistribution of the application.
+Read [VALIDATION.md](VALIDATION.md). Source-reviewed examples are not represented as application-tested. Shared getty-bun helper tests use synthetic subprocesses, not the editor. This skill is original instructional synthesis with linked primary sources, not an upstream-official skill or a redistribution of the application.
