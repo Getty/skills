@@ -91,6 +91,8 @@ Use audio playback time as the cue clock. Interpolate continuous mouth controls 
 
 ## Combine equipment and prop interaction
 
+Use [Character interactions](character-interactions.md) for a worked reach, grip, sip and release with split hand art, emotion layers, interruptions and JSON checks.
+
 For clothing, compose category skins such as body, hair, coat, and accessories. Define precedence for placeholder collisions. For a held prop, use a skin attachment when it must participate in the skeleton draw order and deformation. Use an external engine object with a bone/point follower when it needs independent world interaction or physics. [R2][R5]
 
 Example lantern pickup:

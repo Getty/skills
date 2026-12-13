@@ -16,6 +16,10 @@ Start at the [official example gallery](https://esotericsoftware.com/spine-examp
 |---|---|---|
 | First load, locomotion, events | [Spineboy example](https://esotericsoftware.com/spine-examples-spineboy) | Bones, animations, event keys, pro versus essential export. |
 | Modular character customization | [Mix-and-match example](https://esotericsoftware.com/spine-examples-mix-and-match) | Skin categories, shared placeholders, dependencies. |
+| Replacement frames with smooth motion | [Alien](https://esotericsoftware.com/spine-examples-alien) | Slot attachment keys, a second layer and mesh deformation. |
+| Shallow turns and layered expressions | [Owl](https://esotericsoftware.com/spine-examples-owl) | Opposing head controls, eye layers and additive poses. |
+| Full direction changes | [Turnaround workflow](https://esotericsoftware.com/forum/d/12904-best-way-to-do-quotbackquot-and-quotfrontquot-on-the-same-character) | Pose storage, alignment and reuse of the same bones. |
+| Hand and prop interaction | [Holding Items](https://hi.esotericsoftware.com/blog/Holding-Items-Spine-Tips-10) | Ways to drive one hand or two hands from the item, or the item from the hand. |
 | Low-level rendering behavior | [Runtime demos](https://esotericsoftware.com/spine-demos) | Skeleton versus renderer versus interaction logic. |
 | Data versus application defect | [Skeleton Viewer](https://esotericsoftware.com/spine-skeleton-viewer) | Same export, same runtime family, isolated playback. |
 | Web implementation | [spine-ts packages/examples](https://github.com/EsotericSoftware/spine-runtimes/tree/4.3/spine-ts) | Pick one backend, not every package. |

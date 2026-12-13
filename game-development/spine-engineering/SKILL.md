@@ -1,6 +1,6 @@
 ---
 name: spine-engineering
-description: "Author, integrate, debug, and optimize Esoteric Software Spine 2D skeletal animation. Use for .spine projects, rigging, PSD/art imports, meshes and weights, IK/transform/path/physics constraints, 4.3 sliders, animation tracks and events, skins and equipment, JSON/binary/atlas exports, CLI pipelines, licensing/evaluation, and Spine runtimes in JavaScript/TypeScript, PixiJS, Phaser, React, Three.js, Canvas/WebGL, Player/Web Components, Unity, Unreal, Godot, native and mobile applications. Includes version-specific examples and asset preflight tooling."
+description: "Author, integrate, debug, and optimize Esoteric Software Spine 2D skeletal animation. Use for .spine projects, rigging, PSD/art imports, character part lists, multi-pose turnarounds, frame-by-frame inserts, attachment swaps, layered gestures and prop handoffs, meshes and weights, IK/transform/path/physics constraints, 4.3 sliders, animation tracks and events, skins and equipment, JSON/binary/atlas exports, CLI pipelines, licensing/evaluation, and Spine runtimes in JavaScript/TypeScript, PixiJS, Phaser, React, Three.js, Canvas/WebGL, Player/Web Components, Unity, Unreal, Godot, native and mobile applications. Includes version-specific examples and asset preflight tooling."
 ---
 
 # Spine Engineering
@@ -22,6 +22,8 @@ Build an explicit contract between artwork, exported data, runtime, renderer, an
 | Trial, local evaluation, authoring editions, distribution | [Licensing and evaluation](references/licensing-evaluation.md) |
 | Cutout art, PSD tags/origin, imports/reimports | [Art preparation](references/editor-art-import.md) |
 | Bones, slots, control architecture, props, 2.5D | [Rigging](references/editor-rigging.md) |
+| What to draw, multi-view characters, hybrid animation, sharing a rig | [Character parts and turnarounds](references/character-turnarounds.md) |
+| Grip, sip, handoff, emotional variants, conflicting tracks | [Character interactions](references/character-interactions.md) |
 | Mesh topology, binding, weights, deform, linked meshes | [Meshes and weights](references/editor-meshes-weights.md) |
 | IK, transform, path, physics, sliders, constraint order | [Constraints](references/editor-constraints.md) |
 | Clip design, curves, timing, loops, authoring events | [Animation authoring](references/editor-animation.md) |

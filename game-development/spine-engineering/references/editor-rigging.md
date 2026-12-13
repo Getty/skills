@@ -28,6 +28,8 @@ Treat setup pose work as structural work. Make animation experiments in animate 
 
 ## Build a rig around required actions
 
+For multiple views or new hand shapes, plan [which drawings to reuse or replace](character-turnarounds.md). For contact across several tracks, follow the [timed cup example](character-interactions.md).
+
 Start with three acceptance actions, for example “walk, talk while seated, hand an object to another character.” Build only the controls necessary to make these readable. This proposed side-view rig illustrates separation of controls and deforming parts:
 
 | Bone | Parent | Intended responsibility |
