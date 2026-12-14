@@ -47,6 +47,7 @@ start it). Verification is the kit's `ack-team check`.
 - committer when "the folder is a Getty hub, ~/dev/<domain>-developer": main
 - publish_gate: on
 - outside_input: on
+- settings_guard: none
 - sources: getty=Getty/skills, karr=Getty/karr
 - bundles: getty-house
 - bundles when "dist.ini exists": getty-cpan-dist
@@ -67,6 +68,9 @@ Why the sheet reads as it does:
 
 - `publish_gate`, `outside_input` and `sources` repeat the kit's defaults on purpose: they
   hold Getty's choice if the public kit's defaults move.
+- `settings_guard: none`: Getty agents work without term- or pattern-based project permission
+  blockers; behavioral rules and role ownership retain responsibility for publication, releases
+  and destructive work, so `.claude/settings.json` needs no dialog.
 - The coordinator has no row: it stays read-only with `kanban-issues-karr-coordination`
   alone, which the kit gives it with karr; it works no card itself.
 - `"dist.ini exists"`, not the signal `perl`: the kit's `perl` signal also fires on a bare
