@@ -1,0 +1,37 @@
+---
+claimed_at: 2026-12-14T21:10:46Z
+claimed_by: skills
+class: standard
+completed: 2026-12-14T21:10:51Z
+created: 2026-12-14T20:15:09Z
+id: 19
+priority: high
+started: 2026-12-14T21:10:51Z
+status: done
+tags:
+- hugo
+- web
+- skills
+title: Add and optimize Hugo and Getty Hugo site skills
+updated: 2026-12-14T21:10:51Z
+---
+
+Import the two reviewed drafts from incoming into a new web group: hugo as the current reference and getty-hugo-site as Getty's house convention. Verify version-sensitive claims against primary docs, fix the baseline/API issues, test retrieval and behavior, update all listings/manifests, then remove the incoming copy. Brief: agent-developer/docs/briefs/2026-12-14-skills-hugo-import.md.
+
+2026-12-14 20:19 Read the binding brief and began the required primary-source check. Current Hugo docs confirm languageCode is deprecated in favour of locale and show the page.html lookup form; I am now inventorying and screening the untrusted drafts before writing.
+
+2026-12-14 20:29 Implemented the web group candidate: two bounded skills, historical migration reference, group image, listings, and both plugin manifests. Fixed the pipeline guard, render/list explanation, front-matter migration method, image-pin shell commands, and evidence boundaries. Both skill bodies are under 150 lines; target hardlink counts are 1. Fresh agent GREEN/routing verification remains for the main agent as directed.
+
+2026-12-14 20:32 Verification complete: bin/skills check passed (134 skills, 20 groups); claude plugin validate . passed with warnings for missing version, root CLAUDE.md, bin/, and icon; pinned Bun typecheck passed; pinned Bun test passed (240 pass, 0 fail); check-dist passed. The bare bun typecheck command first failed because bun is absent from PATH, then the required pinned runtime was located and used. PII scan found three personal domains only in the untrusted draft description; none were imported. Incoming remains intact. Do not hand off yet: fresh GREEN/routing verification is reserved for the main agent.
+
+Sonnet implementation complete; documented baseline migration and both routing scenarios pass with a fresh agent. Repository checks passed on pinned Bun; ready for independent Opus review.
+
+Opus review found three Important issues: Bash quoting, single.html support classification, and an overbroad routing description. Fix round 1 started.
+
+2026-12-14 20:59 Fix round 1 root cause confirmed from the binding review: the development block has an unmatched single quote inside a parameter-expansion error message. I will change only the three named product files, classify page.html and single.html correctly, and narrow pure Getty-convention routing.
+
+2026-12-14 21:02 Fix round 1 complete: repaired the development-block quoting; documented page.html as current kind-specific and layouts/single.html as still-supported standard fallback; narrowed pure Getty Docker/.hugo-version/CI routing to getty-hugo-site. Verified both full shell blocks with bash -n, git diff --check, and bin/skills check (134 skills across 20 groups). Report: .superpowers/sdd/2026-12-14-skills-hugo-import/task-1-report.md
+
+Fix round 1 complete: all three Opus findings addressed, fresh Sonnet GREEN passes, and focused Opus re-review reports no new breakage. Exact candidate checks are green.
+
+2026-12-14 21:10 Committed reviewed k19 candidate as 3243154 (web: add Hugo reference and site conventions).
