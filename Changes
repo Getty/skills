@@ -1,6 +1,7 @@
 Revision history for skills
 
 {{$NEXT}}
+  - Add Hugo and Getty Hugo-site skills with migration and Docker build guidance.
   - The Getty agent-team preset opts out of project settings guards.
   - Storytold craft skills use one generated getty-bun helper in the core skill
     for capability capture and recipe examples; bin/skills check validates their

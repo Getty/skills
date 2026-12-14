@@ -33,6 +33,7 @@ smart-home/	skills-worker
 social-media/	skills-worker
 storytold-craft/	skills-worker
 system-and-network-administration/	skills-worker
+web/	skills-worker
 script-src/	skills-worker
 .github/	skills-worker
 bin/	skills-worker

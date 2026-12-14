@@ -141,6 +141,8 @@
     "./system-and-network-administration/rex",
     "./system-and-network-administration/samba-active-directory",
     "./system-and-network-administration/ssl-tls-pki",
-    "./system-and-network-administration/storage-engineering"
+    "./system-and-network-administration/storage-engineering",
+    "./web/getty-hugo-site",
+    "./web/hugo"
   ]
 }

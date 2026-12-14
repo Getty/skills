@@ -229,3 +229,10 @@ covers, and when to load it.
 | [samba-active-directory](../system-and-network-administration/samba-active-directory/SKILL.md) | Samba AD DCs and member file servers: provisioning, DNS, FSMO, SYSVOL, client joins, ACLs |
 | [ssl-tls-pki](../system-and-network-administration/ssl-tls-pki/SKILL.md) | TLS, public Web PKI, private CAs, ACME and mTLS — design, operation, debugging |
 | [storage-engineering](../system-and-network-administration/storage-engineering/SKILL.md) | Storage from the access contract and failure model: block, file, object, HA, DR, backup, Kubernetes, sizing |
+
+## [web](../web/README.md)
+
+| Skill | What it is |
+|---|---|
+| [getty-hugo-site](../web/getty-hugo-site/SKILL.md) | Getty Hugo sites: Docker image pins, repository layout, CI and deployment boundaries; routes Hugo internals to hugo |
+| [hugo](../web/hugo/SKILL.md) | Hugo configuration, templates, Pipes, multilingual output, modules, themes and evidence-led migrations |
