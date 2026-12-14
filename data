@@ -1,0 +1,32 @@
+---
+class: standard
+completed: 2026-12-14T05:25:30Z
+created: 2026-12-14T05:12:58Z
+id: 16
+priority: high
+started: 2026-12-14T05:25:30Z
+status: done
+tags:
+- authoring
+- preset
+- ack
+- tdd
+title: Getty preset opts out of settings guards
+updated: 2026-12-14T05:25:30Z
+---
+
+Implement the agent-developer brief 2026-12-14-getty-agent-team-no-settings-guards.md. In authoring/getty-agent-team/SKILL.md add the exact answer settings_guard: none and briefly explain that Getty agents rely on behavioral rules and role ownership rather than term/pattern-based project permission blockers. Add no broad allow entries. TDD: first add and run a focused contract test that fails because the answer is absent, then make the minimal source-skill change and prove green. Worker-owned paths: authoring/getty-agent-team/SKILL.md and a focused test under ts/test/. Do not edit installed copies or Changes. The package has no hash manifest, so report that no rehash is needed. Checks: targeted test; bin/skills check; bun run build; bun run typecheck; bun run test; bun run check-dist. Hand to review with the red/green evidence and proposed Changes line. No commit or code push by the worker.
+
+2026-12-14 05:14 Started: read the brief and k16; the shared working tree was clean before changes. I will add a focused static Answer-sheet contract test, record its expected RED failure, then make the minimal source-skill edit.
+
+2026-12-14 05:15 TDD RED recorded with pinned Bun:  exited 1, 0 pass/1 fail. The focused static contract test failed exactly because the Answer sheet did not contain ; it also rejects Answer-sheet , , , or / entries. Removing or changing the exact line, or adding any of those permission-list answers, will break it.
+
+2026-12-14 05:15 Correction to prior note (its quoting dropped literals): pinned Bun command /home/getty/.getty/runtimes/bun/1.4.5/linux-x64-baseline/bin/bun test ts/test/getty-agent-team.test.ts exited 1 (0 pass, 1 fail). Expected failure: Expected to contain "- settings_guard: none"; received the Answer sheet without that line. The test also rejects Answer-sheet permissions.ask, permissions.deny, permissions.allow, or allow/allowlist entries. Removing or changing the exact line, or adding those permission lists, fails it.
+
+2026-12-14 05:18 Implementation and verification complete: added the exact Answer-sheet line settings_guard: none and a concise Why bullet in authoring/getty-agent-team/SKILL.md. Added ts/test/getty-agent-team.test.ts, which statically pins that line and rejects Answer-sheet permissions.ask, permissions.deny, permissions.allow, or allow/allowlist entries. Targeted green test: 1 pass, 0 fail. bin/skills check passed (132 skills across 19 groups); pinned Bun build, typecheck, full test (240 pass, 0 fail), and check-dist all passed; git diff --check passed. No manifest exists in authoring/getty-agent-team, so no rehash was needed. The current agent-construction-kit has no implemented settings_guard contract, so this is not claimed as end-to-end behavior. Proposed Changes: Set the Getty agent-team preset to opt out of project settings guards. Proposed commit subject: authoring/getty-agent-team: opt out of settings guards (k16).
+
+Ready for review: completed source-only preset change and focused static contract test. TDD RED was witnessed because settings_guard: none was absent; targeted GREEN is 1 pass, 0 fail. Full required checks pass: bin/skills check, pinned Bun build, typecheck, test (240 pass), and check-dist; git diff --check passes. No skill manifest, Changes edit, commit, or code push.
+
+Sol-Reviewer verdict: READY with no findings. Independently passed bin/skills check; pinned Bun build, typecheck, full test (240 pass), and check-dist; focused test and git diff --check also passed. End-to-end ACK behavior remains outside this card because the provider contract is not yet implemented.
+
+2026-12-14 05:25 Committed locally as 7c81bd9 (authoring/getty-agent-team: opt out of settings guards (k16)). Fresh git diff --check and bin/skills check passed; post-commit main is ahead of origin by one commit.
