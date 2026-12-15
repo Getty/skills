@@ -246,6 +246,11 @@ Revision history for skills
   - hermes-plugin-engineering covers the install scan verdicts and
     --force, re-pinning a --ref install, the Desktop install dialog, the
     60-character skill index row, and a tool contract test without a model.
+  - getty-perl-core and getty-perl-distribution: Path::Tiny, JSON::MaybeXS
+    and localized YAML::XS booleans are the target forms, migrated where code
+    or a requirement is touched; every CPAN-capable dist declares its minimum
+    Perl, resolved as minimum_perl (template placeholder) and checked in the
+    built META.json; the sibling rule no longer overrides getty-perl-core.
 
 0.11.0    2026-11-25 02:32:08Z
   - New group agent-plugins with getty-bun-integration: integrating Getty's shared

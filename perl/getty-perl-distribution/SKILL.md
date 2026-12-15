@@ -17,6 +17,7 @@ Create or polish a Perl distribution matching Getty's workspace conventions.
 | `module`    | colon-form (`WWW::Foo`) — derived from `dist` by `s/-/::/g`; `module_path` is its path form (`WWW/Foo`) |
 | `abstract`  | one-line `# ABSTRACT:` from the first non-empty existing `lib/**/*.pm`, else ask |
 | `copyright_year` | current year |
+| `minimum_perl` | oldest Perl the dist consciously supports, e.g. `5.018`. Existing dist: an explicit project statement, else the CI/smoke matrix and the existing requirement; syntax and deps must carry it and the test runs on exactly that perl. No deliberate product statement, or evidence that conflicts → stop and report an open decision — never guess, never search downward. New dist: required input, ask for it |
 | `irc`       | optional. Only a real channel: an `irc =` line from a sibling `p5-*` `dist.ini` in the same topic cluster, else ask the user — never make one up |
 
 `author`, `copyright_holder` and `license` are fixed — see *dist.ini header*.
@@ -38,8 +39,11 @@ same shape, same layout). Match its layout exactly:
 - Any additional `t/NN-*.t` the author convention calls for (often `10-*`, `20-*` topical tests)
 - `.github/workflows/ci.yml` — the sibling's, else the fallback template (*CI workflow*)
 
-Do NOT diverge from the sibling's style even if it feels outdated. Workspace
-consistency beats "modern best practice."
+Copy the sibling's layout and project shape, never a pattern that contradicts
+`getty-perl-core` (`IO::All`, direct JSON backends, `'0'` or comparator
+requirements, a missing `requires 'perl'`): `getty-perl-core` takes precedence
+over the sibling. Workspace consistency beats "modern best
+practice" everywhere else.
 
 ## Test file conventions
 
@@ -140,6 +144,10 @@ git add LICENSE
 
 Then run `dzil test` inside the dist directory and surface the output. Do NOT
 `dzil release` unless the user explicitly asks.
+
+Run `dzil build`, then read `prereqs.runtime.requires.perl` from the built
+distribution's `META.json` and compare it exactly to `minimum_perl`. Do not
+duplicate the prerequisite in `dist.ini`.
 
 ## Related
 
