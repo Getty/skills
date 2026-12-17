@@ -3,6 +3,10 @@ Revision history for skills
 {{$NEXT}}
   - getty-developer-hub leaves this public library: hub layout and the hub
     register are internal and now live in a private source.
+  - New skill getty-proxmox-pool with the getty-bun tool pve_pool: list, status,
+    start, stop, snapshot, rollback and linked clone for the VMs of one Proxmox
+    VE pool through an API token. Pool membership and an optional vmid range are
+    checked before every write, tasks are awaited, the token is never printed.
   - Add Hugo and Getty Hugo-site skills with migration and Docker build guidance.
   - The Getty agent-team preset opts out of project settings guards.
   - Storytold craft skills use one generated getty-bun helper in the core skill

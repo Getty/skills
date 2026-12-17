@@ -10,6 +10,11 @@
       "usage": "<term>",
       "summary": "Find library catalog routing entries for a search term, as JSON; offline, from the skill's assets/library-catalog.json."
     },
+    "pve_pool": {
+      "skills": ["system-and-network-administration/getty-proxmox-pool"],
+      "usage": "<list|status|start|stop|snapshot|rollback|clone> [arguments] [--vmid-range LO-HI] [--wait-timeout S]",
+      "summary": "Manage the QEMU VMs of one Proxmox VE pool through an API token: list, status, start, stop, snapshot, rollback and linked clone, with pool-membership checks; JSON on stdout."
+    },
     "craft_helper": {
       "skills": ["storytold-craft/storytold-craft"],
       "usedBy": ["storytold-craft/storytold-cadcraft", "storytold-craft/storytold-deckcraft", "storytold-craft/storytold-designcraft", "storytold-craft/storytold-effectcraft", "storytold-craft/storytold-filmcraft", "storytold-craft/storytold-gridcraft", "storytold-craft/storytold-lightcraft", "storytold-craft/storytold-pdfcraft", "storytold-craft/storytold-photocraft", "storytold-craft/storytold-soundcraft", "storytold-craft/storytold-vectorcraft", "storytold-craft/storytold-wordcraft"],

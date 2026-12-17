@@ -216,6 +216,7 @@ covers, and when to load it.
 | [docker-engine-api](../system-and-network-administration/docker-engine-api/SKILL.md) | Writing a client that speaks the Engine HTTP API instead of shelling out to `docker` |
 | [docker-registry](../system-and-network-administration/docker-registry/SKILL.md) | Registries and pull-through caches: protocol, clients, mirror fallback, retention |
 | [gearman](../system-and-network-administration/gearman/SKILL.md) | Gearman job queues: server, clients and workers, persistence, protocol, retries and idempotency |
+| [getty-proxmox-pool](../system-and-network-administration/getty-proxmox-pool/SKILL.md) | The `pve_pool` getty-bun tool: VMs of one Proxmox VE pool through a pool-scoped API token, with membership checks |
 | [hetzner-operator](../system-and-network-administration/hetzner-operator/SKILL.md) | Hetzner Cloud, Robot and managed hosting: networking, VPN access, storage, recovery, cost |
 | [kubernetes-cilium-concepts](../system-and-network-administration/kubernetes-cilium-concepts/SKILL.md) | Cilium replacing CNI, kube-proxy, policy, encryption and ingress at once |
 | [kubernetes-concepts](../system-and-network-administration/kubernetes-concepts/SKILL.md) | Where agents get Kubernetes wrong: selectors and ownership, networking, storage, RBAC, debugging order |

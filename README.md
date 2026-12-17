@@ -67,7 +67,7 @@ skilletor install getty-perl-moo@getty getty-git-usage@getty --project
 | [smart-home](smart-home/README.md) | 9 | Home Assistant with its automations and extensions, FRITZ!Box, radio networks, device families, ESPHome and MQTT, cameras and media |
 | [social-media](social-media/README.md) | 2 | LinkedIn and Twitch — platform mechanics, content practice, and the DACH legal duties that have no US equivalent |
 | [storytold-craft](storytold-craft/README.md) | 16 | Operating the Storytold Craft editors as an agent — one skill per application, its CLI and MCP server, plus an overview that routes between them |
-| [system-and-network-administration](system-and-network-administration/README.md) | 18 | Machines, routers and switches, virtualization, directory services, hosting, storage, containers, Kubernetes, TLS and PKI, job queues, admin automation |
+| [system-and-network-administration](system-and-network-administration/README.md) | 19 | Machines, routers and switches, virtualization, directory services, hosting, storage, containers, Kubernetes, TLS and PKI, job queues, admin automation |
 | [web](web/README.md) | 2 | Hugo itself — configuration, templates, Pipes, modules and migrations — and Getty's Hugo-site Docker, layout, CI and deployment conventions |
 
 Each group README describes every skill in it: what it covers, and when to load it.

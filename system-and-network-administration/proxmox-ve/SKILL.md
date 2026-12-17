@@ -11,6 +11,8 @@ with storage via `pvesm` and clustering via `pvecm`. Its config lives under `/et
 loses quorum. Backups go to Proxmox Backup Server (PBS), a separate appliance. Web UI/API
 on `:8006` (`pveproxy`); root access via SSH key.
 
+For VMs in one pool through an API token instead of the host shell, see the `getty-proxmox-pool` skill.
+
 ## Working method
 
 1. **Read first, then act.** The machine is the truth, docs can go stale. Starting point:

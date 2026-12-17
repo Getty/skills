@@ -224,6 +224,19 @@ disks by `/dev/disk/by-id/`, and confirm anything destructive before running it.
 **Load when** reading, auditing or changing a Proxmox VE host or a Proxmox Backup
 Server.
 
+### [getty-proxmox-pool](getty-proxmox-pool/SKILL.md)
+
+Getty's `pve_pool` tool (getty-bun) for programs that need VMs in one Proxmox VE pool
+through the API: list, status, start, stop, snapshot, rollback and linked clone with
+cloud-init settings. The tool checks pool
+membership (and an optional vmid range) before every write and refuses otherwise;
+it waits for each task, keeps TLS verification on, and never prints the token. JSON
+on stdout, exit codes 0/2/3/4/5. The contract lives in a reference, the tests run
+against a stub API.
+
+**Load when** a script or agent must manage lab VMs in a Proxmox pool via the API, or
+when calling or changing `pve_pool`.
+
 ## Hosting
 
 ### [hetzner-operator](hetzner-operator/SKILL.md)
