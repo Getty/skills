@@ -1,0 +1,22 @@
+---
+class: standard
+completed: 2026-12-18T19:40:17Z
+created: 2026-12-14T19:26:10Z
+id: 17
+priority: medium
+started: 2026-12-18T19:40:17Z
+status: done
+tags:
+- skills
+- new-group
+- web
+- hugo
+title: 'Add Hugo skills: hugo (reference) and getty-hugo-site (house choices)'
+updated: 2026-12-18T19:40:17Z
+---
+
+Implement the brief Getty's Hugo-skills brief. Drafts of both skills lie beside it: hugo/ (SKILL.md + references/deprecations.md) and getty-hugo-site/ (SKILL.md). They replace the hand-copied, hardlinked hugo-static-site-generator and hugo-ci-sites. Placement: no group fits; proposal is a new group web (README, root README row, docs/skills.md, both plugin manifests, group icon in assets/). Review against skill-authoring and run the baseline/with-skill test the drafts have not had. Open decision to flag in review: getty-hugo-site assumes the official image ghcr.io/gohugoio/hugo pinned per site instead of hugomods/hugo:ci-non-root; Getty has not decided yet. Checks: bin/skills check, claude plugin validate ., bun build/typecheck/test/check-dist. Changes entry under {{$NEXT}}. Consumer waiting: Getty's website hub installs hugo@getty and getty-hugo-site@getty after the push.
+
+Update 2026-12-14: Getty decided for the official image ghcr.io/gohugoio/hugo, pinned per site in .hugo-version. Draft getty-hugo-site and the brief updated accordingly (incl. GitLab CI notes: entrypoint override, separate upload job). No open decision left in the drafts.
+
+2026-12-18 19:40 Done by k19 (web group: hugo and getty-hugo-site, commit 3243154).
