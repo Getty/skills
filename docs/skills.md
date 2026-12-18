@@ -83,7 +83,6 @@ covers, and when to load it.
 |---|---|
 | [feedback-loop-debugging](../development/feedback-loop-debugging/SKILL.md) | A six-phase discipline for hard bugs, built on a fast pass/fail signal |
 | [getty-create-software](../development/getty-create-software/SKILL.md) | Scaffolding a new project from the signals that reveal its type |
-| [getty-developer-hub](../development/getty-developer-hub/SKILL.md) | Coordination hubs for a family of repos: layout, hub vs. product repo, delegation (headless run, hub agent, bulk job), the register |
 | [lua-engineering](../development/lua-engineering/SKILL.md) | Lua 5.1–5.5, LuaJIT and Luau: semantics, embedding and the C API, modules and reload, sandboxing, performance, tooling |
 
 ## [game-development](../game-development/README.md)

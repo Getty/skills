@@ -49,21 +49,6 @@ all stop and ask rather than inventing something.
 **Load when** creating a new project or module — "create", "new", "scaffold",
 "init" plus a name.
 
-## [getty-developer-hub](getty-developer-hub/SKILL.md)
-
-Getty's `<domain>-developer` hubs: a repo that coordinates a family of repos and holds
-no product code — specs, briefs, findings, cross-repo tools and the karr board of
-campaigns that belong to no single repo. Fixes the layout (`CLAUDE.md` sections,
-`AREAS`, `docs/specs`, `docs/briefs`, `bin/`, `.claude/`), how a hub relates to the
-admin of agent-construction-kit (peers, no admin on top), what belongs in the hub and
-what in a product repo, the three ways of delegation (a headless run in the repo, a hub
-agent on a finished brief, a bulk job over many repos with one approval in scope), the
-rules every hub shares and what Getty adds when `/agent-setup` creates one (the private-forge
-remote, `developer-fleet`, the register of all hubs).
-
-**Load when** setting up or working in a `*-developer` hub, or when work across several
-repos needs one place for specs, briefs and findings.
-
 ## [lua-engineering](lua-engineering/SKILL.md)
 
 A routed knowledge base for Lua work against the actual runtime and host contract: PUC

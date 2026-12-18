@@ -78,7 +78,7 @@ Why the sheet reads as it does:
   CPAN rows fit only a Dist::Zilla distribution under `[@Author::GETTY]`.
 - The hub lines name the folder because the kit's `hub` condition means an area under an
   admin, not the admin. Getty's hubs commit in the hub session and hand single-repo work
-  to a headless run in that repo (skill `getty-developer-hub`), so they need
+  to a headless run in that repo (Getty's private hub skill), so they need
   `claude-headless` and `model-routing`.
 
 Project-specific stack skills (`getty-perl-moo`, `getty-perl-moose`,
