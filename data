@@ -1,0 +1,62 @@
+---
+class: standard
+completed: 2026-12-17T00:19:01Z
+created: 2026-12-16T05:19:46Z
+id: 20
+priority: medium
+started: 2026-12-16T23:55:49Z
+status: done
+tags:
+- proxmox
+- core
+- getty-bun
+- request
+title: 'proxmox-pool: getty-bun core for VMs in one Proxmox pool via an API token
+  (request from another hub)'
+updated: 2026-12-18T19:27:27Z
+---
+
+
+Request from another hub. Getty's lab repos want one shared way to talk to the Proxmox API instead of each repo growing its own API layer. Pattern: storytold-craft (one core skill ships a getty-bun helper; other skills only call it).
+
+## Contract the consumer will code against (proposal, open to change)
+
+Script `pve_pool.js` (name is the skills team's call), run via getty-bun:
+
+- Config from env: `PVE_URL` (API base, e.g. https://host:8006/api2/json), `PVE_TOKEN_FILE` (file containing `user@realm!tokenid=secret`; never printed, never in argv), `PVE_POOL` (required), optional `PVE_CA_FILE`.
+- Commands, one JSON object on stdout each:
+  - `list` → VMs of the pool: vmid, name, status, maxmem, maxcpu, template flag
+  - `status <vmid>`
+  - `start <vmid>`, `stop <vmid> [--timeout S]` (ACPI shutdown, then hard stop after timeout)
+  - `snapshot <vmid> <name>`, `rollback <vmid> <name>`
+  - `clone <template-vmid> <new-vmid> --name N [--bridge vmbrX] [--ip CIDR --gw IP] [--sshkey-file F]`: always sends `pool=$PVE_POOL`, linked clone without `storage=`, sets net0 on the given bridge and cloud-init ipconfig0/sshkeys.
+- Safety: every command except `list` first checks that the vmid is a member of `$PVE_POOL` and refuses otherwise (no API write). Optional `--vmid-range LO-HI` refuses outside. Waits for the task UPID to finish.
+- Exit codes: 0 ok, 2 usage, 3 refused (not in pool/range, 403), 4 API/transport error, 5 task failed or timed out.
+- Tests against a stub HTTP API; no test talks to a real host.
+
+## Why these details
+- Rights on the token hang on the pool, not on VMIDs; creating without `pool=` is 403, and VMID range/RAM/vCPU are not enforced by PVE, so callers must check.
+- Linked clones from the template pool only work without `storage=`.
+
+## Consumer
+The consumer (Perl) calls the script in list form and parses the JSON; its tests stub the script. Until this exists, the consumer builds everything but the API calls.
+
+2026-12-16 05:29 Addendum from the requester's review: the script must never print token content, also not on stderr or in API error texts; its stderr reaches lab requesters through the requester's restricted switch.
+
+2026-12-16 23:55 Main: placement system-and-network-administration/getty-proxmox-pool (getty- prefix: it documents the API of Getty's own tool), script script-src/pve_pool.ts -> scripts/pve_pool.js. Step 1 (skills-worker): failing tests against a stub HTTP API, then the implementation, skill text and listings. No commit, no push.
+
+getty-proxmox-pool skill + script-src/pve_pool.ts (35 stub-API tests incl. TLS/CA with a test-time cert, token redaction, zero-write refusals), scripts.json, build-scripts output, listings, proxmox-ve pointer. check, typecheck, test (275 pass), build-scripts --dry-run clean. Not run against a real PVE host.
+
+2026-12-17 00:10 Review round 1 (skills-reviewer): changes needed. (1) partial secret leaks: describe() truncates the error body before redaction (pve_pool.ts:283/287) - redact first, test with the secret across the cut; (2) exitstatus 'WARNINGS: n' is success in PVE (PVE::UPID::status_is_error) - main's brief was wrong, accept it and report it; (3) document token privileges (Pool.Audit, VM.*, Datastore.AllocateSpace, SDN.Use on the bridge); minor: snapshot name 2-40 chars, nextid 400 message, NODE_TLS_REJECT_UNAUTHORIZED test cannot fail, SKILL.md points options to scripts.md. First return.
+
+Review round 1 fixed: redaction now at response-text entry (Api.scrub) before truncation, padded-sweep tests for JSON and raw 502; WARNINGS: n is success (task.exitstatus visible, clone continues); contract: Token privileges section, wording fixed; snapshot name 2-40 pve-configid (no hyphen); nextid 400 passes PVE text; TLS test runs a real child with NODE_TLS_REJECT_UNAUTHORIZED=0 (fails if rejectUnauthorized removed); SKILL.md pointer fixed. check, typecheck, test 280 pass, build-scripts dry-run clean.
+
+2026-12-17 00:14 Review round 2: leak, WARNINGS, privileges, nextid, TLS test fixed and confirmed. One new finding: snapshot-name check refuses hyphens, but pve-common CONFIGID_RE is [a-z][a-z0-9_-]+ (max 40) - allow '-', fix test (clean-1 accepted), contract and error text. Doc nit: VLAN-tagged net0 needs SDN.Use on .../<bridge>/<tag>. Second return; a third one goes to the user.
+
+Round 2: snapshot names allow hyphen (/^[A-Za-z][A-Za-z0-9_-]{1,39}$/; test red first, then green); contract: privileges list needs only Pool.Audit, VM.Audit for status, SDN.Use per tag. check, typecheck, test 280 pass, build-scripts dry-run clean.
+
+2026-12-17 00:17 Review round 3 (skills-reviewer): pass. bin/skills check, typecheck, test (280 pass), check-dist, build-scripts --dry-run, check-starters, claude plugin validate all green on the uncommitted tree. Next: skills-release-manager commits locally on main (no push), Changes entry under {{$NEXT}}, card to done.
+
+2026-12-17 00:19 Committed locally on main as cd12bb0 (not pushed). Changes entry under {{$NEXT}} in the same commit.
+
+2026-12-18: rebased onto Getty/skills 1dc75c8, now a6b791c (still not pushed).
