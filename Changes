@@ -1,6 +1,8 @@
 Revision history for skills
 
 {{$NEXT}}
+
+0.12.0    2026-12-19 08:20:30Z
   - getty-developer-hub leaves this public library: hub layout and the hub
     register are internal and now live in a private source.
   - New skill getty-proxmox-pool with the getty-bun tool pve_pool: list, status,
