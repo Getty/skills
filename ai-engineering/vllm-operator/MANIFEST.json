@@ -13,8 +13,8 @@
     },
     {
       "path": "SKILL.md",
-      "bytes": 7551,
-      "sha256": "06a31b8116ef6f61b7d492c5a4dc7ffbdfe1077e3c95f030a825f9739ddb4399"
+      "bytes": 7599,
+      "sha256": "380355e5ed2c40c46d846b96870774d95bb1d07e13662193e191188103f8a983"
     },
     {
       "path": "VALIDATION.md",
@@ -200,6 +200,11 @@
       "path": "references/28-sources.md",
       "bytes": 10118,
       "sha256": "47ced873a488d471cf1ff5d470a6a914b5734a0dd74e044110b80234bce33e6b"
+    },
+    {
+      "path": "references/scripts.md",
+      "bytes": 852,
+      "sha256": "5739bc9c98c16b3c68d9c517009e158fca00399e798a7232f1390b22f9709217"
     },
     {
       "path": "scripts/_common.py",

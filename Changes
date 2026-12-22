@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - rocm-engineering, vllm-operator, cel-engineering, pddl-engineering and rex:
+    a references/scripts.md page states what each script that stays Python,
+    Perl or Bash needs installed, and the SKILL.md links it.
   - electron-desktop-engineering and react-ecosystem-engineering:
     inventory_project walks directories on file systems that report no entry
     type instead of skipping them, and no longer takes a listed type for a name

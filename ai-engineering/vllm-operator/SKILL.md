@@ -121,7 +121,8 @@ and 22–24; the rest by topic:
 
 ## Scripts, templates, configs
 
-Execute scripts, do not read them; start each with `--help`. Beyond the workflow:
+Execute scripts, do not read them; start each with `--help`. Requirements:
+[scripts](references/scripts.md). Beyond the workflow:
 `serve_single.sh` (single-GPU launcher, plan only unless `--execute`), `cost.py`,
 `metrics_inventory.py`, `validate_skill.py`. More templates:
 [compatibility matrix](templates/compatibility-matrix.md),

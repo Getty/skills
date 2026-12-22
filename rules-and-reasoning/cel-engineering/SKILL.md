@@ -97,15 +97,11 @@ For permission, admit only an explicitly valid Boolean true under the host contr
 
 ## Run the examples
 
-Create an isolated environment if the dependency is unavailable:
-
 ```bash
-python3 -m venv /path/to/cel-example-env
-/path/to/cel-example-env/bin/python -m pip install 'cel-expr-python==0.1.3'
 /path/to/cel-example-env/bin/python scripts/run_cases.py assets/examples/cases.json
 ```
 
-On Windows use that environment's `Scripts/python.exe`. The runner executes local
+Setting up that environment: [scripts](references/scripts.md). The runner executes local
 fixtures through the real CEL wrapper. It checks exact result categories and types;
 it is not a replacement evaluator. Use it for trusted, bounded test fixtures,
 not as an exposed untrusted-expression service. Read the worked-examples reference.

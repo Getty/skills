@@ -87,7 +87,7 @@ common DSL; normal `Exporter` selective-import syntax is not Rex::Exporter's API
 
 [Examples](examples/README.md) distinguish runnable lab assets from design skeletons.
 [Static review](scripts/audit_rexfile.py) is a heuristic, not a Perl parser or security proof.
-[Offline inventory](scripts/inspect_rex.pl) reads installed module text without loading Rex.
+[Offline inventory](scripts/inspect_rex.pl) reads installed module text without loading Rex ([requirements](references/scripts.md)).
 [Validation](VALIDATION.md) states what ran and what did not.
 Use the [change brief](templates/change-brief.md) for operational handoff and the
 [reproduction template](templates/bug-report.md) for backend issues.

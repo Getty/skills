@@ -109,13 +109,13 @@ For disruptive driver, firmware, partition or shared-service actions, respect th
 
 ## Reusable checks and records
 
-Run helpers from this skill directory or use absolute paths. They do not install software or upload data.
+Run helpers from this skill directory or use absolute paths. They do not install software or upload data. What the scripts need: [scripts](references/scripts.md).
 
 | Resource | Contract |
 | --- | --- |
 | [rocm_inventory.py](scripts/rocm_inventory.py) | Passive metadata by default; optional bounded utility probes; no support verdict or raw logs |
-| [torch_smoke.py](scripts/torch_smoke.py) | Requires HIP PyTorch/GPU; matrix/CPU comparison, FP32 autograd, optional SDPA; worker timeout |
-| [distributed_smoke.py](scripts/distributed_smoke.py) | Allocated GPUs and `torchrun`; RCCL-backed all-reduce versus exact sums; process-group timeout |
+| [torch_smoke.py](scripts/torch_smoke.py) | Matrix/CPU comparison, FP32 autograd, optional SDPA; worker timeout |
+| [distributed_smoke.py](scripts/distributed_smoke.py) | RCCL-backed all-reduce versus exact sums; process-group timeout |
 | [memory_budget.py](scripts/memory_budget.py) | Explicit weights/KV and independent shard counts; estimate only |
 | [HIP program](assets/hip-smoke/hip-smoke.hip) and [CMake project](assets/hip-smoke/CMakeLists.txt) | Original small kernel, host reference, API error checks; build for the observed target |
 | [Stack record](assets/stack-record.yaml) | Hardware, versions, evidence, support and validation as separate fields |

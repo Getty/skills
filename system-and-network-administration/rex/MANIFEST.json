@@ -10,7 +10,7 @@
   "note": "Integrity and exact membership only, not a publisher signature. SOURCE_LOCK.json is research provenance, not a dependency lock.",
   "files": {
     "README.md": "5cd6ef65d9c173e50c254a22643f89a4b34def52b2d93abd7aee03a054358542",
-    "SKILL.md": "8ff0a66bc4141385662adfd7e6324a756e9aa79b4ad6e821ff763794edca664a",
+    "SKILL.md": "a2d51f2956f9ab73ca2137338015cd75deccdf0d11169cf5887f05c7fe561248",
     "SOURCE_LOCK.json": "17f3e77e7c9ad5baaacc6285fc6c761497786078b595f21456c6942a8e28d021",
     "VALIDATION.md": "5059c0305547261a3b01e06f6d6c13a3bbcba58ef824df24b0780bb5a7c6a095",
     "audit/original-skill.md": "b724af0012b4a206aeb980f436e824185cc0ac3e269b9aca2efa1e8e24794e16",
@@ -59,6 +59,7 @@
     "references/resources/packages.md": "e9ebf1527519b9068294692c67e6d973df36c0e1c2aff544c9ee50864e718701",
     "references/resources/services.md": "b4ad1334a592c1aefe5f3738e334718afa5382001307ed54299cba5e890987c6",
     "references/resources/users-cron.md": "debe666ff32f0d6c140d2f2f53aedaeb53ec6fd05f2c50fd16a91e9fbaff6512",
+    "references/scripts.md": "cbf8dd55d45857540b5599d302647231d63cf836c6b2314bcdc38f76f7d2f702",
     "references/transports/libssh.md": "0ddc24c89b3b7aa5bc6f747647acd6e13d4b8f10b3f646235b26a643e1c5dc8e",
     "references/transports/selection-matrix.md": "ef9a7c7ccf7c07b9aa40cd45be574ac27bdca5ec7986d9a32df4e872b37d43af",
     "references/transports/sftp-less.md": "2f88476b23f1a40161f95a8aa48990abc75745179fbae1ac15a508cb60b160c2",

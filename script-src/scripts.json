@@ -21,5 +21,57 @@
       "usage": "<capture-capabilities|run-example> --skill-dir <dir> --binary <path> --out <new-dir> [options]",
       "summary": "Plan or run a bounded Craft CLI metadata capture or authored smoke recipe for the selected Craft skill."
     }
+  },
+  "external": {
+    "ai-engineering/rocm-engineering": [
+      {
+        "path": "scripts/distributed_smoke.py",
+        "summary": "RCCL all-reduce correctness check across ranks; JSON per rank.",
+        "requires": "a ROCm/HIP PyTorch environment with the NCCL backend (RCCL) and at least two allocated, matching AMD GPUs. Start it with `torchrun`, not `python3`: `torchrun --standalone --nproc-per-node=2 scripts/distributed_smoke.py`."
+      },
+      {
+        "path": "scripts/rocm_inventory.py",
+        "summary": "Read-only inventory of local ROCm metadata, as JSON; no support verdict.",
+        "requires": "Python 3.8+, standard library only. Sysfs and device-node data are collected on Linux only; with `--probe-runtime`, `hipconfig` and `rocminfo` run if on PATH (may initialize the GPU runtime)."
+      },
+      {
+        "path": "scripts/torch_smoke.py",
+        "summary": "Bounded matmul, FP32 autograd and optional SDPA correctness checks on one GPU, as JSON.",
+        "requires": "the Python of an environment with a ROCm/HIP PyTorch build (that environment's interpreter instead of `python3` if it is a venv) and a visible AMD GPU; `--sdpa` needs a PyTorch that has `scaled_dot_product_attention`."
+      }
+    ],
+    "ai-engineering/vllm-operator": [
+      {
+        "path": "scripts/audit_env.py",
+        "summary": "Local read-only audit of hardware, packages and vLLM CLI help into a new directory given with `--out`.",
+        "requires": "Python 3.10+, standard library only. `nvidia-smi` and `vllm` are used if on PATH; a missing one is recorded."
+      },
+      {
+        "path": "scripts/serve_single.sh",
+        "summary": "Single-GPU vLLM baseline on loopback; prints the planned command, starts the server only with `--execute`.",
+        "requires": "Bash on Linux or WSL (not native Windows) and the variables `MODEL` and `MODEL_REVISION`; `--execute` also needs `grep` and a compatible `vllm` CLI on PATH with its GPU."
+      }
+    ],
+    "rules-and-reasoning/cel-engineering": [
+      {
+        "path": "scripts/run_cases.py",
+        "summary": "Run a trusted CEL fixture file (for example `assets/examples/cases.json`) through the real evaluator; JSON results.",
+        "requires": "Python 3.11+ and a virtual environment with `cel-expr-python==0.1.3`: `python3 -m venv <env>`, then `<env>/bin/python -m pip install 'cel-expr-python==0.1.3'`; run the script with `<env>/bin/python` instead of `python3` (Windows: `<env>/Scripts/python.exe`)."
+      }
+    ],
+    "rules-and-reasoning/pddl-engineering": [
+      {
+        "path": "scripts/run_strips_examples.py",
+        "summary": "Check the bundled typed STRIPS fixtures with pyperplan (no arguments); not a general PDDL validator.",
+        "requires": "Python 3.8+ (`importlib.metadata`) and a virtual environment with exactly `pyperplan==2.1`: `python3 -m venv <env>`, then `<env>/bin/python -m pip install pyperplan==2.1`; run the script with `<env>/bin/python` instead of `python3` (Windows: `<env>/Scripts/python.exe`), without `-O`."
+      }
+    ],
+    "system-and-network-administration/rex": [
+      {
+        "path": "scripts/inspect_rex.pl",
+        "summary": "Text-only inventory of installed Rex and SSH modules, as JSON; loads no Rex code.",
+        "requires": "Perl 5.14+ with its core modules (`Digest::SHA`, `JSON::PP`); Rex does not need to be installed."
+      }
+    ]
   }
 }

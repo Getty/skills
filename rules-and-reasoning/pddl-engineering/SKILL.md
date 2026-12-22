@@ -121,9 +121,9 @@ python3 scripts/run_strips_examples.py
 Validate -v assets/examples/domain.pddl assets/examples/problem.pddl assets/examples/valid.plan
 ```
 
-The Python helper requires `pyperplan==2.1`; it uses that library's parser, grounding,
-search, and transition functions for these fixed fixtures. It is not a general PDDL
-validator or an independent substitute for VAL. Read the worked-example reference for
+Setup of the Python helper: [scripts](references/scripts.md). It uses pyperplan's parser,
+grounding, search, and transition functions for these fixed fixtures. It is not a general
+PDDL validator or an independent substitute for VAL. Read the worked-example reference for
 installation, observed checks, and validation limits.
 
 ## Report evidence accurately
