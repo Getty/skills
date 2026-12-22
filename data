@@ -1,0 +1,27 @@
+---
+claimed_at: 2026-12-22T02:34:51Z
+claimed_by: skills
+class: standard
+completed: 2026-12-22T02:34:56Z
+created: 2026-12-20T02:28:16Z
+id: 21
+priority: medium
+started: 2026-12-22T01:50:48Z
+status: done
+tags:
+- ai-engineering
+- new-skill
+title: 'vast.ai: skills vast-ai-operator and ml-compute-sizing'
+updated: 2026-12-22T02:34:56Z
+---
+
+Two new skills under ai-engineering/ (neighbour: vllm-operator).
+
+1. vast-ai-operator: search and judge offers; on-demand, interruptible and reserved instances; lifecycle, templates, SSH/Jupyter, onstart; volumes and data; billing, also for stopped instances; API key permissions, a read-only key for controlling; pitfalls (idle cost, stopped disks, vanished hosts).
+2. ml-compute-sizing: derive VRAM and RAM (parameters x precision, quantization, activations, KV cache); LoRA training for SDXL/FLUX; asset generation, throughput per money on interruptible machines; which card fits.
+
+Done when: both skills have a "Use when" description, are delimited from vllm-operator and can be installed with skilletor. Third-party skills serve as inspiration at most, never copied.
+
+2026-12-22 02:33 skills-reviewer: ready after two rounds and a final check (checks.sh: 286 tests pass, 137 skills consistent; install test with a local skilletor source passed). Unverified: real vast.ai account output. Next: commit.
+
+2026-12-22 02:34 Committed as e9b682c.
