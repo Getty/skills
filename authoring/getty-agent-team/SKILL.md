@@ -44,7 +44,7 @@ start it). Verification is the kit's `ack-team check`.
 
 - board: karr
 - committer: release-manager
-- committer when "the folder is a Getty hub, ~/dev/<domain>-developer": main
+- committer when "the folder is a Getty hub: named <domain>-developer and coordinating the repositories beside it": main
 - publish_gate: on
 - outside_input: on
 - settings_guard: none
@@ -53,7 +53,7 @@ start it). Verification is the kit's `ack-team check`.
 - bundles when "dist.ini exists": getty-cpan-dist
 - provider: minimax, openai, kimi, ollama, fireworks
 - headless when family: on
-- headless when "the folder is a Getty hub, ~/dev/<domain>-developer": on
+- headless when "the folder is a Getty hub: named <domain>-developer and coordinating the repositories beside it": on
 
 | roles | skills | when |
 |---|---|---|
@@ -76,10 +76,10 @@ Why the sheet reads as it does:
 - `"dist.ini exists"`, not the signal `perl`: the kit's `perl` signal also fires on a bare
   `cpanfile`, `Makefile.PL` or `Build.PL` (applications, Rex and deploy repos), and the
   CPAN rows fit only a Dist::Zilla distribution under `[@Author::GETTY]`.
-- The hub lines name the folder because the kit's `hub` condition means an area under an
-  admin, not the admin. Getty's hubs commit in the hub session and hand single-repo work
-  to a headless run in that repo (Getty's private hub skill), so they need
-  `claude-headless` and `model-routing`.
+- The hub lines give name and role because the kit's `hub` condition means an area under an
+  admin, not the admin; where the folder lies does not matter. Getty's hubs commit in the
+  hub session and hand single-repo work to a headless run in that repo (Getty's private hub
+  skill), so they need `claude-headless` and `model-routing`.
 
 Project-specific stack skills (`getty-perl-moo`, `getty-perl-moose`,
 `perl-io-async-future`, ...) are added per project when the analysis shows the code

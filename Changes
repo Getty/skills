@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - getty-agent-team: a Getty hub is recognized by its name
+    (<domain>-developer) and its role of coordinating the repositories beside
+    it, wherever the folder lies.
   - spine-engineering and unreal-lua-engineering: the descriptions state when
     the skill applies ("Use when ..."); the dated 4.3 release evidence of Spine
     is left to its versions reference.

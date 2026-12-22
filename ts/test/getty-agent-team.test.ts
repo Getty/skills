@@ -12,3 +12,12 @@ test("getty-agent-team opts out of settings guards without permission lists", ()
   expect(answerSheet).not.toMatch(/^\s*-\s+permissions\.(?:ask|deny|allow):/m);
   expect(answerSheet).not.toMatch(/^\s*-\s+allow(?:list)?:/m);
 });
+
+test("getty-agent-team recognizes a hub by name and role, not by its path", () => {
+  const hubLines = answerSheet.split("\n").filter((line) => line.includes("Getty hub"));
+  expect(hubLines.map((line) => line.split(" when ")[0])).toEqual(["- committer", "- headless"]);
+  const conditions = hubLines.map((line) => line.match(/"([^"]+)"/)?.[1]);
+  expect(conditions[1]).toBe(conditions[0]!);
+  expect(conditions[0]).toContain("<domain>-developer");
+  expect(conditions[0]).not.toContain("~/");
+});
