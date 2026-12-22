@@ -1,0 +1,22 @@
+---
+claimed_at: 2026-12-22T02:10:03Z
+claimed_by: skills
+class: standard
+completed: 2026-12-22T02:11:27Z
+created: 2026-12-12T00:18:08Z
+id: 8
+priority: low
+started: 2026-12-22T01:50:26Z
+status: done
+tags:
+- skills
+- game-development
+title: 'spine-engineering and unreal-lua-engineering descriptions: Use-when form'
+updated: 2026-12-22T02:11:34Z
+---
+
+Both descriptions start with a what-sentence (Author, integrate ... / Select, implement ...) and end with how-sentences, unlike the other game-development skills, which state trigger conditions only ("Use when ..."), per skill skill-authoring. spine-engineering SKILL.md also carries a dated claim in its body ("4.3 was verified stable on 2026-12-11"). Rework both descriptions to the trigger-only form. Check: bin/skills check.
+
+2026-12-22 02:10 skills-reviewer: ready, no findings; bin/skills check, build-scripts, typecheck, check-dist and all tests pass (one 5 s timeout under load in scripts-page, 48/48 alone). Next: commit.
+
+2026-12-22 02:11 Committed as 704c3d9 (local, not pushed).
