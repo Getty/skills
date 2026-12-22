@@ -21,6 +21,7 @@
     "./claude/claude-code-plugin-engineering",
     "./claude/claude-cross-session",
     "./claude/claude-headless",
+    "./claude/claude-sessions-windows-host",
     "./claude/model-routing",
     "./codex/codex-cross-session",
     "./codex/codex-headless",

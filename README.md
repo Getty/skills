@@ -51,7 +51,7 @@ skilletor install getty-perl-moo@getty getty-git-usage@getty --project
 |---|---|---|
 | [ai-engineering](ai-engineering/README.md) | 4 | Building and running systems on top of models — the AMD ROCm GPU stack, inference serving with vLLM, AI-assisted scraping and extraction with evidence-backed records, a browser machine for logged-in sessions |
 | [authoring](authoring/README.md) | 5 | Skills about skills — writing them, mining them out of existing code, compressing them, the library's own rules, and the agent team that consumes them |
-| [claude](claude/README.md) | 4 | Working with Claude itself — headless spawning, talking across running sessions, routing work across model tiers, building plugins for Claude Code |
+| [claude](claude/README.md) | 5 | Working with Claude itself — headless spawning, talking across running sessions, sessions on a Windows host, routing work across model tiers, building plugins for Claude Code |
 | [codex](codex/README.md) | 3 | Working with Codex — non-interactive runs, reaching threads that already exist, building plugins |
 | [compliance-and-governance](compliance-and-governance/README.md) | 14 | EU law for an AI platform as engineering work — GDPR, AI Act, data and IP, consumer and B2B contracts, billing and tax, accessibility, content safety, cybersecurity, with German overlays |
 | [data-sources-and-standards](data-sources-and-standards/README.md) | 8 | Data that arrives from outside and the standards it is written in — Wikidata and OpenStreetMap, geodata formats, financial identifiers, XBRL and FIBO, GS1 EPCIS traceability, IPTC news exchange |

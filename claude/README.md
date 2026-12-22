@@ -4,7 +4,8 @@
 
 Working with Claude itself: spawning another instance of it, talking to the
 sessions already running, deciding which model any given piece of work should
-run on, and building plugins for Claude Code. All four are reference skills —
+run on, running sessions on a Windows host, and building plugins for Claude Code.
+All five are reference skills —
 nothing here is specific to one project.
 
 ## [claude-headless](claude-headless/SKILL.md)
@@ -59,6 +60,21 @@ auto-connect on.
 
 **Load when** starting an agent in another directory or on another host, messaging
 another session, or when a background session sits there doing nothing.
+
+## [claude-sessions-windows-host](claude-sessions-windows-host/SKILL.md)
+
+What goes wrong when the sessions run on a Windows machine and the caller drives
+them over ssh or `localhost`, Hermes with `hermes-claude-code-sessions` above all.
+It adds to that plugin's own skill and leaves the host setup to it.
+
+Covers the unreachable background daemon and the elevated `daemon stop --any` that
+needs the user's consent, `claude -p` as a way round the daemon, a start hanging in
+the project MCP dialog, late stuck notices, flashing console
+windows (open) and a missing Hermes Desktop plugin half. Observed on one machine and
+one version, and labelled as such.
+
+**Load when** starting or watching Claude Code sessions on a Windows host, or when
+`claude --bg` says the background service did not become reachable.
 
 ## [model-routing](model-routing/SKILL.md)
 

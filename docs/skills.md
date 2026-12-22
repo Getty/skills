@@ -29,6 +29,7 @@ covers, and when to load it.
 | [claude-code-plugin-engineering](../claude/claude-code-plugin-engineering/SKILL.md) | Building a Claude Code plugin: picking the mechanism, hooks and mods, loading, distribution |
 | [claude-cross-session](../claude/claude-cross-session/SKILL.md) | One Claude session starting, watching and messaging another |
 | [claude-headless](../claude/claude-headless/SKILL.md) | Driving Claude Code as a subprocess: `-p`, JSON, permissions, the multi-turn channel |
+| [claude-sessions-windows-host](../claude/claude-sessions-windows-host/SKILL.md) | Claude Code sessions on a Windows host: unreachable daemon, `-p` as fallback, stuck MCP dialog, Hermes Desktop traps |
 | [model-routing](../claude/model-routing/SKILL.md) | Choosing a model tier by the hardest dimension the work routinely hits |
 
 ## [codex](../codex/README.md)
