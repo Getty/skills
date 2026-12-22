@@ -1,0 +1,25 @@
+---
+claimed_at: 2026-12-22T20:57:03Z
+claimed_by: skills-release-manager
+class: standard
+completed: 2026-12-22T20:57:09Z
+created: 2026-12-22T02:33:22Z
+id: 23
+priority: low
+started: 2026-12-22T20:49:09Z
+status: done
+tags:
+- tests
+title: 'scripts-page and craft_helper tests: 5 s default timeout is flaky under load'
+updated: 2026-12-22T20:57:09Z
+---
+
+On a loaded machine single cases in ts/test/scripts-page.test.ts and script-src/craft_helper.test.ts hit the 5000 ms default of bun test (seen 5036 ms) and pass alone or with --timeout 60000. They start child processes or builds. Give these cases an explicit timeout, or build less per case. Check: both files pass while another full test run is active.
+
+2026-12-22 20:49 Released by the maintainer (sweep). Step: confirm and fix the timeouts (skills-worker).
+
+2026-12-22 20:53 Done, test files only, uncommitted. 20 s limit: setDefaultTimeout in craft_helper, scripts-page and scripts tests; third argument of test() for single cases in packages (5), pve_pool (3), check, inventory_project, launcher-pin. Flood case in craft_helper: --timeout 1 -> 15 (the child is killed at the output limit). Pinned Bun 1.4.5 probe: setDefaultTimeout did not leak into other files in one process, also with nested and skipIf cases. Verified: full run 286/0; during it the 8 touched files in 3 processes: 50/0, 95/0, 101/0; typecheck and bin/skills check exit 0.
+
+2026-12-22 20:56 Review: ready, no findings. 8 test files; 286 pass, 0 fail; both named files pass beside a full run; bin/skills check, typecheck, check-dist green. Step: commit.
+
+2026-12-22 20:57 Committed locally as 5640995 (not pushed).
