@@ -1,6 +1,9 @@
 Revision history for skills
 
 {{$NEXT}}
+  - spine-engineering and unreal-lua-engineering: the descriptions state when
+    the skill applies ("Use when ..."); the dated 4.3 release evidence of Spine
+    is left to its versions reference.
   - New skill claude-sessions-windows-host: Claude Code sessions on a Windows
     host driven over ssh or localhost: unreachable background daemon, claude -p
     as fallback, a start stuck in the MCP dialog, late stuck notices, console

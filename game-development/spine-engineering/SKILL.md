@@ -1,6 +1,6 @@
 ---
 name: spine-engineering
-description: "Author, integrate, debug, and optimize Esoteric Software Spine 2D skeletal animation. Use for .spine projects, rigging, PSD/art imports, character part lists, multi-pose turnarounds, frame-by-frame inserts, attachment swaps, layered gestures and prop handoffs, meshes and weights, IK/transform/path/physics constraints, 4.3 sliders, animation tracks and events, skins and equipment, JSON/binary/atlas exports, CLI pipelines, licensing/evaluation, and Spine runtimes in JavaScript/TypeScript, PixiJS, Phaser, React, Three.js, Canvas/WebGL, Player/Web Components, Unity, Unreal, Godot, native and mobile applications. Includes version-specific examples and asset preflight tooling."
+description: "Use when working with Esoteric Software Spine 2D skeletal animation — .spine projects, rigging, PSD/art imports, character part lists, multi-pose turnarounds, frame-by-frame inserts, attachment swaps, layered gestures and prop handoffs, meshes and weights, IK/transform/path/physics constraints, 4.3 sliders, animation tracks and events, skins and equipment, JSON/binary/atlas exports, CLI pipelines, licensing/evaluation, or Spine runtimes in JavaScript/TypeScript, PixiJS, Phaser, React, Three.js, Canvas/WebGL, Player/Web Components, Unity, Unreal, Godot, native and mobile applications."
 ---
 
 # Spine Engineering
@@ -10,7 +10,7 @@ Build an explicit contract between artwork, exported data, runtime, renderer, an
 ## Start with the actual project
 
 1. Identify the exporting editor version, installed runtime package/commit, engine version, target renderer/platform, and available asset files. Inspect existing files before asking questions. Ask only for a blocking missing constraint.
-2. Preserve an existing compatible setup. For new work, choose the runtime/integration first, then its supported editor family. **4.3 was verified stable on 2026-12-11; some downstream integrations still require 4.2.** Recheck current support when selecting/upgrading. See [versions](references/versions.md).
+2. Preserve an existing compatible setup. For new work, choose the runtime/integration first, then its supported editor family. **Some downstream integrations still require 4.2.** Check [versions](references/versions.md) for the dated stable-release evidence and recheck current support when selecting or upgrading.
 3. Select **one primary reference and at most two supporting references initially** from the router below. Read another only when the task crosses that boundary. Each reference has contents navigation; use targeted headings/search for a narrow question.
 4. Build the smallest useful result: one representative rig or export, one instance, one behavior, and the actual target renderer. Then add the requested features.
 

@@ -1,11 +1,13 @@
 ---
 name: unreal-lua-engineering
-description: Select, implement, port, verify and debug Lua gameplay integration in Unreal Engine, especially UE 5.8. Use for UnLua, sluaunreal, LuaMachine, explicit Lua C-API plugins, exact engine/plugin compatibility, UObjects and reflection, world-scoped Lua states, client/server/shared scripts, authority and RPCs, animation/simulation boundaries, hot reload, packaging, dedicated servers, native lifetime and reproducible build evidence. Do not claim a generic UE5 compatibility label proves UE5.8 support.
+description: "Use when adding, choosing, porting or debugging Lua scripting in Unreal Engine, especially UE 5.8 — UnLua, sluaunreal, LuaMachine or an explicit Lua C-API plugin, exact engine/plugin compatibility, UObjects and reflection, world-scoped Lua states, client/server/shared scripts, authority and RPCs, animation/simulation boundaries, hot reload, packaging, dedicated servers, native lifetime crashes or build evidence."
 ---
 
 # Unreal Lua Engineering
 
 Choose a concrete integration route, record exact versions, and build the smallest meaningful proof before expanding gameplay. Keep general Lua semantics in lua-engineering; this skill covers the Unreal host and its deployment/lifecycle contracts.
+
+A generic UE5 compatibility label does not prove UE 5.8 support; only the exact engine and plugin build does.
 
 **Evidence snapshot: 2026-11-22. No UE 5.8 binary was built or run while creating this skill.** The included source scaffold and porting procedures are actionable, source-grounded starting points. They require the selected Unreal toolchain and the acceptance checks below. A standalone Lua/C test is not an Unreal compatibility certificate.
 
