@@ -1,6 +1,11 @@
 Revision history for skills
 
 {{$NEXT}}
+  - New skill vast-ai-operator: renting, watching and cleaning up GPU machines
+    on vast.ai, with the user's approval required before anything spends money,
+    destroys data or widens access.
+  - New skill ml-compute-sizing: VRAM, RAM, disk, GPU choice, run time and cost
+    for LoRA training and batch generation.
   - rocm-engineering, vllm-operator, cel-engineering, pddl-engineering and rex:
     a references/scripts.md page states what each script that stays Python,
     Perl or Bash needs installed, and the SKILL.md links it.

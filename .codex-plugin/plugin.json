@@ -12,7 +12,9 @@
   "skills": [
     "./ai-engineering/ai-web-scraping",
     "./ai-engineering/browser-machine",
+    "./ai-engineering/ml-compute-sizing",
     "./ai-engineering/rocm-engineering",
+    "./ai-engineering/vast-ai-operator",
     "./ai-engineering/vllm-operator",
     "./authoring/getty-agent-team",
     "./authoring/getty-skill-library",

@@ -51,6 +51,17 @@ bot detection are marked unverified.
 setting up or checking such a browser machine, or when a debug port is ignored,
 unreachable or open to the network.
 
+## [ml-compute-sizing](ml-compute-sizing/SKILL.md)
+
+How much VRAM, host RAM and disk a training or batch generation job needs, which NVIDIA
+card covers it, how long it runs and what it costs: memory formulas, LoRA training for
+SDXL, FLUX and similar with the levers against running out of memory, throughput per money
+for image, audio and 3D batches, and two worked examples. Every number is labelled exact,
+documented or estimate, and a short probe confirms the budget before the long run.
+
+**Load when** sizing or pricing a training or generation job, choosing between 24, 32, 48
+and 80 GB cards, or when training or diffusion runs out of GPU memory.
+
 ## [rocm-engineering](rocm-engineering/SKILL.md)
 
 AMD GPU workloads on ROCm, from the support question to a measured result — Instinct,
@@ -68,6 +79,17 @@ and stack and benchmark records. Researched against ROCm Core SDK 10.1.0 (2026-1
 **Load when** running or building anything on an AMD GPU, porting CUDA code to HIP,
 choosing AMD hardware, or when a ROCm install, kernel or multi-GPU job fails or is slow.
 For tuning vLLM itself, combine with vllm-operator.
+
+## [vast-ai-operator](vast-ai-operator/SKILL.md)
+
+Renting GPU machines on vast.ai without surprise bills: offer search and judging,
+on-demand, interruptible and reserved instances, lifecycle and onstart scripts, volumes
+and data transfer, billing, scoped API keys and a daily controlling routine. Anything that
+spends money, destroys data or widens access waits for the user's approval of named ids
+and a ceiling.
+
+**Load when** renting, watching or cleaning up vast.ai instances, checking credit and
+invoices, hunting idle or forgotten machines, or scoping a `vastai` API key.
 
 ## [vllm-operator](vllm-operator/SKILL.md)
 

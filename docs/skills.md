@@ -9,7 +9,9 @@ covers, and when to load it.
 |---|---|
 | [ai-web-scraping](../ai-engineering/ai-web-scraping/SKILL.md) | Websites into datasets or RAG corpora: acquisition and extraction chosen apart, field states, evidence spans, crawl policy |
 | [browser-machine](../ai-engineering/browser-machine/SKILL.md) | A logged-in browser with its own profile on a VM, separate user or container, attached over a loopback DevTools port; the platform's terms first |
+| [ml-compute-sizing](../ai-engineering/ml-compute-sizing/SKILL.md) | VRAM, RAM, disk, GPU choice, run time and cost for LoRA training and batch generation, derived and then probed |
 | [rocm-engineering](../ai-engineering/rocm-engineering/SKILL.md) | AMD GPU workloads on ROCm: support boundaries, install, HIP and CUDA porting, AI frameworks, multi-GPU, profiling |
+| [vast-ai-operator](../ai-engineering/vast-ai-operator/SKILL.md) | Renting GPUs on vast.ai: offer search, instance types and lifecycle, volumes and data, billing, scoped keys, an approval gate and a controlling routine |
 | [vllm-operator](../ai-engineering/vllm-operator/SKILL.md) | Running vLLM on small GPU hardware: capacity, caching, benchmarking, tuning |
 
 ## [authoring](../authoring/README.md)
