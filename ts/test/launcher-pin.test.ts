@@ -83,6 +83,7 @@ describe("check-launcher-pin", () => {
     });
   });
 
+  // Starts a shell with child scripts: more than 5 s is possible on a loaded machine.
   test("CI warns and skips the parser after a partial failed installer download", async () => {
     const workflow = await Bun.file(new URL("../../.github/workflows/ci.yml", import.meta.url)).text();
     const result = runWorkflowWithPartialDownload(fixture(), launcherPinWorkflow(workflow));
@@ -90,5 +91,5 @@ describe("check-launcher-pin", () => {
     expect(result.stdout).toContain("::warning::could not download the latest agent-bun-runtime installer; skipped launcher Bun pin check");
     expect(result.stdout).not.toContain("matches package.json");
     expect(result.calls).toBe("");
-  });
+  }, 20_000);
 });

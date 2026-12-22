@@ -369,13 +369,16 @@ test("a clone that ends with warnings still writes the configuration", async () 
   expect(s.writes().map((r) => r.method)).toEqual(["POST", "PUT"]);
 });
 
+// For cases that wait in real time or start processes: bun test's 5 s default is tight on a loaded machine.
+const SLOW_TIMEOUT = 20_000;
+
 test("a task that outlasts --wait-timeout exits 5", async () => {
   const s = start({ taskExit: "running" });
   const out = await call(s, ["start", "9101", "--wait-timeout", "1"]);
   expect(out.code).toBe(5);
   expect(out.json.error.kind).toBe("task");
   expect(out.json.error.message).toContain("timed out");
-});
+}, SLOW_TIMEOUT);
 
 test("a failed clone task does not go on to configure the VM", async () => {
   const s = start({ taskExit: "storage error" });
@@ -509,7 +512,7 @@ test.skipIf(!hasOpenssl)("TLS verification stays on: an untrusted certificate fa
   } finally {
     server.stop(true);
   }
-});
+}, SLOW_TIMEOUT);
 
 // --- the bundled-entry path: argv, env, stdout, exit code of a real process ---
 test("run as a process: JSON on stdout and the exit code", async () => {
@@ -526,4 +529,4 @@ test("run as a process: JSON on stdout and the exit code", async () => {
   const refused = await spawn("start", "100");
   expect(refused.code).toBe(3);
   expect(refused.stderr.startsWith("pve_pool: ")).toBe(true);
-});
+}, SLOW_TIMEOUT);

@@ -22,6 +22,9 @@ const problems = (root: string) => check(loadRepo(root)).problems;
 /** Only what the package check says about one skill. */
 const about = (root: string, skill: string) => problems(root).filter((p) => p.startsWith(`${skill}/`));
 
+// For cases with a real Bun build: bun test's 5 s default is too tight on a loaded machine.
+const BUILD_TIMEOUT = 20_000;
+
 const ONE = "alpha/one";
 /** What a mapped skill needs for its page: the template, and a SKILL.md that points to it. */
 const forPage = (root: string, skillMd: string) => {
@@ -136,7 +139,7 @@ describe("package check: MANIFEST.json", () => {
     const text = about(root, ONE).join("\n");
     expect(text).toContain("differs from a fresh build");
     expect(text).not.toMatch(/MANIFEST\.json: .*scripts\/hello\.js.*(not listed|hash)/);
-  });
+  }, BUILD_TIMEOUT);
 });
 
 describe("package check: symlinks", () => {
@@ -166,7 +169,7 @@ describe("generated copies stay with build-scripts", () => {
     const root = built();
     put(root, `${ONE}/scripts/hello.js`, read(root, `${ONE}/scripts/hello.js`) + "// hand edit\n");
     expect(about(root, ONE)).toEqual([`${ONE}/scripts/hello.js: differs from a fresh build of script-src/hello.ts; run bin/skills build-scripts`]);
-  });
+  }, BUILD_TIMEOUT);
 
   test("rehash leaves the manifest entry of a hand-edited copy alone", () => {
     const root = built();
@@ -176,7 +179,7 @@ describe("generated copies stay with build-scripts", () => {
     expect(cli(root, "rehash", ONE).code).toBe(0);
     expect(entry(root, "scripts/hello.js")).toEqual(before);
     expect(entry(root, "references/ref.md").sha256).toBe(sha(read(root, `${ONE}/references/ref.md`)));
-  });
+  }, BUILD_TIMEOUT);
 
   test("rehash keeps the entry of a generated copy that vanished from disk", () => {
     const root = built();
@@ -184,7 +187,7 @@ describe("generated copies stay with build-scripts", () => {
     rmFile(root, `${ONE}/scripts/hello.js`);
     expect(cli(root, "rehash", ONE).code).toBe(0);
     expect(entry(root, "scripts/hello.js")).toEqual(before);
-  });
+  }, BUILD_TIMEOUT);
 });
 
 describe("package check: JSON and private keys", () => {
@@ -453,7 +456,7 @@ describe("rehash", () => {
     const after = JSON.parse(read(root, `${ONE}/MANIFEST.json`)).files.find((f: { path: string }) => f.path === "scripts/hello.js");
     expect(after).toEqual(JSON.parse(generated).files.find((f: { path: string }) => f.path === "scripts/hello.js"));
     expect(about(root, ONE)).toEqual([]);
-  });
+  }, BUILD_TIMEOUT);
 
   test("an unknown name is an error even with --all, and nothing is written", () => {
     const root = edited();

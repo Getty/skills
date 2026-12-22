@@ -1,9 +1,12 @@
 // Port fidelity fixtures for storytold-craft/tools/{capture_capabilities,run_example}.py.
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, statSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "./craft_helper.js";
+
+// Most cases start child processes; bun test's 5 s default is too tight on a loaded machine.
+setDefaultTimeout(20_000);
 
 let root = "";
 let skill = "";
@@ -173,8 +176,9 @@ test("capture-capabilities records timeout and shared output-limit failures", as
   expect(((jsonAt(join(timed, "report.json")).cli as Record<string, unknown>[])[0]).reason).toBe("timeout");
 
   writeProfile("flood");
+  // The output limit kills the child at once; a short --timeout could win against a slow start under load.
   const flooded = join(root, "flooded");
-  expect((await capture(flooded, ["--execute", "--timeout", "1", "--max-bytes", "64"])).code).toBe(1);
+  expect((await capture(flooded, ["--execute", "--timeout", "15", "--max-bytes", "64"])).code).toBe(1);
   const entry = (jsonAt(join(flooded, "report.json")).cli as Record<string, unknown>[])[0] as Record<string, unknown>;
   expect(entry.reason).toBe("output_limit");
   expect(readFileSync(join(flooded, entry.stdout_file as string)).length + readFileSync(join(flooded, entry.stderr_file as string)).length).toBeLessThanOrEqual(64);

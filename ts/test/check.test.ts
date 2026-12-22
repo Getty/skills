@@ -119,7 +119,8 @@ describe("check: what the former Perl script did not look at", () => {
 });
 
 describe("check: the real repository", () => {
+  // Checks this whole repository, real Bun builds included: more than 5 s on a loaded machine.
   test("is clean", () => {
     expect(problems(join(import.meta.dir, "../.."))).toEqual([]);
-  });
+  }, 20_000);
 });

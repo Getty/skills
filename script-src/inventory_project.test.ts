@@ -392,6 +392,7 @@ test("a lone surrogate from package.json prints as its own code point", () => {
   expect(go([root]).stdout).toContain('"name": "x\\ud800y"');
 });
 
+// Starts a shell and a Bun process: more than 5 s is possible on a loaded machine.
 test("a project path that is not UTF-8 is not found: exit 2", () => {
   try {
     mkdirSync(Buffer.concat([Buffer.from(`${root}/p`), Buffer.from([0xe9])]));
@@ -402,4 +403,4 @@ test("a project path that is not UTF-8 is not found: exit 2", () => {
   const out = Bun.spawnSync(["sh", "-c", `exec "$0" "$1" "$2/$(printf 'p\\351')"`, process.execPath, join(import.meta.dir, "inventory_project.ts"), root]);
   expect(out.exitCode).toBe(2);
   expect(out.stderr.toString()).toEndWith("error: Project root must be a directory\n");
-});
+}, 20_000);

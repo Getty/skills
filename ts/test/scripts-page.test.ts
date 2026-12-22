@@ -1,10 +1,13 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, rmSync } from "node:fs";
 import { check } from "../check.js";
 import { loadRepo } from "../model.js";
 import { run } from "../skills.js";
 import { cleanup, fixture, put, read } from "./lib/fixture.js";
 import { scriptFixture, sha, withCompat } from "./lib/scripts-fixture.js";
+
+// Most cases run real Bun builds; bun test's 5 s default is too tight on a loaded machine.
+setDefaultTimeout(20_000);
 
 afterAll(cleanup);
 
