@@ -1,6 +1,11 @@
 Revision history for skills
 
 {{$NEXT}}
+  - electron-desktop-engineering and react-ecosystem-engineering:
+    inventory_project walks directories on file systems that report no entry
+    type instead of skipping them, and no longer takes a listed type for a name
+    that only decodes alike. The scripts READMEs state the differences for lone
+    surrogates and non-UTF-8 project paths correctly.
   - getty-agent-team: a Getty hub is recognized by its name
     (<domain>-developer) and its role of coordinating the repositories beside
     it, wherever the folder lies.

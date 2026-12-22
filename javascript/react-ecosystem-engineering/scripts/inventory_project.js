@@ -319,6 +319,15 @@ function statDirectory(path) {
     return false;
   }
 }
+function isDirectory(entry, rawName, path) {
+  if (entry && !entry.name.includes("\uFFFD") && Buffer.from(entry.name).equals(rawName)) {
+    if (entry.isDirectory())
+      return true;
+    if (entry.isFile() || entry.isFIFO() || entry.isSocket() || entry.isBlockDevice() || entry.isCharacterDevice())
+      return false;
+  }
+  return statDirectory(path);
+}
 var DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 function readText(path) {
   let text;
@@ -454,17 +463,7 @@ function inventory(project, maxFiles = 5000, maxBytes = 524288) {
     const dirs = [];
     const names = [];
     entries.forEach((name, i) => {
-      const entry = typed[i];
-      const path = fsEncode(`${dir}/${name}`);
-      let isDir = false;
-      if (entry && entry.name === rawNames[i]?.toString()) {
-        isDir = entry.isDirectory();
-        if (entry.isSymbolicLink())
-          isDir = statDirectory(path);
-      } else {
-        isDir = statDirectory(path);
-      }
-      (isDir ? dirs : names).push(name);
+      (isDirectory(typed[i], rawNames[i], fsEncode(`${dir}/${name}`)) ? dirs : names).push(name);
     });
     const isLink = (name) => {
       const path = `${dir}/${name}`;
@@ -546,5 +545,6 @@ if (import.meta.main) {
 }
 export {
   inventory,
+  isDirectory,
   run
 };

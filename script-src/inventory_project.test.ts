@@ -1,10 +1,10 @@
 // Ported from tests/test_tooling.py of the two javascript skills (the cases of inventory_project), plus the
 // Python behaviours the port has to keep: walk order, dotfile suffixes, BOM, newline translation, bounds.
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, type Dirent, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { inventory, run } from "./inventory_project.js";
+import { inventory, isDirectory, run } from "./inventory_project.js";
 
 let root = "";
 beforeEach(() => {
@@ -357,4 +357,49 @@ test("script names and dependency names sort by code point, not UTF-16 unit (a k
   const m = inventory(root).manifests[0] as { script_names: string[]; dependencies: { name: string }[] };
   expect(m.script_names).toEqual(["b", "�", "\u{1F600}"]);
   expect(m.dependencies.map((d) => d.name)).toEqual(["b", "�", "\u{1F600}"]);
+});
+
+// A listing entry as node:fs returns it; no kind at all is what a DT_UNKNOWN file system reports.
+function dirent(name: string, kind?: "Directory" | "File" | "FIFO" | "Socket" | "BlockDevice" | "CharacterDevice"): Dirent {
+  const is = (k: string) => () => kind === k;
+  return { name, isDirectory: is("Directory"), isFile: is("File"), isFIFO: is("FIFO"), isSocket: is("Socket"), isBlockDevice: is("BlockDevice"), isCharacterDevice: is("CharacterDevice"), isSymbolicLink: () => false } as unknown as Dirent;
+}
+
+test("an entry of unknown type is resolved with a stat", () => {
+  const file = Buffer.from(put("d/f", ""));
+  expect(isDirectory(dirent("d"), Buffer.from("d"), Buffer.from(join(root, "d")))).toBe(true);
+  expect(isDirectory(dirent("f"), Buffer.from("f"), file)).toBe(false);
+});
+
+test("a listed type is taken as it is when the name is exact", () => {
+  const path = Buffer.from(join(root, "absent"));
+  expect(isDirectory(dirent("a", "Directory"), Buffer.from("a"), path)).toBe(true);
+  for (const kind of ["File", "FIFO", "Socket", "BlockDevice", "CharacterDevice"] as const) expect(isDirectory(dirent("a", kind), Buffer.from("a"), Buffer.from(root))).toBe(false);
+});
+
+// The two listings are paired by position: names that decode alike must not hand their type to each other.
+test("an entry whose name lost bytes in decoding is not trusted", () => {
+  const dir = Buffer.from(root);
+  const invalid = Buffer.from([0x61, 0xff]);
+  expect(isDirectory(dirent(invalid.toString(), "File"), invalid, dir)).toBe(true);
+  // A real U+FFFD name looks like the lossy decoding of an invalid one.
+  expect(isDirectory(dirent("a\uFFFD", "File"), Buffer.from("a\uFFFD"), dir)).toBe(true);
+});
+
+// Declared in scripts/README.md, where Python stopped with UnicodeEncodeError.
+test("a lone surrogate from package.json prints as its own code point", () => {
+  put("package.json", `{"name":"x\\ud800y"}`);
+  expect(go([root]).stdout).toContain('"name": "x\\ud800y"');
+});
+
+test("a project path that is not UTF-8 is not found: exit 2", () => {
+  try {
+    mkdirSync(Buffer.concat([Buffer.from(`${root}/p`), Buffer.from([0xe9])]));
+  } catch {
+    return;
+  }
+  // Only a shell can put raw bytes into an argument.
+  const out = Bun.spawnSync(["sh", "-c", `exec "$0" "$1" "$2/$(printf 'p\\351')"`, process.execPath, join(import.meta.dir, "inventory_project.ts"), root]);
+  expect(out.exitCode).toBe(2);
+  expect(out.stderr.toString()).toEndWith("error: Project root must be a directory\n");
 });

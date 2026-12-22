@@ -55,13 +55,23 @@ const suffix = (name: string): string => {
 
 const IGNORED = new Set(["ENOENT", "ENOTDIR", "EBADF", "ELOOP"]);
 
-/** DirEntry.is_dir() after a symlink or an unknown type: stat follows links; a failed lookup is "no". */
+/** DirEntry.is_dir() for a symlink, an unknown type or an entry that cannot be matched: stat follows links; a failed lookup is "no". */
 function statDirectory(path: Buffer): boolean {
   try {
     return statSync(path).isDirectory();
   } catch {
     return false;
   }
+}
+
+/** Directory or not, for one name of the walk, from the typed listing entry at the same position. */
+export function isDirectory(entry: Dirent | undefined, rawName: Buffer, path: Buffer): boolean {
+  // A name with U+FFFD may stand for other bytes, so only an exact one says that the entry is this file.
+  if (entry && !entry.name.includes("\uFFFD") && Buffer.from(entry.name).equals(rawName)) {
+    if (entry.isDirectory()) return true;
+    if (entry.isFile() || entry.isFIFO() || entry.isSocket() || entry.isBlockDevice() || entry.isCharacterDevice()) return false;
+  }
+  return statDirectory(path);
 }
 
 const DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -189,7 +199,7 @@ export function inventory(project: string, maxFiles: number | bigint = 5000, max
     }
     // os.walk takes directory or file from the listing (d_type), following a symlink for its target; a lookup that
     // fails counts as "file". Bun ignores withFileTypes together with encoding "buffer", so the typed listing is
-    // read separately and paired by position, after checking that the names agree.
+    // read separately and paired by position (see isDirectory).
     let typed: Dirent[] = [];
     try {
       typed = readdirSync(fsEncode(dir), { withFileTypes: true });
@@ -197,16 +207,7 @@ export function inventory(project: string, maxFiles: number | bigint = 5000, max
     const dirs: string[] = [];
     const names: string[] = [];
     entries.forEach((name, i) => {
-      const entry = typed[i];
-      const path = fsEncode(`${dir}/${name}`);
-      let isDir = false;
-      if (entry && entry.name === rawNames[i]?.toString()) {
-        isDir = entry.isDirectory();
-        if (entry.isSymbolicLink()) isDir = statDirectory(path);
-      } else {
-        isDir = statDirectory(path);
-      }
-      (isDir ? dirs : names).push(name);
+      (isDirectory(typed[i], rawNames[i] as Buffer, fsEncode(`${dir}/${name}`)) ? dirs : names).push(name);
     });
     // Path.is_symlink(): only ENOENT, ENOTDIR, EBADF and ELOOP count as "no"; any other error (EACCES in a
     // directory that is listable but not searchable) ends the whole run with exit 2, as in Python.
